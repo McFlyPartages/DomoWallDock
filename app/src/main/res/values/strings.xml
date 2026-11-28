@@ -405,7 +405,7 @@
     <string name="web_title">Remote settings (web page)</string>
     <string name="web_enable">Allow changing the settings from a web browser</string>
     <string name="web_help">Off by default. Open the address below from a computer or phone on the same network and enter the access code: every setting of this screen can be changed there. The page is not encrypted (HTTP): use it only on a network you trust, and give it a firewall rule only from the VLANs you need.</string>
-    <string name="web_code">Access code: %1$s</string>
+    <string name="web_code">Access code (6 characters minimum, yours to choose)</string>
     <string name="web_code_new">Generate a new access code</string>
     <string name="web_address">Address: %1$s</string>
     <string name="field_port">Port</string>
@@ -418,4 +418,5 @@
     <string name="web_warn_camera">Motion detection: the camera permission must still be granted on the tablet</string>
     <string name="web_warn_write">System brightness: the permission must still be granted on the tablet</string>
     <string name="web_warn_language">Language: it applies the next time the app restarts</string>
+    <string name="error_web_code">Access code: 6 to 64 characters, no spaces</string>
 </resources>

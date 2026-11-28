@@ -404,7 +404,7 @@
     <string name="web_title">Réglages à distance (page web)</string>
     <string name="web_enable">Autoriser la modification des réglages depuis un navigateur web</string>
     <string name="web_help">Désactivé par défaut. Ouvrez l\'adresse ci-dessous depuis un ordinateur ou un téléphone du même réseau et saisissez le code d\'accès : tous les réglages de cet écran s\'y modifient. La page n\'est pas chiffrée (HTTP) : à réserver à un réseau de confiance, avec une règle de pare-feu limitée aux VLAN utiles.</string>
-    <string name="web_code">Code d\'accès : %1$s</string>
+    <string name="web_code">Code d\'accès (6 caractères minimum, au choix)</string>
     <string name="web_code_new">Générer un nouveau code d\'accès</string>
     <string name="web_address">Adresse : %1$s</string>
     <string name="field_port">Port</string>
@@ -417,4 +417,5 @@
     <string name="web_warn_camera">Détection de mouvement : l\'autorisation de la caméra reste à accorder sur la tablette</string>
     <string name="web_warn_write">Luminosité système : l\'autorisation reste à accorder sur la tablette</string>
     <string name="web_warn_language">Langue : elle s\'applique au prochain redémarrage de l\'appli</string>
+    <string name="error_web_code">Code d\'accès : de 6 à 64 caractères, sans espace</string>
 </resources>

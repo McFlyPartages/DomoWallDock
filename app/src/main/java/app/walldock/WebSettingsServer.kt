@@ -260,6 +260,11 @@ class WebSettingsServer(
         private const val MAX_FAILURES = 5
         private const val LOCK_SECONDS = 60
 
+        const val MIN_TOKEN = 6
+
+        /** Code choisi par l'utilisateur : 6 à 64 caractères, sans espace. */
+        fun isValidToken(code: String) = code.length in MIN_TOKEN..64 && code.none { it.isWhitespace() }
+
         /** Code d'accès : 12 caractères tirés au hasard, sans ceux qui se confondent (0/O, 1/l/I). */
         fun newToken(): String {
             val alphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"

@@ -401,7 +401,7 @@
     <string name="web_title">Fernzugriff auf die Einstellungen (Webseite)</string>
     <string name="web_enable">Einstellungen über einen Webbrowser ändern erlauben</string>
     <string name="web_help">Standardmäßig aus. Öffnen Sie die Adresse unten auf einem Computer oder Smartphone im selben Netzwerk und geben Sie den Zugangscode ein: Alle Einstellungen dieses Bildschirms lassen sich dort ändern. Die Seite ist nicht verschlüsselt (HTTP): nur in einem vertrauenswürdigen Netzwerk verwenden, mit einer Firewall-Regel nur für die nötigen VLANs.</string>
-    <string name="web_code">Zugangscode: %1$s</string>
+    <string name="web_code">Zugangscode (mindestens 6 Zeichen, frei wählbar)</string>
     <string name="web_code_new">Neuen Zugangscode erzeugen</string>
     <string name="web_address">Adresse: %1$s</string>
     <string name="field_port">Port</string>
@@ -414,4 +414,5 @@
     <string name="web_warn_camera">Bewegungserkennung: Die Kameraberechtigung muss noch am Tablet erteilt werden</string>
     <string name="web_warn_write">Systemhelligkeit: Die Berechtigung muss noch am Tablet erteilt werden</string>
     <string name="web_warn_language">Sprache: gilt ab dem nächsten Neustart der App</string>
+    <string name="error_web_code">Zugangscode: 6 bis 64 Zeichen, ohne Leerzeichen</string>
 </resources>

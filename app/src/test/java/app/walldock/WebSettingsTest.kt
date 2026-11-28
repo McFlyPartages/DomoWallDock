@@ -259,4 +259,13 @@ class WebSettingsTest {
         assertFalse(file.readText().contains("unCodeTresSecret"))
         file.delete()
     }
+
+    @Test
+    fun `un code d'acces choisi doit faire 6 a 64 caracteres sans espace`() {
+        assertTrue(WebSettingsServer.isValidToken("maison"))
+        assertTrue(WebSettingsServer.isValidToken(WebSettingsServer.newToken()))
+        assertFalse(WebSettingsServer.isValidToken("12345"))
+        assertFalse(WebSettingsServer.isValidToken("mon code"))
+        assertFalse(WebSettingsServer.isValidToken("x".repeat(65)))
+    }
 }
