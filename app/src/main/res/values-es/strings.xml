@@ -401,7 +401,7 @@
     <string name="web_title">Ajustes remotos (página web)</string>
     <string name="web_enable">Permitir cambiar los ajustes desde un navegador web</string>
     <string name="web_help">Desactivado por defecto. Abra la dirección de abajo desde un ordenador o un móvil de la misma red e introduzca el código de acceso: todos los ajustes de esta pantalla se pueden cambiar allí. La página no está cifrada (HTTP): úsela solo en una red de confianza, con una regla de cortafuegos limitada a las VLAN necesarias.</string>
-    <string name="web_code">Código de acceso: %1$s</string>
+    <string name="web_code">Código de acceso (mínimo 6 caracteres, a su elección)</string>
     <string name="web_code_new">Generar un nuevo código de acceso</string>
     <string name="web_address">Dirección: %1$s</string>
     <string name="field_port">Puerto</string>
@@ -414,4 +414,5 @@
     <string name="web_warn_camera">Detección de movimiento: el permiso de la cámara aún debe concederse en la tableta</string>
     <string name="web_warn_write">Brillo del sistema: el permiso aún debe concederse en la tableta</string>
     <string name="web_warn_language">Idioma: se aplica en el próximo reinicio de la app</string>
+    <string name="error_web_code">Código de acceso: de 6 a 64 caracteres, sin espacios</string>
 </resources>

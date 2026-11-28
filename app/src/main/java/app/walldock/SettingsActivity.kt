@@ -91,7 +91,7 @@ class SettingsActivity : Activity() {
     private lateinit var chargeHighField: EditText
     private lateinit var webCheck: CheckBox
     private lateinit var webPortField: EditText
-    private lateinit var webCodeText: TextView
+    private lateinit var webCodeField: EditText
     private lateinit var webAddressText: TextView
     private lateinit var jarvisText: TextView
     private lateinit var updateText: TextView
@@ -509,15 +509,14 @@ class SettingsActivity : Activity() {
         column.addView(label(tr(R.string.field_port)))
         webPortField = field(prefs.webPort.toString(), WebSettingsServer.DEFAULT_PORT.toString(), InputType.TYPE_CLASS_NUMBER)
         column.addView(webPortField)
-        webCodeText = label("")
-        webCodeText.setTextIsSelectable(true)
-        column.addView(webCodeText)
+        column.addView(label(tr(R.string.web_code)))
+        webCodeField = field(prefs.webToken, "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        column.addView(webCodeField)
         webAddressText = label("")
         webAddressText.setTextIsSelectable(true)
         column.addView(webAddressText)
         column.addView(button(tr(R.string.web_code_new)) {
-            prefs.webToken = WebSettingsServer.newToken()
-            refreshWebInfo()
+            webCodeField.setText(WebSettingsServer.newToken())
         })
         refreshWebInfo()
 
@@ -874,6 +873,7 @@ class SettingsActivity : Activity() {
         val webPort = webPortField.text.toString().trim().toIntOrNull() ?: -1
         when {
             webCheck.isChecked && webPort !in 1024..65535 -> toast(tr(R.string.error_web_port))
+            !WebSettingsServer.isValidToken(webCodeField.text.toString().trim()) -> toast(tr(R.string.error_web_code))
             mqttCheck.isChecked && mqttHost.isEmpty() -> toast(tr(R.string.error_mqtt_host))
             chargeCheck.isChecked && !mqttCheck.isChecked -> toast(tr(R.string.error_charge_mqtt))
             chargeCheck.isChecked && (chargeLow < 5 || chargeHigh > 100 || chargeHigh - chargeLow < 10) ->
@@ -958,6 +958,7 @@ class SettingsActivity : Activity() {
                 ApiService.instance?.applyMqtt()
                 val webChanged = prefs.webEnabled != webCheck.isChecked || (webCheck.isChecked && prefs.webPort != webPort)
                 prefs.webEnabled = webCheck.isChecked
+                webCodeField.text.toString().trim().let { if (it != prefs.webToken) prefs.webToken = it }
                 if (webPort in 1024..65535) prefs.webPort = webPort
                 if (webChanged) {
                     ApiService.instance?.applyWebSettings()
@@ -1018,7 +1019,6 @@ class SettingsActivity : Activity() {
 
     /** Code d'accès et adresse de la page web de réglages. */
     private fun refreshWebInfo() {
-        webCodeText.text = tr(R.string.web_code, prefs.webToken)
         val ip = localIpAddress() ?: "<ip>"
         val port = webPortField.text.toString().trim().toIntOrNull() ?: prefs.webPort
         webAddressText.text = tr(R.string.web_address, "http://$ip:$port")
