@@ -13,8 +13,8 @@ android {
         applicationId = "fr.mcflypartages.domowalldock"
         minSdk = 24 // Android 7.0
         targetSdk = 36
-        versionCode = 53
-        versionName = "0.26.0-android7"
+        versionCode = 54
+        versionName = "0.27.0-android7"
         // Pas de mise à jour par l'appli : les releases GitHub de WallDock sont signées avec une autre clé
         buildConfigField("boolean", "SELF_UPDATE", "false")
     }
