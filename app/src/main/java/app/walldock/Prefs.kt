@@ -17,8 +17,21 @@ class Prefs(context: Context) {
         get() = sp.getString("platform", PLATFORM_HA) ?: PLATFORM_HA
         set(value) = sp.edit().putString("platform", value).apply()
 
+    /** Plateforme affichée maintenant : celle choisie au dock si besoin, sinon celle du lancement. */
+    val activePlatform: String
+        get() = AppState.platformOverride ?: platform
+
     val isGladys: Boolean
-        get() = platform == PLATFORM_GLADYS
+        get() = activePlatform == PLATFORM_GLADYS
+
+    /** Les deux plateformes ont une adresse : le dock propose de passer de l'une à l'autre. */
+    val bothConfigured: Boolean
+        get() = ha.url.isNotBlank() && gladys.url.isNotBlank()
+
+    /** Passe à l'autre plateforme (jusqu'au prochain lancement ; le réglage enregistré ne change pas). */
+    fun switchPlatform() {
+        AppState.platformOverride = if (isGladys) PLATFORM_HA else PLATFORM_GLADYS
+    }
 
     // ---- Home Assistant ----
     /** Accès à Home Assistant : local, externe ou les deux. */
@@ -492,6 +505,10 @@ class Prefs(context: Context) {
 
 /** État partagé entre l'écran principal et les services (même processus). */
 object AppState {
+    /** Plateforme choisie au dock pour cette session (null = celle des réglages). */
+    @Volatile
+    var platformOverride: String? = null
+
     /** État du lecteur Music Assistant : off, waiting, connected, playing, error. */
     @Volatile
     var sendspinStatus = "off"

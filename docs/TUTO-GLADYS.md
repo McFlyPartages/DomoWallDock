@@ -35,7 +35,7 @@ Les réglages sont rangés en cinq onglets : **Connexions**, **Généraux**, **S
 
 ![Connexion à Gladys](images/tuto-gladys/fr/02-connexion.png)
 
-1. **Tableau de bord affiché** : choisissez **Gladys Assistant**. Sa colonne s'encadre en bleu. La colonne Home Assistant peut rester vide.
+1. **Tableau de bord affiché** : choisissez **Gladys Assistant**. Sa colonne s'encadre en bleu. La colonne Home Assistant peut rester vide. Si Home Assistant est aussi configuré, le dock affiche un raccourci **⇄** pour passer de l'un à l'autre.
 2. **Accès** :
    - **Local** : la tablette reste à la maison, elle joint Gladys par son adresse IP ;
    - **Externe** : uniquement par une adresse internet en `https://` (reverse proxy, tunnel…) ;

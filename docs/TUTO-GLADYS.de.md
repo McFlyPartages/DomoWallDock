@@ -35,7 +35,7 @@ Die Einstellungen sind in fünf Tabs gegliedert: **Verbindungen**, **Allgemein**
 
 ![Verbindung zu Gladys](images/tuto-gladys/de/02-connexion.png)
 
-1. **Angezeigtes Dashboard**: Wähle **Gladys Assistant**. Seine Spalte wird blau umrahmt. Die Spalte Home Assistant kann leer bleiben.
+1. **Angezeigtes Dashboard**: Wähle **Gladys Assistant**. Seine Spalte wird blau umrahmt. Die Spalte Home Assistant kann leer bleiben. Ist Home Assistant ebenfalls eingerichtet, zeigt das Dock eine Schaltfläche **⇄** zum Wechseln zwischen beiden.
 2. **Zugriff**:
    - **Lokal**: Das Tablet bleibt zu Hause und erreicht Gladys über seine IP-Adresse;
    - **Extern**: nur über eine Internetadresse mit `https://` (Reverse Proxy, Tunnel…);

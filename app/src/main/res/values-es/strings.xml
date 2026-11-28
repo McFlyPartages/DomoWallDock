@@ -66,6 +66,8 @@
     <string name="dashboard">Panel</string>
     <string name="offline_restarting">Reiniciando o red caída</string>
     <string name="dock_reload">Recargar</string>
+    <string name="dock_platform_ha">HA</string>
+    <string name="dock_platform_gladys">Gladys</string>
     <string name="dock_settings">Ajustes</string>
     <string name="cannot_open_app">No se puede abrir esta app</string>
     <string name="overlay_warning">⚠️ Falta el permiso «Mostrar sobre otras apps»: la vuelta automática no funcionará. Toca aquí para concederlo.</string>

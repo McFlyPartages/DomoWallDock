@@ -35,7 +35,7 @@ Los ajustes se dividen en cinco pestañas: **Conexiones**, **Generales**, **Serv
 
 ![Conexión a Gladys](images/tuto-gladys/es/02-connexion.png)
 
-1. **Panel mostrado**: elige **Gladys Assistant**. Su columna se enmarca en azul. La columna de Home Assistant puede quedar vacía.
+1. **Panel mostrado**: elige **Gladys Assistant**. Su columna se enmarca en azul. La columna de Home Assistant puede quedar vacía. Si Home Assistant también está configurado, el dock muestra un acceso **⇄** para pasar de uno a otro.
 2. **Acceso**:
    - **Local**: la tableta se queda en casa y llega a Gladys por su dirección IP;
    - **Externo**: solo por una dirección de internet con `https://` (proxy inverso, túnel…);
