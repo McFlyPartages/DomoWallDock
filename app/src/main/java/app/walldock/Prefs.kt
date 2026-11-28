@@ -221,6 +221,19 @@ class Prefs(context: Context) {
         else sp.getInt("motion_off_minutes", 0) * 60
         set(value) = sp.edit().putInt("motion_off_seconds", value.coerceIn(0, 43_200)).remove("motion_off_minutes").apply()
 
+    // ---- Réglages à distance (page web, voir WebSettingsServer) : jamais modifiables à distance ----
+    var webEnabled: Boolean
+        get() = sp.getBoolean("web_enabled", false)
+        set(value) = sp.edit().putBoolean("web_enabled", value).apply()
+    var webPort: Int
+        get() = sp.getInt("web_port", WebSettingsServer.DEFAULT_PORT)
+        set(value) = sp.edit().putInt("web_port", value.coerceIn(1024, 65535)).apply()
+    /** Code d'accès à la page web : créé au premier besoin, propre à la tablette (hors sauvegarde). */
+    var webToken: String
+        get() = sp.getString("web_token", null)?.takeIf { it.isNotEmpty() }
+            ?: WebSettingsServer.newToken().also { sp.edit().putString("web_token", it).commit() }
+        set(value) = sp.edit().putString("web_token", value).apply()
+
     // ---- MQTT : Gladys Assistant (ou tout broker) ----
     var mqttEnabled: Boolean
         get() = sp.getBoolean("mqtt_enabled", false)

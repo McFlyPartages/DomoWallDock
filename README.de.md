@@ -95,6 +95,7 @@ Wählst du Gladys, wählt die App Jarvis, den Bluetooth-Proxy und Music Assistan
 - Dashboard-Zoom (50 bis 200 %), Bildschirmschoner (Uhr, beliebige Seite, Immich-Diashow oder Fotoordner).
 - Zeitplan: Bildschirm jede Nacht aus. Liste erlaubter Adressen. Notfallbildschirm, wenn der Server nicht antwortet.
 - Sicherung und Wiederherstellung der Einstellungen in einer Datei (WallDock-Sicherungen werden akzeptiert).
+- **Fernzugriff auf die Einstellungen** (standardmäßig aus): Das Tablet kann eine Webseite bereitstellen, auf der sich **alle** Einstellungen von einem Computer oder Smartphone ändern lassen (Einstellungen → Dienste → „Fernzugriff auf die Einstellungen“). Öffnen Sie `http://<IP des Tablets>:8090` und geben Sie den auf dem Tablet angezeigten Zugangscode ein. Die Felder werden wie in der App geprüft, nur geänderte werden gesendet, Passwörter werden nie zurückgegeben. Der Verkehr ist nicht verschlüsselt (HTTP): nur in einem vertrauenswürdigen Netzwerk, mit einer Firewall-Regel nur für die nötigen VLANs; nach 5 falschen Codes sperrt der Zugang für eine Minute. Android-Berechtigungen (Kamera, Bluetooth, Systemhelligkeit) müssen weiterhin am Tablet erteilt werden.
 
 **Mit Home Assistant** (von WallDock übernommen, weiterhin funktionsfähig)
 - Verschlüsselte native ESPHome-Integration, Sprachassistent Jarvis, Mediaplayer, synchroner Music-Assistant-Player (Sendspin), Wecker, Kalender. Diese Funktionen brauchen Home Assistant; wählst du Gladys, werden Jarvis, der Bluetooth-Proxy und Music Assistant automatisch abgewählt (du kannst sie wieder anwählen).

@@ -94,6 +94,7 @@ Cuando eliges Gladys, la app desmarca sola Jarvis, el proxy Bluetooth y Music As
 - Zoom del panel (de 50 a 200 %), salvapantallas (reloj, página a elegir, presentación de Immich o carpeta de fotos).
 - Horario: pantalla apagada cada noche. Lista de direcciones permitidas. Pantalla de emergencia cuando el servidor no responde.
 - Copia de seguridad y restauración de los ajustes en un archivo (se aceptan las copias de WallDock).
+- **Ajustes remotos** (desactivado por defecto): la tableta puede servir una página web donde se cambian **todos** los ajustes desde un ordenador o un móvil (ajustes → Servicios → «Ajustes remotos»). Abra `http://<ip de la tableta>:8090` e introduzca el código de acceso que muestra la tableta. Los campos se comprueban como en la app, solo se envían los modificados y las contraseñas nunca se devuelven. El tráfico no está cifrado (HTTP): solo en una red de confianza, con una regla de cortafuegos limitada a las VLAN necesarias; tras 5 códigos erróneos el acceso se bloquea un minuto. Los permisos de Android (cámara, Bluetooth, brillo del sistema) siguen concediéndose en la tableta.
 
 **Con Home Assistant** (heredado de WallDock, sigue funcionando)
 - Integración nativa ESPHome cifrada, asistente de voz Jarvis, reproductor multimedia, reproductor de Music Assistant sincronizado (Sendspin), alarmas, calendario. Estas funciones necesitan Home Assistant; al elegir Gladys, Jarvis, el proxy Bluetooth y Music Assistant se desmarcan automáticamente (puedes volver a marcarlos).

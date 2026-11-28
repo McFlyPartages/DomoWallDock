@@ -402,4 +402,20 @@
     <string name="settings_tab_dock">Dock apps</string>
     <string name="settings_keep_screen_on">Keep the screen on</string>
     <string name="settings_keep_screen_on_help">Unchecked: the tablet goes to sleep after the Android delay (Settings > Display > Sleep), like any other app.</string>
+    <string name="web_title">Remote settings (web page)</string>
+    <string name="web_enable">Allow changing the settings from a web browser</string>
+    <string name="web_help">Off by default. Open the address below from a computer or phone on the same network and enter the access code: every setting of this screen can be changed there. The page is not encrypted (HTTP): use it only on a network you trust, and give it a firewall rule only from the VLANs you need.</string>
+    <string name="web_code">Access code: %1$s</string>
+    <string name="web_code_new">Generate a new access code</string>
+    <string name="web_address">Address: %1$s</string>
+    <string name="field_port">Port</string>
+    <string name="field_language">Language</string>
+    <string name="error_web_port">Web page port: between 1024 and 65535</string>
+    <string name="web_err_value">Invalid value</string>
+    <string name="web_err_range">Value between %1$d and %2$d</string>
+    <string name="web_err_time">Time as HH:mm (e.g. 23:00)</string>
+    <string name="web_warn_ble">Bluetooth proxy: the permission must still be granted on the tablet</string>
+    <string name="web_warn_camera">Motion detection: the camera permission must still be granted on the tablet</string>
+    <string name="web_warn_write">System brightness: the permission must still be granted on the tablet</string>
+    <string name="web_warn_language">Language: it applies the next time the app restarts</string>
 </resources>

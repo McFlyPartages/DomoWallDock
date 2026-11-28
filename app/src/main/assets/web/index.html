@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DomoWallDock</title>
+<style>
+  :root {
+    --bg: #0a1634; --panel: #12214a; --line: #24386e; --text: #eef3ff; --muted: #9fb2d8;
+    --accent: #3fd4ff; --ok: #5fd68a; --warn: #ffc14d; --bad: #ff6b6b;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f2f5fb; --panel: #ffffff; --line: #cfd8ea; --text: #14203f; --muted: #5a6a8c;
+      --accent: #0a74a8; --ok: #1c8a4c; --warn: #9a6200; --bad: #c0392b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0; color: var(--accent); flex: 1 1 200px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; max-width: 960px; margin: 8px auto 0; padding-bottom: 2px; }
+  .tab { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; font: inherit; }
+  .tab[aria-selected="true"] { background: var(--panel); color: var(--text); border-color: var(--accent); }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  section > h2 { font-size: 17px; margin: 0 0 6px; color: var(--accent); }
+  .help { color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
+  .field { margin: 12px 0; }
+  .field > label.t { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=password], input[type=number], input[type=time], select, textarea {
+    width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit;
+  }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea { min-height: 80px; resize: vertical; }
+  .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .secret { display: flex; gap: 6px; }
+  .secret button { flex: none; }
+  button { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); color: #04121f; border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .err { color: var(--bad); font-size: 14px; margin-top: 4px; }
+  .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--bad); }
+  .apps { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-top: 6px; }
+  .apps label { display: flex; gap: 10px; padding: 4px 0; align-items: center; }
+  .apps input { width: 18px; height: 18px; }
+  .alarm { display: grid; grid-template-columns: auto 110px 1fr auto; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 10px 0; }
+  .alarm .days { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; }
+  .alarm .days label { display: flex; gap: 4px; align-items: center; }
+  .alarm .days input, .alarm input[type=checkbox] { width: 18px; height: 18px; }
+  .alarm .opts { grid-column: 1 / -1; display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; align-items: center; }
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 16px; max-width: 92vw; display: none; z-index: 20; }
+  #toast.bad { border-color: var(--bad); }
+  #login { max-width: 420px; margin: 12vh auto; padding: 0 16px; }
+  #login h1 { margin-bottom: 14px; }
+  .hidden { display: none !important; }
+  .dirty { color: var(--warn); font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>DomoWallDock</h1>
+  <p class="help" id="loginHelp"></p>
+  <div class="field"><label class="t" for="code" id="codeLabel"></label>
+    <input id="code" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div>
+  <button class="primary" id="enter"></button>
+  <div class="err" id="loginError"></div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="bar">
+      <h1 id="title">DomoWallDock</h1>
+      <span class="dirty hidden" id="dirty"></span>
+      <button id="reload"></button>
+      <button class="primary" id="save"></button>
+      <button id="logout"></button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+  </header>
+  <main id="content"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Textes de la page (les libellés des réglages viennent de la tablette, dans sa langue) ----
+  var I18N = {
+    fr: { code: "Code d'accès", enter: "Entrer", loginHelp: "Saisissez le code d'accès affiché dans les réglages de la tablette (Services → Réglages à distance).",
+      save: "Enregistrer", reload: "Recharger", logout: "Quitter", saved: "Réglages enregistrés", nothing: "Aucune modification",
+      unsaved: "Modifications non enregistrées", badCode: "Code d'accès refusé", locked: "Trop d'essais : réessayez dans une minute",
+      unreachable: "Tablette injoignable", fix: "Corrigez les champs en rouge", setSecret: "défini — saisir pour changer", emptySecret: "non défini",
+      clear: "Effacer", show: "Afficher", filter: "Filtrer…", on: "Activé", linesHelp: "Une entrée par ligne", day: "Jours (aucun = une seule fois)",
+      discard: "Abandonner les modifications non enregistrées ?" },
+    en: { code: "Access code", enter: "Sign in", loginHelp: "Enter the access code shown in the tablet settings (Services → Remote settings).",
+      save: "Save", reload: "Reload", logout: "Sign out", saved: "Settings saved", nothing: "No changes",
+      unsaved: "Unsaved changes", badCode: "Access code refused", locked: "Too many attempts: try again in a minute",
+      unreachable: "Tablet unreachable", fix: "Fix the fields in red", setSecret: "set — type to change", emptySecret: "not set",
+      clear: "Clear", show: "Show", filter: "Filter…", on: "On", linesHelp: "One entry per line", day: "Days (none = one time only)",
+      discard: "Discard unsaved changes?" },
+    de: { code: "Zugangscode", enter: "Anmelden", loginHelp: "Geben Sie den Zugangscode ein, der in den Tablet-Einstellungen steht (Dienste → Fernzugriff).",
+      save: "Speichern", reload: "Neu laden", logout: "Abmelden", saved: "Einstellungen gespeichert", nothing: "Keine Änderungen",
+      unsaved: "Nicht gespeicherte Änderungen", badCode: "Zugangscode abgelehnt", locked: "Zu viele Versuche: in einer Minute erneut versuchen",
+      unreachable: "Tablet nicht erreichbar", fix: "Rot markierte Felder korrigieren", setSecret: "gesetzt — zum Ändern eingeben", emptySecret: "nicht gesetzt",
+      clear: "Löschen", show: "Anzeigen", filter: "Filtern…", on: "An", linesHelp: "Ein Eintrag pro Zeile", day: "Tage (keiner = einmalig)",
+      discard: "Nicht gespeicherte Änderungen verwerfen?" },
+    es: { code: "Código de acceso", enter: "Entrar", loginHelp: "Introduzca el código de acceso que aparece en los ajustes de la tableta (Servicios → Ajustes remotos).",
+      save: "Guardar", reload: "Recargar", logout: "Salir", saved: "Ajustes guardados", nothing: "Sin cambios",
+      unsaved: "Cambios sin guardar", badCode: "Código de acceso rechazado", locked: "Demasiados intentos: inténtelo de nuevo en un minuto",
+      unreachable: "Tableta inaccesible", fix: "Corrija los campos en rojo", setSecret: "definido — escriba para cambiar", emptySecret: "sin definir",
+      clear: "Borrar", show: "Mostrar", filter: "Filtrar…", on: "Activado", linesHelp: "Una entrada por línea", day: "Días (ninguno = una sola vez)",
+      discard: "¿Descartar los cambios sin guardar?" }
+  };
+  var lang = (navigator.language || "fr").slice(0, 2);
+  var T = I18N[lang] || I18N.en;
+  document.documentElement.lang = I18N[lang] ? lang : "en";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = "domowalldock-code";
+  var token = "";
+  try { token = sessionStorage.getItem(KEY) || ""; } catch (e) {}
+  var data = null;          // dernière réponse de la tablette
+  var state = {};           // valeurs affichées
+  var touched = {};         // champs modifiés (id → true)
+  var alarmsTouched = false;
+  var alarms = [];
+  var fieldRows = {};       // id → {row, input…}
+  var currentTab = 0;
+
+  function el(tag, props, children) {
+    var node = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) {
+      if (k === "text") node.textContent = props[k];
+      else if (k === "class") node.className = props[k];
+      else node.setAttribute(k, props[k]);
+    });
+    (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+    return node;
+  }
+
+  function toast(message, bad) {
+    var t = $("toast");
+    t.textContent = message;
+    t.className = bad ? "bad" : "";
+    t.style.display = "block";
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.style.display = "none"; }, bad ? 6000 : 3500);
+  }
+
+  function request(method, body) {
+    var options = { method: method, headers: { "Authorization": "Bearer " + token } };
+    if (body !== undefined) {
+      options.body = JSON.stringify(body);
+      options.headers["Content-Type"] = "application/json";
+    }
+    return fetch("/api/settings", options).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (json) { return { status: r.status, json: json }; });
+    });
+  }
+
+  // ---- Connexion ----
+  $("code").placeholder = "";
+  $("codeLabel").textContent = T.code;
+  $("enter").textContent = T.enter;
+  $("loginHelp").textContent = T.loginHelp;
+  $("save").textContent = T.save;
+  $("reload").textContent = T.reload;
+  $("logout").textContent = T.logout;
+  $("dirty").textContent = T.unsaved;
+
+  function login() {
+    token = $("code").value.trim();
+    load(true);
+  }
+  $("enter").addEventListener("click", login);
+  $("code").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
+  $("logout").addEventListener("click", function () {
+    if (isDirty() && !confirm(T.discard)) return;
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    token = "";
+    location.reload();
+  });
+  $("reload").addEventListener("click", function () {
+    if (isDirty() && !confirm(T.discard)) return;
+    load(false);
+  });
+  $("save").addEventListener("click", save);
+
+  function load(fromLogin) {
+    request("GET").then(function (res) {
+      if (res.status === 401) {
+        showLogin(fromLogin ? T.badCode : "");
+      } else if (res.status === 429) {
+        showLogin(T.locked);
+      } else if (res.status === 200) {
+        try { sessionStorage.setItem(KEY, token); } catch (e) {}
+        data = res.json;
+        state = JSON.parse(JSON.stringify(data.values));
+        alarms = JSON.parse(JSON.stringify(data.alarms || []));
+        touched = {};
+        alarmsTouched = false;
+        $("login").classList.add("hidden");
+        $("app").classList.remove("hidden");
+        $("title").textContent = data.title + " · v" + data.version;
+        document.title = data.title;
+        render();
+      } else {
+        showLogin(T.unreachable);
+      }
+    }).catch(function () { showLogin(T.unreachable); });
+  }
+
+  function showLogin(message) {
+    $("app").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    $("loginError").textContent = message || "";
+    $("code").focus();
+  }
+
+  // ---- Affichage ----
+  function isDirty() { return Object.keys(touched).length > 0 || alarmsTouched; }
+  function refreshDirty() { $("dirty").classList.toggle("hidden", !isDirty()); }
+
+  function render() {
+    fieldRows = {};
+    var tabs = $("tabs");
+    tabs.textContent = "";
+    data.tabs.forEach(function (tab, i) {
+      var b = el("button", { "class": "tab", role: "tab", text: tab.title, "aria-selected": String(i === currentTab) });
+      b.addEventListener("click", function () { currentTab = i; render(); window.scrollTo(0, 0); });
+      tabs.appendChild(b);
+    });
+    var content = $("content");
+    content.textContent = "";
+    data.tabs[currentTab].sections.forEach(function (section) {
+      var box = el("section");
+      if (section.title) box.appendChild(el("h2", { text: section.title }));
+      if (section.help) box.appendChild(el("p", { "class": "help", text: section.help }));
+      section.fields.forEach(function (f) { box.appendChild(renderField(f)); });
+      if (section.custom === "alarms") box.appendChild(renderAlarms());
+      content.appendChild(box);
+    });
+    updateVisibility();
+    refreshDirty();
+  }
+
+  // Un champ remis à sa valeur d'origine n'est plus une modification (les secrets n'ont pas d'origine)
+  function mark(id) {
+    var original = data.values[id];
+    if (original !== undefined && JSON.stringify(original) === JSON.stringify(state[id])) delete touched[id];
+    else touched[id] = true;
+    refreshDirty();
+    updateVisibility();
+  }
+
+  function renderField(f) {
+    var row = el("div", { "class": "field", "data-id": f.id });
+    var input;
+    var labelFor = "f_" + f.id;
+    if (f.kind === "bool") {
+      input = el("input", { type: "checkbox", id: labelFor });
+      input.checked = !!state[f.id];
+      input.addEventListener("change", function () { state[f.id] = input.checked; mark(f.id); });
+      row.appendChild(el("label", { "class": "check" }, [input, el("span", { text: f.label })]));
+    } else {
+      row.appendChild(el("label", { "class": "t", "for": labelFor, text: f.label }));
+      if (f.kind === "choice") {
+        input = el("select", { id: labelFor });
+        f.choices.forEach(function (c) { input.appendChild(el("option", { value: c.value, text: c.label })); });
+        input.value = String(state[f.id]);
+        input.addEventListener("change", function () { state[f.id] = input.value; mark(f.id); });
+        row.appendChild(input);
+      } else if (f.kind === "int") {
+        input = el("input", { type: "number", id: labelFor, inputmode: "numeric", step: "1" });
+        if (f.min !== undefined) input.min = f.min;
+        if (f.max !== undefined) input.max = f.max;
+        input.value = state[f.id];
+        input.addEventListener("input", function () { state[f.id] = input.value === "" ? "" : Number(input.value); mark(f.id); });
+        row.appendChild(input);
+      } else if (f.kind === "time") {
+        input = el("input", { type: "time", id: labelFor });
+        input.value = state[f.id];
+        input.addEventListener("input", function () { state[f.id] = input.value; mark(f.id); });
+        row.appendChild(input);
+      } else if (f.kind === "secret") {
+        input = el("input", { type: "password", id: labelFor, autocomplete: "new-password", spellcheck: "false" });
+        input.placeholder = data.secrets[f.id] ? "•••••• (" + T.setSecret + ")" : T.emptySecret;
+        input.addEventListener("input", function () { state[f.id] = input.value; mark(f.id); });
+        var eye = el("button", { type: "button", text: "👁", title: T.show, "aria-label": T.show });
+        eye.addEventListener("click", function () { input.type = input.type === "password" ? "text" : "password"; });
+        var clear = el("button", { type: "button", text: T.clear });
+        clear.addEventListener("click", function () { input.value = ""; state[f.id] = ""; mark(f.id); input.placeholder = T.emptySecret; });
+        row.appendChild(el("div", { "class": "secret" }, [input, eye, clear]));
+      } else if (f.kind === "lines") {
+        input = el("textarea", { id: labelFor, spellcheck: "false" });
+        if (f.hint) input.placeholder = f.hint;
+        input.value = (state[f.id] || []).join("\n");
+        input.addEventListener("input", function () { state[f.id] = input.value.split("\n"); mark(f.id); });
+        row.appendChild(input);
+        row.appendChild(el("div", { "class": "help", text: T.linesHelp }));
+      } else if (f.kind === "multi") {
+        var filter = el("input", { type: "text", placeholder: T.filter, "aria-label": T.filter });
+        var list = el("div", { "class": "apps" });
+        var fill = function () {
+          var q = filter.value.toLowerCase();
+          list.textContent = "";
+          f.choices.forEach(function (c) {
+            if (q && c.label.toLowerCase().indexOf(q) < 0 && c.value.toLowerCase().indexOf(q) < 0) return;
+            var box = el("input", { type: "checkbox" });
+            box.checked = state[f.id].indexOf(c.value) >= 0;
+            box.addEventListener("change", function () {
+              var current = state[f.id].filter(function (v) { return v !== c.value; });
+              if (box.checked) current.push(c.value);
+              state[f.id] = current;
+              mark(f.id);
+            });
+            list.appendChild(el("label", {}, [box, el("span", { text: c.label })]));
+          });
+        };
+        filter.addEventListener("input", fill);
+        fill();
+        row.appendChild(filter);
+        row.appendChild(list);
+        input = list;
+      } else {
+        input = el("input", { type: "text", id: labelFor, spellcheck: "false", autocapitalize: "off" });
+        if (f.hint) input.placeholder = f.hint;
+        input.value = state[f.id] === null || state[f.id] === undefined ? "" : state[f.id];
+        input.addEventListener("input", function () { state[f.id] = input.value; mark(f.id); });
+        row.appendChild(input);
+      }
+    }
+    if (f.help) row.appendChild(el("div", { "class": "help", text: f.help }));
+    row.appendChild(el("div", { "class": "err hidden", role: "alert" }));
+    fieldRows[f.id] = { row: row, def: f };
+    return row;
+  }
+
+  function updateVisibility() {
+    Object.keys(fieldRows).forEach(function (id) {
+      var def = fieldRows[id].def;
+      if (!def.showIf) return;
+      var current = state[def.showIf.id];
+      var visible = def.showIf.values.indexOf(current) >= 0;
+      fieldRows[id].row.classList.toggle("hidden", !visible);
+    });
+  }
+
+  function setError(id, message) {
+    var item = fieldRows[id];
+    if (!item) return false;
+    item.row.classList.toggle("invalid", !!message);
+    var box = item.row.querySelector(".err");
+    box.textContent = message || "";
+    box.classList.toggle("hidden", !message);
+    return true;
+  }
+
+  // ---- Réveils ----
+  function renderAlarms() {
+    var box = el("div");
+    var draw = function () {
+      box.textContent = "";
+      if (!alarms.length) box.appendChild(el("p", { "class": "help", text: data.labels.alarmEmpty }));
+      alarms.forEach(function (a, index) {
+        var on = el("input", { type: "checkbox", "aria-label": T.on });
+        on.checked = a.enabled;
+        on.addEventListener("change", function () { a.enabled = on.checked; touchAlarms(); });
+        var time = el("input", { type: "time" });
+        time.value = a.time;
+        time.addEventListener("input", function () { a.time = time.value; touchAlarms(); });
+        var name = el("input", { type: "text", placeholder: data.labels.alarmName, maxlength: "60" });
+        name.value = a.label;
+        name.addEventListener("input", function () { a.label = name.value; touchAlarms(); });
+        var del = el("button", { type: "button", text: "✕", "aria-label": "✕" });
+        del.addEventListener("click", function () { alarms.splice(index, 1); touchAlarms(); draw(); });
+        var days = el("div", { "class": "days", title: T.day });
+        data.dayNames.forEach(function (n, bit) {
+          var d = el("input", { type: "checkbox" });
+          d.checked = (a.days & (1 << bit)) !== 0;
+          d.addEventListener("change", function () { a.days = d.checked ? (a.days | (1 << bit)) : (a.days & ~(1 << bit)); touchAlarms(); });
+          days.appendChild(el("label", {}, [d, el("span", { text: n })]));
+        });
+        var sun = el("input", { type: "checkbox" });
+        sun.checked = a.sunrise;
+        sun.addEventListener("change", function () { a.sunrise = sun.checked; touchAlarms(); });
+        box.appendChild(el("div", { "class": "alarm" }, [
+          on, time, name, del, days,
+          el("div", { "class": "opts" }, [el("label", { "class": "check" }, [sun, el("span", { text: data.labels.alarmSunrise })])])
+        ]));
+      });
+      var add = el("button", { type: "button", text: "+ " + data.labels.alarmAdd });
+      add.addEventListener("click", function () {
+        alarms.push({ id: "", time: "07:00", days: 31, label: "", enabled: true, sunrise: false });
+        touchAlarms();
+        draw();
+      });
+      box.appendChild(add);
+    };
+    var touchAlarms = function () { alarmsTouched = true; refreshDirty(); };
+    draw();
+    return box;
+  }
+
+  // ---- Enregistrement ----
+  function save() {
+    var changes = {};
+    Object.keys(touched).forEach(function (id) {
+      var def = null;
+      data.tabs.forEach(function (t) { t.sections.forEach(function (s) { s.fields.forEach(function (f) { if (f.id === id) def = f; }); }); });
+      if (!def) return;
+      var v = state[id];
+      if (def.kind === "int" && v === "") v = null;   // refusé par la tablette : message sur le champ
+      changes[id] = v;
+    });
+    if (alarmsTouched) changes.alarms = alarms;
+    if (!Object.keys(changes).length) { toast(T.nothing); return; }
+    Object.keys(fieldRows).forEach(function (id) { setError(id, ""); });
+    $("save").disabled = true;
+    request("POST", changes).then(function (res) {
+      $("save").disabled = false;
+      if (res.status === 401) { showLogin(T.badCode); return; }
+      if (res.status === 200 && res.json.ok) {
+        var warnings = (res.json.warnings || []);
+        load(false);
+        toast(T.saved + (warnings.length ? " — " + warnings.join(" · ") : ""), false);
+        return;
+      }
+      var errors = res.json.errors || {};
+      var first = null, orphan = [];
+      Object.keys(errors).forEach(function (id) {
+        if (setError(id, errors[id])) { if (!first) first = id; } else orphan.push(errors[id]);
+      });
+      // Un champ en erreur sur un autre onglet : on y va
+      if (!first) {
+        Object.keys(errors).forEach(function (id) {
+          data.tabs.forEach(function (t, i) { t.sections.forEach(function (s) { s.fields.forEach(function (f) { if (f.id === id && !first) { first = id; currentTab = i; } }); }); });
+        });
+        if (first) { render(); Object.keys(errors).forEach(function (id) { setError(id, errors[id]); }); }
+      }
+      toast(T.fix + (orphan.length ? " — " + orphan.join(" · ") : ""), true);
+      if (first && fieldRows[first]) fieldRows[first].row.scrollIntoView({ block: "center", behavior: "smooth" });
+    }).catch(function () { $("save").disabled = false; toast(T.unreachable, true); });
+  }
+
+  window.addEventListener("beforeunload", function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+  if (token) load(false); else showLogin("");
+})();
+</script>
+</body>
+</html>

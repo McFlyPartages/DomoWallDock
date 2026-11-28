@@ -607,6 +607,7 @@ class ApiService : Service(), EsphomeServer.Handler {
         server = srv
         bleProxy = BleProxy(this, srv)
         applyBleProxy()
+        applyWebSettings()
         // Chiffrement de l'API (Noise) : HA crée et envoie la clé tout seul, elle est gardée ici
         srv.setKeyStore(object : EsphomeServer.KeyStore {
             override fun loadKey(): ByteArray? = Prefs(this@ApiService).noiseKey
@@ -699,8 +700,30 @@ class ApiService : Service(), EsphomeServer.Handler {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
+    /** Page web de réglages à distance (si activée dans les réglages). */
+    @Volatile
+    var webServer: WebSettingsServer? = null
+        private set
+
+    /** (Re)démarre ou arrête la page web de réglages selon les réglages. */
+    @Synchronized
+    fun applyWebSettings() {
+        val prefs = Prefs(this)
+        val running = webServer
+        if (running != null) {
+            running.stop()
+            webServer = null
+        }
+        if (!prefs.webEnabled) return
+        val srv = WebSettingsServer(this, prefs.webPort) { Prefs(this).webToken }
+        srv.start()
+        webServer = srv
+    }
+
     override fun onDestroy() {
         instance = null
+        webServer?.stop()
+        webServer = null
         bleProxy?.release()
         bleProxy = null
         jarvis?.release()
