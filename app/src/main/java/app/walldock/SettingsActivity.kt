@@ -89,6 +89,10 @@ class SettingsActivity : Activity() {
     private lateinit var chargeCheck: CheckBox
     private lateinit var chargeLowField: EditText
     private lateinit var chargeHighField: EditText
+    private lateinit var webCheck: CheckBox
+    private lateinit var webPortField: EditText
+    private lateinit var webCodeField: EditText
+    private lateinit var webAddressText: TextView
     private lateinit var jarvisText: TextView
     private lateinit var updateText: TextView
     private val updateListener: (String) -> Unit = { updateText.text = updateLine(it) }
@@ -494,6 +498,28 @@ class SettingsActivity : Activity() {
         saverUrlField = field(prefs.screensaverUrl, tr(R.string.settings_saver_url_hint), InputType.TYPE_TEXT_VARIATION_URI)
         column.addView(saverUrlField)
 
+        // Réglages à distance : page web servie par la tablette (désactivée par défaut)
+        column.addView(heading(tr(R.string.web_title), 18f))
+        webCheck = CheckBox(this)
+        webCheck.text = tr(R.string.web_enable)
+        webCheck.setTextColor(Color.WHITE)
+        webCheck.isChecked = prefs.webEnabled
+        column.addView(webCheck)
+        column.addView(label(tr(R.string.web_help)))
+        column.addView(label(tr(R.string.field_port)))
+        webPortField = field(prefs.webPort.toString(), WebSettingsServer.DEFAULT_PORT.toString(), InputType.TYPE_CLASS_NUMBER)
+        column.addView(webPortField)
+        column.addView(label(tr(R.string.web_code)))
+        webCodeField = field(prefs.webToken, "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        column.addView(webCodeField)
+        webAddressText = label("")
+        webAddressText.setTextIsSelectable(true)
+        column.addView(webAddressText)
+        column.addView(button(tr(R.string.web_code_new)) {
+            webCodeField.setText(WebSettingsServer.newToken())
+        })
+        refreshWebInfo()
+
         // ===== 4. Services HA (propres à Home Assistant) =====
         column = pages[TAB_SERVICES_HA]
         column.addView(label(tr(R.string.settings_services_ha_help)))
@@ -844,7 +870,10 @@ class SettingsActivity : Activity() {
         val chargeLow = chargeLowField.text.toString().trim().toIntOrNull() ?: -1
         val chargeHigh = chargeHighField.text.toString().trim().toIntOrNull() ?: -1
         val mqttHost = mqttHostField.text.toString().trim()
+        val webPort = webPortField.text.toString().trim().toIntOrNull() ?: -1
         when {
+            webCheck.isChecked && webPort !in 1024..65535 -> toast(tr(R.string.error_web_port))
+            !WebSettingsServer.isValidToken(webCodeField.text.toString().trim()) -> toast(tr(R.string.error_web_code))
             mqttCheck.isChecked && mqttHost.isEmpty() -> toast(tr(R.string.error_mqtt_host))
             chargeCheck.isChecked && !mqttCheck.isChecked -> toast(tr(R.string.error_charge_mqtt))
             chargeCheck.isChecked && (chargeLow < 5 || chargeHigh > 100 || chargeHigh - chargeLow < 10) ->
@@ -927,6 +956,15 @@ class SettingsActivity : Activity() {
                     prefs.chargeHigh = chargeHigh
                 }
                 ApiService.instance?.applyMqtt()
+                val webChanged = prefs.webEnabled != webCheck.isChecked || (webCheck.isChecked && prefs.webPort != webPort)
+                prefs.webEnabled = webCheck.isChecked
+                webCodeField.text.toString().trim().let { if (it != prefs.webToken) prefs.webToken = it }
+                if (webPort in 1024..65535) prefs.webPort = webPort
+                if (webChanged) {
+                    ApiService.instance?.applyWebSettings()
+                    ApiService.instance?.webServer?.lastError?.let { toast(it) }
+                }
+                refreshWebInfo()
                 val level = sensitivityGroup.findViewById<RadioButton>(sensitivityGroup.checkedRadioButtonId)
                 prefs.jarvisSensitivity = (level?.tag as? Int) ?: 0
                 ApiService.instance?.jarvis?.reloadVoiceSettings()
@@ -977,6 +1015,13 @@ class SettingsActivity : Activity() {
         } else {
             ""
         }
+    }
+
+    /** Code d'accès et adresse de la page web de réglages. */
+    private fun refreshWebInfo() {
+        val ip = localIpAddress() ?: "<ip>"
+        val port = webPortField.text.toString().trim().toIntOrNull() ?: prefs.webPort
+        webAddressText.text = tr(R.string.web_address, "http://$ip:$port")
     }
 
     private fun localIpAddress(): String? {
