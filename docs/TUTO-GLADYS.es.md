@@ -56,6 +56,7 @@ Los ajustes se dividen en cinco pestañas: **Conexiones**, **Generales**, **Serv
 - **Código de administrador** (mínimo 4 cifras): protege los ajustes.
 - **Volver al panel** tras unos segundos sin tocar la pantalla, cuando hay otra app del dock abierta.
 - **Zoom** del panel, posición del **asa del dock**, **direcciones permitidas**, inicio automático de la app.
+- **Mantener la pantalla encendida** (marcado por defecto): desmarcado, la tableta entra en reposo tras el tiempo de Android (Ajustes > Pantalla > Suspensión) en vez de quedarse encendida, útil si no está siempre enchufada; el desbloqueo sigue siendo manual.
 
 **Salvapantallas**: un reloj (o fotos, o una página de Gladys, ver más abajo) tras un tiempo sin tocar la pantalla, en segundos.
 
