@@ -857,6 +857,7 @@ class SettingsActivity : Activity() {
             delay < 10 -> toast(tr(R.string.error_delay))
             else -> {
                 prefs.platform = platform
+                AppState.platformOverride = null
                 val language = chosenLanguage
                 val languageChanged = language != prefs.language
                 haForm.store()

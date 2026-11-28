@@ -724,6 +724,18 @@ class MainActivity : Activity(), DashboardController {
             setDockVisible(false)
             calendarScreen.open()
         })
+        // Les deux plateformes sont configurées : un raccourci passe de l'une à l'autre
+        if (prefs.bothConfigured) {
+            val other = if (prefs.isGladys) R.string.dock_platform_ha else R.string.dock_platform_gladys
+            dockRow.addView(dockItem(tr(other), glyph("⇄")) {
+                setDockVisible(false)
+                prefs.switchPlatform()
+                loadedUrl = prefs.dashboardUrl
+                offlineScreen.visibility = View.GONE
+                web.loadUrl(loadedUrl)
+                rebuildDock()
+            })
+        }
         dockRow.addView(dockItem(tr(R.string.dock_reload), glyph("⟳")) {
             web.reload()
             setDockVisible(false)

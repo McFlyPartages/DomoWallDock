@@ -66,6 +66,8 @@
     <string name="dashboard">Tableau de bord</string>
     <string name="offline_restarting">Redémarrage en cours ou réseau coupé</string>
     <string name="dock_reload">Recharger</string>
+    <string name="dock_platform_ha">HA</string>
+    <string name="dock_platform_gladys">Gladys</string>
     <string name="dock_settings">Réglages</string>
     <string name="cannot_open_app">Impossible d’ouvrir cette appli</string>
     <string name="overlay_warning">⚠️ Autorisation « affichage par-dessus les autres applis » manquante : le retour automatique ne fonctionnera pas. Touchez ici pour la donner.</string>

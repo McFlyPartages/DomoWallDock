@@ -67,6 +67,8 @@
     <string name="dashboard">Dashboard</string>
     <string name="offline_restarting">Restarting or network down</string>
     <string name="dock_reload">Reload</string>
+    <string name="dock_platform_ha">HA</string>
+    <string name="dock_platform_gladys">Gladys</string>
     <string name="dock_settings">Settings</string>
     <string name="cannot_open_app">Cannot open this app</string>
     <string name="overlay_warning">⚠️ “Display over other apps” permission missing: the automatic return will not work. Tap here to grant it.</string>

@@ -66,6 +66,8 @@
     <string name="dashboard">Dashboard</string>
     <string name="offline_restarting">Neustart oder Netzwerk getrennt</string>
     <string name="dock_reload">Neu laden</string>
+    <string name="dock_platform_ha">HA</string>
+    <string name="dock_platform_gladys">Gladys</string>
     <string name="dock_settings">Einstellungen</string>
     <string name="cannot_open_app">Diese App kann nicht geöffnet werden</string>
     <string name="overlay_warning">⚠️ Berechtigung „Über anderen Apps einblenden“ fehlt: Die automatische Rückkehr funktioniert nicht. Hier tippen, um sie zu erteilen.</string>
