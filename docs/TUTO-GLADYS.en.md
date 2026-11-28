@@ -56,6 +56,7 @@ The settings are split into five tabs: **Connections**, **General**, **Services*
 - **Admin code** (at least 4 digits): it protects the settings.
 - **Back to the dashboard** after a few seconds without touching the screen, when another dock app is open.
 - Dashboard **zoom**, position of the **dock handle**, **allowed addresses**, automatic start of the app.
+- **Keep the screen on** (checked by default): unchecked, the tablet goes to sleep after the Android delay (Settings > Display > Sleep) instead of staying on, handy when it is not plugged in all the time; unlocking stays manual.
 
 **Screensaver**: a clock (or photos, or a Gladys page, see below) after a delay without touching the screen, in seconds.
 
