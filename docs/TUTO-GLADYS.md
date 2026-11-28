@@ -56,6 +56,7 @@ Les réglages sont rangés en cinq onglets : **Connexions**, **Généraux**, **S
 - **Code administrateur** (4 chiffres minimum) : il protège les réglages.
 - **Retour au tableau de bord** après quelques secondes sans toucher l'écran, quand une autre appli du dock est ouverte.
 - **Zoom** du tableau de bord, position de la **poignée du dock**, **adresses autorisées**, démarrage automatique de l'appli.
+- **Garder l'écran allumé** (coché par défaut) : décoché, la tablette se met en veille selon le délai d'Android (Paramètres > Affichage > Veille) au lieu de rester allumée, utile si elle n'est pas branchée en permanence ; le déverrouillage reste manuel.
 
 **Écran de veille** : une horloge (ou des photos, ou une page Gladys, voir plus bas) après un délai sans toucher l'écran, en secondes.
 

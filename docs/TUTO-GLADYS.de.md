@@ -56,6 +56,7 @@ Die Einstellungen sind in fünf Tabs gegliedert: **Verbindungen**, **Allgemein**
 - **Admin-Code** (mindestens 4 Ziffern): Er schützt die Einstellungen.
 - **Zurück zum Dashboard** nach einigen Sekunden ohne Berührung, wenn eine andere Dock-App geöffnet ist.
 - **Zoom** des Dashboards, Position des **Dock-Griffs**, **erlaubte Adressen**, automatischer Start der App.
+- **Bildschirm eingeschaltet lassen** (standardmäßig aktiv): Deaktiviert, geht das Tablet nach der Android-Zeit (Einstellungen > Display > Bildschirm-Timeout) in den Ruhezustand, praktisch, wenn es nicht dauerhaft am Strom hängt; das Entsperren bleibt manuell.
 
 **Bildschirmschoner**: eine Uhr (oder Fotos, oder eine Gladys-Seite, siehe unten) nach einer Wartezeit ohne Berührung, in Sekunden.
 
