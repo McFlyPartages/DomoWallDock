@@ -363,7 +363,6 @@ class SettingsActivity : Activity() {
 
         column.addView(heading(tr(R.string.settings_updates), 18f))
         if (BuildConfig.PLAY_STORE) column.addView(label(tr(R.string.updates_play)))
-        else if (!BuildConfig.SELF_UPDATE) column.addView(label(tr(R.string.updates_manual)))
         updateText = TextView(this)
         updateText.setTextColor(0xFFB0C4E0.toInt())
         updateText.textSize = 14f
@@ -376,8 +375,14 @@ class SettingsActivity : Activity() {
         // Version Google Play : les mises à jour passent par le Play Store
         if (!BuildConfig.PLAY_STORE && BuildConfig.SELF_UPDATE) {
             column.addView(updateCheck)
+            column.addView(label(tr(R.string.settings_auto_update_help)))
             column.addView(button(tr(R.string.settings_allow_install)) {
-                open(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                // Avant Android 8, « sources inconnues » est un réglage global de la page Sécurité
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    open(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                } else {
+                    open(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                }
             })
             column.addView(button(tr(R.string.settings_check_now)) { Updater.check(this, install = true) })
         }
