@@ -27,6 +27,7 @@
     <string name="settings_test_jarvis">Jarvis jetzt testen</string>
     <string name="settings_updates">Updates</string>
     <string name="settings_auto_update">Neue Versionen automatisch installieren</string>
+    <string name="settings_auto_update_help">Ist das Kästchen nicht gesetzt, meldet die App nur, dass eine neue Version verfügbar ist (hier und in Home Assistant); die Schaltfläche unten installiert sie. Die Updates stammen von der öffentlichen GitHub-Seite des Projekts.</string>
     <string name="settings_allow_install">Installation von Updates erlauben</string>
     <string name="settings_check_now">Jetzt prüfen und installieren</string>
     <string name="settings_dock_apps">Dock-Apps</string>

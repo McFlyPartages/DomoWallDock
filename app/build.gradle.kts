@@ -13,10 +13,12 @@ android {
         applicationId = "fr.mcflypartages.domowalldock"
         minSdk = 26
         targetSdk = 36
-        versionCode = 56
-        versionName = "0.28.0"
-        // Pas de mise à jour par l'appli : les releases GitHub de WallDock sont signées avec une autre clé
-        buildConfigField("boolean", "SELF_UPDATE", "false")
+        versionCode = 57
+        versionName = "0.29.0"
+        // Mises à jour par l'appli, depuis les releases du miroir GitHub public de DomoWallDock (même clé de signature).
+        // UPDATE_CHANNEL : "" pour la version principale, "android7" pour la version figée (tags « vX.Y.Z-android7 »).
+        buildConfigField("boolean", "SELF_UPDATE", "true")
+        buildConfigField("String", "UPDATE_CHANNEL", "\"\"")
     }
 
     buildFeatures {

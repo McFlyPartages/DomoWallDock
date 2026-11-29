@@ -123,7 +123,7 @@ Wählst du Gladys, wählt die App Jarvis, den Bluetooth-Proxy und Music Assistan
 3. In den Einstellungen: Startbildschirm, Einblenden über anderen Apps, Kamera (Bewegungserkennung), dann den Tab Dienste → MQTT.
 4. Die Akku-Optimierung von Android für DomoWallDock abschalten, sonst kann das System die App beenden ([dontkillmyapp.com](https://dontkillmyapp.com) beschreibt jede Marke).
 
-**Updates**: von Hand, indem das neue APK über das alte installiert wird (gleicher Signaturschlüssel, Einstellungen bleiben erhalten). Die App aktualisiert sich nicht selbst.
+**Updates**: Die App prüft die öffentlichen GitHub-Releases (Einstellungen → Allgemein → Updates). Mit dem Kästchen **„Neue Versionen automatisch installieren“** installiert sie selbst, wenn das Dashboard angezeigt wird; ohne Haken (Standard) meldet sie nur, dass eine Version existiert (auch in Home Assistant), und die Schaltfläche „Jetzt prüfen und installieren“ installiert sie. „Unbekannte Apps installieren“ muss für DomoWallDock einmal erlaubt werden. Android 12+: stille Installation nur, wenn DomoWallDock die vorherige Version installiert hat, sonst erscheint eine Bestätigung auf dem Bildschirm (unter Android 7 immer). Das APK von Hand über das alte zu installieren funktioniert weiterhin (gleicher Signaturschlüssel, Einstellungen bleiben erhalten). Das Tablet muss `api.github.com` und `github.com` erreichen können.
 
 ## Kompilieren
 

@@ -122,7 +122,7 @@ When you choose Gladys, the app unticks Jarvis, the Bluetooth proxy and Music As
 3. In the settings: home screen, display over other apps, camera (motion detection), then the Services → MQTT tab.
 4. Turn off Android battery optimisation for DomoWallDock, otherwise the system may kill the app ([dontkillmyapp.com](https://dontkillmyapp.com) covers each brand).
 
-**Updates**: by hand, installing the new APK over the old one (same signing key, settings are kept). The app does not update itself.
+**Updates**: the app checks the public GitHub releases (settings → General → Updates). Tick **“Automatically install new versions”** to let it install by itself when the dashboard is showing; unticked (default), it only tells you a version exists (also in Home Assistant) and the “Check and install now” button installs it. “Install unknown apps” must be allowed once for DomoWallDock. Android 12+: silent install only if DomoWallDock installed the previous version, otherwise a confirmation shows on screen (always the case on Android 7). Installing the APK by hand over the old one still works (same signing key, settings are kept). The tablet must be able to reach `api.github.com` and `github.com`.
 
 ## Building
 
