@@ -129,10 +129,6 @@ object Updater {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(context.packageName)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Sans confirmation quand WallDock s'est lui-même installé la fois précédente
-            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-        }
         val sessionId = installer.createSession(params)
         installer.openSession(sessionId).use { session ->
             session.openWrite("walldock.apk", 0, file.length()).use { out ->
@@ -201,7 +197,7 @@ class UpdateReceiver : BroadcastReceiver() {
             Updater.ACTION_INSTALL_STATUS -> {
                 when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                     PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                        // Première mise à jour (ou tablette ancienne) : Android demande une confirmation
+                        // Android demande toujours une confirmation à l'écran (pas d'installation silencieuse)
                         val confirm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                         } else {
