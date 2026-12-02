@@ -74,6 +74,8 @@ Les réglages sont rangés en cinq onglets : **Connexions**, **Généraux**, **S
 
 ![Autorisations](images/tuto-gladys/fr/07-autorisations.png)
 
+Si Android refuse l'affichage par-dessus les autres applis, voir le [dépannage](#superposition-afficher-par-dessus-dautres-applis-refusée).
+
 Dans le même onglet : **sauvegarde / restauration** des réglages dans un fichier. Les applis à garder sous la main se cochent dans l'onglet **Applis Dock**.
 
 Pensez aussi à désactiver l'**optimisation de batterie** d'Android pour DomoWallDock, sinon le système peut couper l'appli ([dontkillmyapp.com](https://dontkillmyapp.com) détaille chaque marque).
@@ -157,3 +159,64 @@ Quand vous choisissez Gladys, l'appli décoche d'elle-même le **proxy Bluetooth
 - Si Gladys ne répond plus, un écran de secours affiche l'heure ; le tableau de bord revient tout seul.
 - **Mise à jour** : installez le nouvel APK par-dessus l'ancien, les réglages sont conservés.
 - Avant un gros changement : **Sauvegarder les réglages…** dans l'onglet Généraux.
+
+---
+
+## 10. Dépannage
+
+### Superposition (Afficher par-dessus d'autres applis) refusée
+
+Sans cette autorisation, le retour automatique au tableau de bord ne fonctionne pas. Essayez d'abord la méthode 1 ; si l'option reste indisponible dans les menus, passez à la méthode 2.
+
+#### Méthode 1 : par les menus Android
+
+Testée et confirmée sous **LineageOS 24**. Cause probable : les « paramètres restreints » d'Android 13 et plus pour les applis installées hors du Play Store.
+
+1. Ouvrez **Paramètres → Applis → DomoWallDock**.
+2. Touchez le menu **⋮** (en haut à droite) → **Autoriser les paramètres restreints**, puis confirmez avec le code ou l'empreinte.
+3. Ouvrez **Paramètres → Applis → Accès spécial des applis → Affichage par-dessus d'autres applis → DomoWallDock** et activez l'option.
+
+Si le menu **⋮** n'apparaît pas : ouvrez DomoWallDock, tentez d'activer l'option pour déclencher le blocage, puis retournez dans **Infos sur l'appli**.
+
+#### Méthode 2 : par ADB, sans root
+
+Méthode rapportée par **Spenceur** (forum Gladys) sur une tablette Android 11 qui affichait « Fonctionnalité non disponible ». Merci à Spenceur !
+
+**1. Installer ADB sur l'ordinateur** (il faut aussi un câble USB capable de transférer des données) :
+
+- **Mac avec Homebrew** : `brew install android-platform-tools`.
+- **Windows** : téléchargez les [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), décompressez le ZIP, ouvrez le dossier `platform-tools`, tapez `powershell` dans la barre d'adresse de l'Explorateur puis **Entrée**. Dans les commandes ci-dessous, remplacez `adb` par `.\adb.exe`.
+- **Mac sans Homebrew ou Linux** : téléchargez les mêmes Platform-Tools, décompressez-les et ouvrez un terminal dans le dossier. Remplacez `adb` par `./adb`.
+
+**2. Activer le débogage USB sur la tablette** :
+
+1. **Paramètres → À propos de la tablette** : touchez 7 fois **Numéro de build** (saisissez le code s'il est demandé).
+2. **Paramètres → Options pour les développeurs** (parfois sous **Système**) : activez **Débogage USB**.
+3. Branchez la tablette déverrouillée et touchez **Autoriser** à la question « Autoriser le débogage USB ? ».
+
+**3. Vérifier que la tablette est détectée** :
+
+```bash
+adb devices
+```
+
+Un identifiant suivi de `device` doit s'afficher. S'il est suivi de `unauthorized`, acceptez la demande sur la tablette puis relancez la commande. Si la liste est vide, changez de câble ou de port USB.
+
+**4. Autoriser la superposition** (DomoWallDock doit déjà être installé) :
+
+```bash
+adb shell appops set fr.mcflypartages.domowalldock SYSTEM_ALERT_WINDOW allow
+adb shell appops get fr.mcflypartages.domowalldock SYSTEM_ALERT_WINDOW
+```
+
+La première commande peut ne rien afficher. La seconde doit afficher `SYSTEM_ALERT_WINDOW: allow`. Un `rejectTime=...` correspondant à un ancien refus peut apparaître : il ne gêne pas le fonctionnement.
+
+**5. Fermer complètement l'appli** :
+
+```bash
+adb shell am force-stop fr.mcflypartages.domowalldock
+```
+
+Rouvrez DomoWallDock et testez directement la fonction qui demandait la superposition. Le menu Android peut encore afficher « Fonctionnalité non disponible » alors que la fonction marche dans l'appli.
+
+**6. Une fois le test réussi**, débranchez la tablette et **désactivez le débogage USB**.
