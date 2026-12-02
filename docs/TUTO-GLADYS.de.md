@@ -74,6 +74,8 @@ Die Einstellungen sind in fünf Tabs gegliedert: **Verbindungen**, **Allgemein**
 
 ![Berechtigungen](images/tuto-gladys/de/07-autorisations.png)
 
+Verweigert Android das Einblenden über anderen Apps, siehe [Fehlerbehebung](#einblenden-über-anderen-apps-über-anderen-apps-einblenden-verweigert).
+
 Im selben Tab: **Sicherung / Wiederherstellung** der Einstellungen in einer Datei. Die gewünschten Apps werden im Tab **Dock-Apps** angehakt.
 
 Schalte außerdem die **Akku-Optimierung** von Android für DomoWallDock ab, sonst kann das System die App beenden ([dontkillmyapp.com](https://dontkillmyapp.com) beschreibt jede Marke).
@@ -157,3 +159,64 @@ Wählst du Gladys, wählt die App den **Bluetooth-Proxy** und den Sprachassisten
 - Antwortet Gladys nicht mehr, zeigt ein Notfallbildschirm die Uhrzeit; das Dashboard kommt von selbst zurück.
 - **Update**: das neue APK über das alte installieren, die Einstellungen bleiben erhalten.
 - Vor einer großen Änderung: **Einstellungen sichern…** im Tab Allgemein.
+
+---
+
+## 10. Fehlerbehebung
+
+### Einblenden über anderen Apps („Über anderen Apps einblenden“) verweigert
+
+Ohne diese Berechtigung funktioniert die automatische Rückkehr zum Dashboard nicht. Probiere zuerst Methode 1; bleibt die Option in den Menüs nicht verfügbar, nimm Methode 2.
+
+#### Methode 1: über die Android-Menüs
+
+Unter **LineageOS 24** getestet und bestätigt. Wahrscheinliche Ursache: die „eingeschränkten Einstellungen“ ab Android 13 für Apps, die nicht aus dem Play Store installiert wurden.
+
+1. Öffne **Einstellungen → Apps → DomoWallDock**.
+2. Tippe auf das Menü **⋮** (oben rechts) → **Eingeschränkte Einstellungen zulassen** und bestätige mit Code oder Fingerabdruck.
+3. Öffne **Einstellungen → Apps → Spezieller App-Zugriff → Über anderen Apps einblenden → DomoWallDock** und aktiviere die Option.
+
+Erscheint das Menü **⋮** nicht: Öffne DomoWallDock, versuche die Option zu aktivieren, um die Sperre auszulösen, und gehe dann zurück zur **App-Info**.
+
+#### Methode 2: mit ADB, ohne Root
+
+Von **Spenceur** (Gladys-Forum) auf einem Android-11-Tablet beschrieben, das „Funktion nicht verfügbar“ anzeigte. Danke, Spenceur!
+
+**1. ADB auf dem Computer installieren** (du brauchst außerdem ein USB-Kabel, das Daten übertragen kann):
+
+- **Mac mit Homebrew**: `brew install android-platform-tools`.
+- **Windows**: Lade die [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) herunter, entpacke die ZIP-Datei, öffne den Ordner `platform-tools`, tippe `powershell` in die Adresszeile des Explorers und drücke **Enter**. Ersetze in den folgenden Befehlen `adb` durch `.\adb.exe`.
+- **Mac ohne Homebrew oder Linux**: Lade dieselben Platform-Tools herunter, entpacke sie und öffne ein Terminal im Ordner. Ersetze `adb` durch `./adb`.
+
+**2. USB-Debugging auf dem Tablet aktivieren**:
+
+1. **Einstellungen → Über das Tablet**: tippe 7-mal auf **Build-Nummer** (gib bei Nachfrage den Code ein).
+2. **Einstellungen → Entwickleroptionen** (manchmal unter **System**): aktiviere **USB-Debugging**.
+3. Schließe das entsperrte Tablet an und tippe bei der Frage „USB-Debugging zulassen?“ auf **Zulassen**.
+
+**3. Prüfen, ob das Tablet erkannt wird**:
+
+```bash
+adb devices
+```
+
+Es muss eine Kennung gefolgt von `device` erscheinen. Steht dahinter `unauthorized`, bestätige die Anfrage auf dem Tablet und führe den Befehl erneut aus. Ist die Liste leer, wechsle das Kabel oder den USB-Anschluss.
+
+**4. Das Einblenden erlauben** (DomoWallDock muss bereits installiert sein):
+
+```bash
+adb shell appops set fr.mcflypartages.domowalldock SYSTEM_ALERT_WINDOW allow
+adb shell appops get fr.mcflypartages.domowalldock SYSTEM_ALERT_WINDOW
+```
+
+Der erste Befehl gibt eventuell nichts aus. Der zweite muss `SYSTEM_ALERT_WINDOW: allow` ausgeben. Ein `rejectTime=...` von einer früheren Ablehnung kann erscheinen: das stört nicht.
+
+**5. Die App vollständig beenden**:
+
+```bash
+adb shell am force-stop fr.mcflypartages.domowalldock
+```
+
+Öffne DomoWallDock erneut und teste direkt die Funktion, die das Einblenden benötigt hat. Das Android-Menü zeigt eventuell weiterhin „Funktion nicht verfügbar“, obwohl die Funktion in der App läuft.
+
+**6. Wenn der Test erfolgreich war**, trenne das Tablet und **deaktiviere das USB-Debugging**.
