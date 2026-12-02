@@ -8,19 +8,19 @@ import android.content.pm.PackageInstaller
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import org.json.JSONObject
+import org.json.JSONArray
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Mises à jour automatiques depuis les releases GitHub publiques du projet.
- * Aucun compte ni jeton : l'API publique suffit.
+ * Mises à jour depuis les releases du miroir GitHub public de DomoWallDock.
+ * Aucun compte ni jeton : l'API publique suffit. La tablette n'a pas à joindre le Forgejo du réseau local.
  */
 object Updater {
 
-    private const val LATEST_RELEASE = "https://api.github.com/repos/psycho1807/WallDock/releases/latest"
+    private const val RELEASES = "https://api.github.com/repos/McFlyPartages/DomoWallDock/releases?per_page=30"
     const val ACTION_INSTALL_STATUS = "app.walldock.INSTALL_STATUS"
 
     private val executor = Executors.newSingleThreadExecutor { Thread(it, "walldock-updater") }
@@ -51,7 +51,6 @@ object Updater {
             setStatus(tr(R.string.updates_play_status, BuildConfig.VERSION_NAME))
             return
         }
-        // DomoWallDock : installé et mis à jour à la main (APK signé avec sa propre clé)
         if (!BuildConfig.SELF_UPDATE) {
             setStatus(tr(R.string.updates_manual_status, BuildConfig.VERSION_NAME))
             return
@@ -72,16 +71,9 @@ object Updater {
 
     private fun run(context: Context, install: Boolean) {
         setStatus(tr(R.string.upd_checking))
-        val release = JSONObject(httpGet(LATEST_RELEASE))
-        val latest = release.optString("tag_name").removePrefix("v")
-        val assets = release.optJSONArray("assets")
-        var apkUrl: String? = null
-        if (assets != null) {
-            for (i in 0 until assets.length()) {
-                val asset = assets.getJSONObject(i)
-                if (asset.optString("name").endsWith(".apk")) apkUrl = asset.optString("browser_download_url")
-            }
-        }
+        val release = pickRelease(JSONArray(httpGet(RELEASES)), BuildConfig.UPDATE_CHANNEL)
+        val latest = release?.version.orEmpty()
+        val apkUrl = release?.apkUrl
         val current = BuildConfig.VERSION_NAME
         if (latest.isBlank() || apkUrl == null || compareVersions(latest, current) <= 0) {
             setStatus(tr(R.string.upd_up_to_date, current))
@@ -105,14 +97,38 @@ object Updater {
         main.postDelayed({ if (status == installing) setStatus(tr(R.string.upd_waiting_screen, latest)) }, 60_000)
     }
 
+    class Release(val version: String, val apkUrl: String)
+
+    /**
+     * La version la plus récente de la liste des releases GitHub (pré-versions comprises, brouillons et bêtas exclus)
+     * qui a un APK et qui appartient à [channel] : « » pour la version principale, « android7 » pour l'autre.
+     */
+    fun pickRelease(releases: JSONArray, channel: String): Release? {
+        var best: Release? = null
+        for (i in 0 until releases.length()) {
+            val release = releases.getJSONObject(i)
+            if (release.optBoolean("draft")) continue
+            val tag = release.optString("tag_name").removePrefix("v")
+            if (tag.isBlank() || tag.contains("beta", ignoreCase = true)) continue
+            val suffix = tag.substringAfter('-', "")
+            if (suffix != channel) continue
+            val version = tag.substringBefore('-')
+            val assets = release.optJSONArray("assets") ?: continue
+            var apkUrl: String? = null
+            for (j in 0 until assets.length()) {
+                val asset = assets.getJSONObject(j)
+                if (asset.optString("name").endsWith(".apk")) apkUrl = asset.optString("browser_download_url")
+            }
+            if (apkUrl == null) continue
+            if (best == null || compareVersions(version, best.version) > 0) best = Release(version, apkUrl)
+        }
+        return best
+    }
+
     private fun installApk(context: Context, file: File) {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(context.packageName)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Sans confirmation quand WallDock s'est lui-même installé la fois précédente
-            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-        }
         val sessionId = installer.createSession(params)
         installer.openSession(sessionId).use { session ->
             session.openWrite("walldock.apk", 0, file.length()).use { out ->
@@ -181,7 +197,7 @@ class UpdateReceiver : BroadcastReceiver() {
             Updater.ACTION_INSTALL_STATUS -> {
                 when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                     PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                        // Première mise à jour (ou tablette ancienne) : Android demande une confirmation
+                        // Android demande toujours une confirmation à l'écran (pas d'installation silencieuse)
                         val confirm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                         } else {

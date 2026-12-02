@@ -27,6 +27,7 @@
     <string name="settings_test_jarvis">Probar Jarvis ahora</string>
     <string name="settings_updates">Actualizaciones</string>
     <string name="settings_auto_update">Instalar automáticamente las nuevas versiones</string>
+    <string name="settings_auto_update_help">Si la casilla está desmarcada, la aplicación solo avisa de que hay una nueva versión (aquí y en Home Assistant); el botón de abajo la instala. Las actualizaciones vienen de la página pública de GitHub del proyecto.</string>
     <string name="settings_allow_install">Permitir instalar actualizaciones</string>
     <string name="settings_check_now">Comprobar e instalar ahora</string>
     <string name="settings_dock_apps">Apps del dock</string>
