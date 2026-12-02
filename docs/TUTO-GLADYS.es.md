@@ -74,6 +74,8 @@ Los ajustes se dividen en cinco pestañas: **Conexiones**, **Generales**, **Serv
 
 ![Permisos](images/tuto-gladys/es/07-autorisations.png)
 
+Si Android no permite mostrar sobre otras apps, consulta la [solución de problemas](#superposición-mostrar-sobre-otras-apps-denegada).
+
 En la misma pestaña: **copia de seguridad / restauración** de los ajustes en un archivo. Las apps que quieras tener a mano se marcan en la pestaña **Apps del dock**.
 
 Desactiva también la **optimización de batería** de Android para DomoWallDock; si no, el sistema puede cerrar la app ([dontkillmyapp.com](https://dontkillmyapp.com) detalla cada marca).
@@ -157,3 +159,64 @@ Cuando eliges Gladys, la app desmarca sola el **proxy Bluetooth** y el asistente
 - Si Gladys deja de responder, una pantalla de emergencia muestra la hora; el panel vuelve solo.
 - **Actualización**: instala el nuevo APK encima del anterior, se conservan los ajustes.
 - Antes de un cambio importante: **Guardar los ajustes…** en la pestaña Generales.
+
+---
+
+## 10. Solución de problemas
+
+### Superposición («Mostrar sobre otras apps») denegada
+
+Sin este permiso, la vuelta automática al panel no funciona. Prueba primero el método 1; si la opción sigue sin estar disponible en los menús, usa el método 2.
+
+#### Método 1: desde los menús de Android
+
+Probado y confirmado en **LineageOS 24**. Causa probable: los «ajustes restringidos» de Android 13 y posteriores para las apps instaladas fuera de Play Store.
+
+1. Abre **Ajustes → Aplicaciones → DomoWallDock**.
+2. Toca el menú **⋮** (arriba a la derecha) → **Permitir ajustes restringidos** y confirma con el código o la huella.
+3. Abre **Ajustes → Aplicaciones → Acceso especial de aplicaciones → Mostrar sobre otras aplicaciones → DomoWallDock** y activa la opción.
+
+Si el menú **⋮** no aparece: abre DomoWallDock, intenta activar la opción para provocar el bloqueo y vuelve a **Información de la aplicación**.
+
+#### Método 2: con ADB, sin root
+
+Método aportado por **Spenceur** (foro de Gladys) en una tableta Android 11 que mostraba «Función no disponible». ¡Gracias, Spenceur!
+
+**1. Instalar ADB en el ordenador** (también hace falta un cable USB que transfiera datos):
+
+- **Mac con Homebrew**: `brew install android-platform-tools`.
+- **Windows**: descarga las [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), descomprime el ZIP, abre la carpeta `platform-tools`, escribe `powershell` en la barra de direcciones del Explorador y pulsa **Intro**. En los comandos siguientes, sustituye `adb` por `.\adb.exe`.
+- **Mac sin Homebrew o Linux**: descarga las mismas Platform-Tools, descomprímelas y abre un terminal en la carpeta. Sustituye `adb` por `./adb`.
+
+**2. Activar la depuración USB en la tableta**:
+
+1. **Ajustes → Información de la tableta**: toca 7 veces **Número de compilación** (introduce el código si lo pide).
+2. **Ajustes → Opciones para desarrolladores** (a veces dentro de **Sistema**): activa **Depuración USB**.
+3. Conecta la tableta desbloqueada y toca **Permitir** en la pregunta «¿Permitir depuración USB?».
+
+**3. Comprobar que se detecta la tableta**:
+
+```bash
+adb devices
+```
+
+Debe aparecer un identificador seguido de `device`. Si va seguido de `unauthorized`, acepta la petición en la tableta y repite el comando. Si la lista está vacía, cambia de cable o de puerto USB.
+
+**4. Permitir la superposición** (DomoWallDock ya debe estar instalada):
+
+```bash
+adb shell appops set fr.mcflypartages.domowalldock SYSTEM_ALERT_WINDOW allow
+adb shell appops get fr.mcflypartages.domowalldock SYSTEM_ALERT_WINDOW
+```
+
+El primer comando puede no mostrar nada. El segundo debe mostrar `SYSTEM_ALERT_WINDOW: allow`. Puede aparecer un `rejectTime=...` de un rechazo anterior: no molesta.
+
+**5. Cerrar la app por completo**:
+
+```bash
+adb shell am force-stop fr.mcflypartages.domowalldock
+```
+
+Vuelve a abrir DomoWallDock y prueba directamente la función que pedía la superposición. El menú de Android puede seguir mostrando «Función no disponible» aunque la función vaya bien en la app.
+
+**6. Cuando la prueba salga bien**, desconecta la tableta y **desactiva la depuración USB**.

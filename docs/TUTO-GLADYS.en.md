@@ -74,6 +74,8 @@ The settings are split into five tabs: **Connections**, **General**, **Services*
 
 ![Permissions](images/tuto-gladys/en/07-autorisations.png)
 
+If Android refuses display over other apps, see [troubleshooting](#overlay-display-over-other-apps-refused).
+
 In the same tab: settings **backup / restore** to a file. The apps to keep at hand are ticked in the **Dock apps** tab.
 
 Also turn off Android **battery optimisation** for DomoWallDock, otherwise the system may kill the app ([dontkillmyapp.com](https://dontkillmyapp.com) covers each brand).
@@ -157,3 +159,64 @@ When you choose Gladys, the app unticks the **Bluetooth proxy** and the **Jarvis
 - If Gladys stops answering, a fallback screen shows the time; the dashboard comes back by itself.
 - **Update**: install the new APK over the old one, the settings are kept.
 - Before a big change: **Save settings…** in the General tab.
+
+---
+
+## 10. Troubleshooting
+
+### Overlay ("Display over other apps") refused
+
+Without this permission, the automatic return to the dashboard does not work. Try method 1 first; if the option stays unavailable in the menus, use method 2.
+
+#### Method 1: through the Android menus
+
+Tested and confirmed on **LineageOS 24**. Likely cause: the "restricted settings" of Android 13 and later for apps installed outside the Play Store.
+
+1. Open **Settings → Apps → DomoWallDock**.
+2. Tap the **⋮** menu (top right) → **Allow restricted settings**, then confirm with your code or fingerprint.
+3. Open **Settings → Apps → Special app access → Display over other apps → DomoWallDock** and turn the option on.
+
+If the **⋮** menu does not show up: open DomoWallDock, try to turn the option on to trigger the block, then go back to **App info**.
+
+#### Method 2: with ADB, no root
+
+Method reported by **Spenceur** (Gladys forum) on an Android 11 tablet that showed "Feature not available". Thanks, Spenceur!
+
+**1. Install ADB on your computer** (you also need a USB cable that can transfer data):
+
+- **Mac with Homebrew**: `brew install android-platform-tools`.
+- **Windows**: download the [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), unzip the file, open the `platform-tools` folder, type `powershell` in the Explorer address bar and press **Enter**. In the commands below, replace `adb` with `.\adb.exe`.
+- **Mac without Homebrew, or Linux**: download the same Platform-Tools, unzip them and open a terminal in the folder. Replace `adb` with `./adb`.
+
+**2. Turn on USB debugging on the tablet**:
+
+1. **Settings → About tablet**: tap **Build number** 7 times (enter your code if asked).
+2. **Settings → Developer options** (sometimes under **System**): turn on **USB debugging**.
+3. Plug in the unlocked tablet and tap **Allow** on the "Allow USB debugging?" prompt.
+
+**3. Check that the tablet is detected**:
+
+```bash
+adb devices
+```
+
+An identifier followed by `device` must appear. If it is followed by `unauthorized`, accept the prompt on the tablet and run the command again. If the list is empty, try another cable or USB port.
+
+**4. Allow the overlay** (DomoWallDock must already be installed):
+
+```bash
+adb shell appops set fr.mcflypartages.domowalldock SYSTEM_ALERT_WINDOW allow
+adb shell appops get fr.mcflypartages.domowalldock SYSTEM_ALERT_WINDOW
+```
+
+The first command may print nothing. The second one must print `SYSTEM_ALERT_WINDOW: allow`. A `rejectTime=...` from an earlier refusal may appear: it does no harm.
+
+**5. Fully close the app**:
+
+```bash
+adb shell am force-stop fr.mcflypartages.domowalldock
+```
+
+Open DomoWallDock again and test the feature that needed the overlay directly. The Android menu may still show "Feature not available" while the feature works in the app.
+
+**6. Once the test succeeds**, unplug the tablet and **turn USB debugging off**.
