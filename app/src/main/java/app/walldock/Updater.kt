@@ -45,7 +45,7 @@ object Updater {
     }
 
     /** Vérifie la dernière version ; si [install], la télécharge et l'installe. */
-    fun check(context: Context, install: Boolean) {
+    fun check(context: Context, install: Boolean, beta: Boolean = Prefs(context).allowBeta) {
         // Version Google Play : c'est le Play Store qui met l'appli à jour
         if (BuildConfig.PLAY_STORE) {
             setStatus(tr(R.string.updates_play_status, BuildConfig.VERSION_NAME))
@@ -60,7 +60,7 @@ object Updater {
             if (busy) return@execute
             busy = true
             try {
-                run(app, install)
+                run(app, install, beta)
             } catch (e: Exception) {
                 setStatus(tr(R.string.upd_failed, e.message ?: e.javaClass.simpleName))
             } finally {
@@ -69,9 +69,9 @@ object Updater {
         }
     }
 
-    private fun run(context: Context, install: Boolean) {
+    private fun run(context: Context, install: Boolean, beta: Boolean) {
         setStatus(tr(R.string.upd_checking))
-        val release = pickRelease(JSONArray(httpGet(RELEASES)), BuildConfig.UPDATE_CHANNEL)
+        val release = pickRelease(JSONArray(httpGet(RELEASES)), BuildConfig.UPDATE_CHANNEL, beta)
         val latest = release?.version.orEmpty()
         val apkUrl = release?.apkUrl
         val current = BuildConfig.VERSION_NAME
@@ -100,19 +100,22 @@ object Updater {
     class Release(val version: String, val apkUrl: String)
 
     /**
-     * La version la plus récente de la liste des releases GitHub (pré-versions comprises, brouillons et bêtas exclus)
-     * qui a un APK et qui appartient à [channel] : « » pour la version principale, « android7 » pour l'autre.
+     * La version la plus récente de la liste des releases GitHub (pré-versions comprises, brouillons exclus,
+     * bêtas seulement si [beta]) qui a un APK et qui appartient à [channel] : « » pour la version principale,
+     * « android7 » pour l'autre. Étiquettes : v1.2.3, v1.2.3-beta1, v1.2.3-android7, v1.2.3-beta1-android7.
      */
-    fun pickRelease(releases: JSONArray, channel: String): Release? {
+    fun pickRelease(releases: JSONArray, channel: String, beta: Boolean = false): Release? {
         var best: Release? = null
         for (i in 0 until releases.length()) {
             val release = releases.getJSONObject(i)
             if (release.optBoolean("draft")) continue
             val tag = release.optString("tag_name").removePrefix("v")
-            if (tag.isBlank() || tag.contains("beta", ignoreCase = true)) continue
-            val suffix = tag.substringAfter('-', "")
-            if (suffix != channel) continue
-            val version = tag.substringBefore('-')
+            if (tag.isBlank()) continue
+            val parts = tag.split('-')
+            val betaPart = parts.drop(1).firstOrNull { it.startsWith("beta", ignoreCase = true) }
+            if (betaPart != null && !beta) continue
+            if (parts.drop(1).filter { it != betaPart }.joinToString("-") != channel) continue
+            val version = listOfNotNull(parts[0], betaPart).joinToString("-")
             val assets = release.optJSONArray("assets") ?: continue
             var apkUrl: String? = null
             for (j in 0 until assets.length()) {
@@ -173,15 +176,22 @@ object Updater {
         return connection
     }
 
-    /** Compare « 0.10.1 » et « 0.9.3 » chiffre par chiffre. */
+    /** Compare « 0.10.1 » et « 0.9.3 » chiffre par chiffre ; à numéro égal, bêta 1 < bêta 2 < version finale. */
     fun compareVersions(a: String, b: String): Int {
-        val left = a.split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-        val right = b.split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        val left = a.substringBefore('-').split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        val right = b.substringBefore('-').split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
         for (i in 0 until maxOf(left.size, right.size)) {
             val diff = left.getOrElse(i) { 0 } - right.getOrElse(i) { 0 }
             if (diff != 0) return diff
         }
-        return 0
+        return betaRank(a).compareTo(betaRank(b))
+    }
+
+    private val BETA = Regex("-beta(\\d*)", RegexOption.IGNORE_CASE)
+
+    private fun betaRank(version: String): Int {
+        val match = BETA.find(version) ?: return Int.MAX_VALUE
+        return match.groupValues[1].toIntOrNull() ?: 0
     }
 }
 

@@ -68,6 +68,7 @@ class SettingsActivity : Activity() {
     private lateinit var systemBrightnessCheck: CheckBox
     private lateinit var bootCheck: CheckBox
     private lateinit var keepOnCheck: CheckBox
+    private lateinit var standbyAwakeCheck: CheckBox
     private lateinit var listenOffCheck: CheckBox
     private lateinit var sendspinCheck: CheckBox
     private lateinit var calendarCheck: CheckBox
@@ -76,6 +77,7 @@ class SettingsActivity : Activity() {
     private lateinit var wakeField: TextView
     private lateinit var allowedField: EditText
     private lateinit var updateCheck: CheckBox
+    private lateinit var betaCheck: CheckBox
     private lateinit var jarvisCheck: CheckBox
     private lateinit var onDeviceCheck: CheckBox
     private lateinit var motionCheck: CheckBox
@@ -289,6 +291,12 @@ class SettingsActivity : Activity() {
         keepOnCheck.isChecked = prefs.keepScreenOn
         column.addView(keepOnCheck)
         column.addView(label(tr(R.string.settings_keep_screen_on_help)))
+        standbyAwakeCheck = CheckBox(this)
+        standbyAwakeCheck.text = tr(R.string.settings_standby_awake)
+        standbyAwakeCheck.setTextColor(Color.WHITE)
+        standbyAwakeCheck.isChecked = prefs.standbyStayAwake
+        column.addView(standbyAwakeCheck)
+        column.addView(label(tr(R.string.settings_standby_awake_help)))
 
         // Écran de veille : activation et délai (son contenu est dans les services)
         column.addView(heading(tr(R.string.settings_screensaver), 18f))
@@ -372,10 +380,16 @@ class SettingsActivity : Activity() {
         updateCheck.text = tr(R.string.settings_auto_update)
         updateCheck.setTextColor(Color.WHITE)
         updateCheck.isChecked = prefs.autoUpdate
+        betaCheck = CheckBox(this)
+        betaCheck.text = tr(R.string.settings_allow_beta)
+        betaCheck.setTextColor(Color.WHITE)
+        betaCheck.isChecked = prefs.allowBeta
         // Version Google Play : les mises à jour passent par le Play Store
         if (!BuildConfig.PLAY_STORE && BuildConfig.SELF_UPDATE) {
             column.addView(updateCheck)
             column.addView(label(tr(R.string.settings_auto_update_help)))
+            column.addView(betaCheck)
+            column.addView(label(tr(R.string.settings_allow_beta_help)))
             column.addView(button(tr(R.string.settings_allow_install)) {
                 // Avant Android 8, « sources inconnues » est un réglage global de la page Sécurité
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -384,7 +398,7 @@ class SettingsActivity : Activity() {
                     open(Intent(Settings.ACTION_SECURITY_SETTINGS))
                 }
             })
-            column.addView(button(tr(R.string.settings_check_now)) { Updater.check(this, install = true) })
+            column.addView(button(tr(R.string.settings_check_now)) { Updater.check(this, install = true, beta = betaCheck.isChecked) })
         }
 
         // Onglet « Applis Dock » : la liste complète, dépliée
@@ -912,6 +926,7 @@ class SettingsActivity : Activity() {
                 prefs.returnSeconds = delay
                 prefs.screensaverEnabled = saverCheck.isChecked
                 prefs.autoUpdate = updateCheck.isChecked
+                prefs.allowBeta = betaCheck.isChecked
                 prefs.screensaverUrl = saverUrlField.text.toString().trim()
                 prefs.immichUrl = immichUrlField.text.toString().trim()
                 prefs.immichKey = immichKeyField.text.toString().trim()
@@ -920,6 +935,7 @@ class SettingsActivity : Activity() {
                 zoomField.text.toString().toIntOrNull()?.let { prefs.zoom = it }
                 prefs.startOnBoot = bootCheck.isChecked
                 prefs.keepScreenOn = keepOnCheck.isChecked
+                prefs.standbyStayAwake = standbyAwakeCheck.isChecked
                 prefs.listenScreenOff = listenOffCheck.isChecked
                 prefs.sendspinEnabled = sendspinCheck.isChecked
                 ApiService.instance?.applySendspin()
