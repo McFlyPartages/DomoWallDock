@@ -28,6 +28,8 @@
     <string name="settings_updates">Updates</string>
     <string name="settings_auto_update">Neue Versionen automatisch installieren</string>
     <string name="settings_auto_update_help">Ist das Kästchen nicht gesetzt, meldet die App nur, dass eine neue Version verfügbar ist (hier und in Home Assistant); die Schaltfläche unten installiert sie. Die Updates stammen von der öffentlichen GitHub-Seite des Projekts.</string>
+    <string name="settings_allow_beta">Auch Beta-Versionen erhalten</string>
+    <string name="settings_allow_beta_help">Betas bringen Neuerungen und Korrekturen früher, sind aber weniger erprobt. Das Abwählen stellt keine ältere Version wieder her: Die nächste finale Version ersetzt die Beta.</string>
     <string name="settings_allow_install">Installation von Updates erlauben</string>
     <string name="settings_check_now">Jetzt prüfen und installieren</string>
     <string name="settings_dock_apps">Dock-Apps</string>

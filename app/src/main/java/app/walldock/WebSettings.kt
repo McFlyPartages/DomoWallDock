@@ -186,6 +186,8 @@ object WebSettings {
             )),
             Section(tr(R.string.settings_updates), null, listOf(
                 bool("auto_update", R.string.settings_auto_update, read = { it.autoUpdate }, write = { p, v -> p.autoUpdate = v }),
+                bool("allow_beta", R.string.settings_allow_beta, R.string.settings_allow_beta_help,
+                    read = { it.allowBeta }, write = { p, v -> p.allowBeta = v }),
             )),
         ))
 

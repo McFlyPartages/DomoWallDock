@@ -13,8 +13,8 @@ android {
         applicationId = "fr.mcflypartages.domowalldock"
         minSdk = 26
         targetSdk = 36
-        versionCode = 58
-        versionName = "0.29.1"
+        versionCode = 59
+        versionName = "0.29.1-beta1"
         // Mises à jour par l'appli, depuis les releases du miroir GitHub public de DomoWallDock (même clé de signature).
         // UPDATE_CHANNEL : "" pour la version principale, "android7" pour la version figée (tags « vX.Y.Z-android7 »).
         buildConfigField("boolean", "SELF_UPDATE", "true")

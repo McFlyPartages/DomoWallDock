@@ -29,6 +29,8 @@
     <string name="settings_updates">Updates</string>
     <string name="settings_auto_update">Automatically install new versions</string>
     <string name="settings_auto_update_help">If unchecked, the app only tells you that a new version is available (here and in Home Assistant); use the button below to install it. Updates come from the project’s public GitHub page.</string>
+    <string name="settings_allow_beta">Also receive beta versions</string>
+    <string name="settings_allow_beta_help">Beta versions bring new features and fixes earlier, but are less tested. Unchecking does not go back to an older version: the next final version replaces the beta.</string>
     <string name="settings_allow_install">Allow installing updates</string>
     <string name="settings_check_now">Check and install now</string>
     <string name="settings_dock_apps">Dock apps</string>

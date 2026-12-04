@@ -124,6 +124,8 @@ Cuando eliges Gladys, la app desmarca sola Jarvis, el proxy Bluetooth y Music As
 
 **Actualizaciones**: la app consulta las releases públicas de GitHub (ajustes → General → Actualizaciones). Marca **«Instalar automáticamente las nuevas versiones»** para que se instale sola cuando se muestra el panel; sin marcar (por defecto), solo avisa de que existe una versión (también en Home Assistant) y el botón «Comprobar e instalar ahora» la instala. Hay que permitir una vez «Instalar apps desconocidas» para DomoWallDock. Siempre aparece una confirmación en pantalla: no hay instalación silenciosa (el permiso se omite a propósito; Play Protect lo señala en Android 12). Instalar el APK a mano encima sigue funcionando (misma clave de firma, se conservan los ajustes). La tableta debe poder alcanzar `api.github.com` y `github.com`.
 
+**Versiones beta**: marque «Recibir también las versiones beta» (Ajustes → Generales → Actualizaciones) para recibir las betas desde la app.
+
 ## Compilación
 
 `gradle assembleGithubRelease` con Gradle 8.14, JDK 17 y el SDK de Android 36. Para firmar, indica la ruta del almacén de claves (PKCS12, alias `gladyswalldock`, nombre original de la clave) en `WALLDOCK_KEYSTORE` y su contraseña en `WALLDOCK_KEY_PASSWORD`; la clave no está en el repositorio. Sin ellas, el APK no está firmado (`assembleGithubDebug` da un APK de prueba).

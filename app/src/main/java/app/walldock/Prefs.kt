@@ -181,6 +181,11 @@ class Prefs(context: Context) {
         else sp.getInt(KEY_SAVER_MINUTES, 5) * 60
         set(value) = sp.edit().putInt("screensaver_seconds", value.coerceIn(10, 86_400)).remove(KEY_SAVER_MINUTES).apply()
 
+    /** Proposer aussi les versions bêta lors de la recherche de mises à jour. */
+    var allowBeta: Boolean
+        get() = sp.getBoolean("allow_beta", false)
+        set(value) = sp.edit().putBoolean("allow_beta", value).apply()
+
     /** Installer automatiquement les nouvelles versions publiées sur GitHub. */
     var autoUpdate: Boolean
         get() = sp.getBoolean(KEY_AUTO_UPDATE, false)

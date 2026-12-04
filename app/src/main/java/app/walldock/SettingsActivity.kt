@@ -77,6 +77,7 @@ class SettingsActivity : Activity() {
     private lateinit var wakeField: TextView
     private lateinit var allowedField: EditText
     private lateinit var updateCheck: CheckBox
+    private lateinit var betaCheck: CheckBox
     private lateinit var jarvisCheck: CheckBox
     private lateinit var onDeviceCheck: CheckBox
     private lateinit var motionCheck: CheckBox
@@ -379,14 +380,20 @@ class SettingsActivity : Activity() {
         updateCheck.text = tr(R.string.settings_auto_update)
         updateCheck.setTextColor(Color.WHITE)
         updateCheck.isChecked = prefs.autoUpdate
+        betaCheck = CheckBox(this)
+        betaCheck.text = tr(R.string.settings_allow_beta)
+        betaCheck.setTextColor(Color.WHITE)
+        betaCheck.isChecked = prefs.allowBeta
         // Version Google Play : les mises à jour passent par le Play Store
         if (!BuildConfig.PLAY_STORE && BuildConfig.SELF_UPDATE) {
             column.addView(updateCheck)
             column.addView(label(tr(R.string.settings_auto_update_help)))
+            column.addView(betaCheck)
+            column.addView(label(tr(R.string.settings_allow_beta_help)))
             column.addView(button(tr(R.string.settings_allow_install)) {
                 open(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             })
-            column.addView(button(tr(R.string.settings_check_now)) { Updater.check(this, install = true) })
+            column.addView(button(tr(R.string.settings_check_now)) { Updater.check(this, install = true, beta = betaCheck.isChecked) })
         }
 
         // Onglet « Applis Dock » : la liste complète, dépliée
@@ -914,6 +921,7 @@ class SettingsActivity : Activity() {
                 prefs.returnSeconds = delay
                 prefs.screensaverEnabled = saverCheck.isChecked
                 prefs.autoUpdate = updateCheck.isChecked
+                prefs.allowBeta = betaCheck.isChecked
                 prefs.screensaverUrl = saverUrlField.text.toString().trim()
                 prefs.immichUrl = immichUrlField.text.toString().trim()
                 prefs.immichKey = immichKeyField.text.toString().trim()
