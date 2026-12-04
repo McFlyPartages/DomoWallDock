@@ -595,8 +595,6 @@ class MainActivity : Activity(), DashboardController {
         val params = window.attributes
         if (AppState.screenOn) {
             blackCover.visibility = View.GONE
-            if (prefs.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             val system = AppState.brightness >= 0 && prefs.systemBrightness && Settings.System.canWrite(this)
             if (system) {
                 // Luminosité de toute la tablette (aussi dans les autres applis)
@@ -616,12 +614,14 @@ class MainActivity : Activity(), DashboardController {
                 (AppState.brightness / 100f).coerceIn(0.01f, 1f)
             }
         } else {
-            // Écran noir au minimum de luminosité ; sans « garder allumé », Android peut le mettre en veille
+            // Écran noir au minimum de luminosité
             blackCover.visibility = View.VISIBLE
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             params.screenBrightness = 0.01f
         }
         window.attributes = params
+        // Si Android s'endort pendant la veille, il peut afficher son propre écran de veille à la place
+        if (prefs.holdsScreen(AppState.screenOn)) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun reloadDashboard() {

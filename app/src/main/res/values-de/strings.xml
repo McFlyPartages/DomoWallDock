@@ -399,6 +399,8 @@
     <string name="settings_tab_dock">Dock-Apps</string>
     <string name="settings_keep_screen_on">Bildschirm eingeschaltet lassen</string>
     <string name="settings_keep_screen_on_help">Deaktiviert: Das Tablet geht nach der Android-Zeit (Einstellungen > Display > Bildschirm-Timeout) in den Ruhezustand, wie bei anderen Apps.</string>
+    <string name="settings_standby_awake">Standby, ohne Android einschlafen zu lassen (empfohlen)</string>
+    <string name="settings_standby_awake_help">Aktiviert: Im Standby bleibt der Bildschirm schwarz bei minimaler Helligkeit und der Android-Bildschirmschoner erscheint nicht. Deaktiviert: Android kann den Bildschirm wirklich ausschalten (weniger Verbrauch), aber sein Bildschirmschoner kann übernehmen und das Aufwecken durch Bewegung verhindern.</string>
     <string name="web_title">Fernzugriff auf die Einstellungen (Webseite)</string>
     <string name="web_enable">Einstellungen über einen Webbrowser ändern erlauben</string>
     <string name="web_help">Standardmäßig aus. Öffnen Sie die Adresse unten auf einem Computer oder Smartphone im selben Netzwerk und geben Sie den Zugangscode ein: Alle Einstellungen dieses Bildschirms lassen sich dort ändern. Die Seite ist nicht verschlüsselt (HTTP): nur in einem vertrauenswürdigen Netzwerk verwenden, mit einer Firewall-Regel nur für die nötigen VLANs.</string>

@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Android récent : rallumer l'écran depuis l'appli (mouvement, alerte, réveil) -->
+    <uses-permission
+        android:name="android.permission.TURN_SCREEN_ON"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Niveau du signal Wi-Fi (capteur pour HA) -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />

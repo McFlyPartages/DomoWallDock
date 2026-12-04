@@ -167,6 +167,14 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("keep_screen_on", true)
         set(value) = sp.edit().putBoolean("keep_screen_on", value).apply()
 
+    /** En veille (écran noir), empêcher Android de s'endormir : son écran de veille ne s'affiche pas et le réveil reste fiable. */
+    var standbyStayAwake: Boolean
+        get() = sp.getBoolean("standby_stay_awake", true)
+        set(value) = sp.edit().putBoolean("standby_stay_awake", value).apply()
+
+    /** Faut-il demander à Android de laisser l'écran allumé, selon que la tablette est en veille ou non ? */
+    fun holdsScreen(screenOn: Boolean): Boolean = keepScreenOn && (screenOn || standbyStayAwake)
+
     /** Délai avant l'écran de veille, en secondes (ancien réglage en minutes repris). */
     var screensaverSeconds: Int
         get() = if (sp.contains("screensaver_seconds")) sp.getInt("screensaver_seconds", 300)

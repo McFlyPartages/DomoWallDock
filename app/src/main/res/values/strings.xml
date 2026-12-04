@@ -403,6 +403,8 @@
     <string name="settings_tab_dock">Dock apps</string>
     <string name="settings_keep_screen_on">Keep the screen on</string>
     <string name="settings_keep_screen_on_help">Unchecked: the tablet goes to sleep after the Android delay (Settings > Display > Sleep), like any other app.</string>
+    <string name="settings_standby_awake">Stand-by without letting Android sleep (recommended)</string>
+    <string name="settings_standby_awake_help">Checked: in stand-by the screen stays black at minimum brightness and the Android screensaver does not appear. Unchecked: Android may switch the screen off for real (less power used), but its screensaver can take over and prevent waking on motion.</string>
     <string name="web_title">Remote settings (web page)</string>
     <string name="web_enable">Allow changing the settings from a web browser</string>
     <string name="web_help">Off by default. Open the address below from a computer or phone on the same network and enter the access code: every setting of this screen can be changed there. The page is not encrypted (HTTP): use it only on a network you trust, and give it a firewall rule only from the VLANs you need.</string>

@@ -57,6 +57,7 @@ Los ajustes se dividen en cinco pestañas: **Conexiones**, **Generales**, **Serv
 - **Volver al panel** tras unos segundos sin tocar la pantalla, cuando hay otra app del dock abierta.
 - **Zoom** del panel, posición del **asa del dock**, **direcciones permitidas**, inicio automático de la app.
 - **Mantener la pantalla encendida** (marcado por defecto): desmarcado, la tableta entra en reposo tras el tiempo de Android (Ajustes > Pantalla > Suspensión) en vez de quedarse encendida, útil si no está siempre enchufada; el desbloqueo sigue siendo manual.
+- **Reposo sin dejar que Android se duerma** (marcado por defecto): cuando la pantalla está «apagada» (noche, sin movimiento, orden), queda negra con el brillo mínimo y el salvapantallas de Android no ocupa su lugar.
 
 **Salvapantallas**: un reloj (o fotos, o una página de Gladys, ver más abajo) tras un tiempo sin tocar la pantalla, en segundos.
 
@@ -163,6 +164,10 @@ Cuando eliges Gladys, la app desmarca sola el **proxy Bluetooth** y el asistente
 ---
 
 ## 10. Solución de problemas
+
+### Aparece el salvapantallas de Android en lugar del reposo
+
+Desde la versión 0.29.1, deje marcadas «Mantener la pantalla encendida» y «Reposo sin dejar que Android se duerma» (pestaña «Generales»): no hace falta ningún ajuste de Android ni ADB. En reposo la pantalla queda negra con el brillo mínimo, lo que deja una leve retroiluminación en un LCD. Si pulsa el botón de encendido, Android se duerme igualmente.
 
 ### Superposición («Mostrar sobre otras apps») denegada
 

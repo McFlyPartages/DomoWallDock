@@ -399,6 +399,8 @@
     <string name="settings_tab_dock">Apps del dock</string>
     <string name="settings_keep_screen_on">Mantener la pantalla encendida</string>
     <string name="settings_keep_screen_on_help">Desmarcado: la tableta entra en reposo tras el tiempo de Android (Ajustes > Pantalla > Suspensión), como con otras apps.</string>
+    <string name="settings_standby_awake">Reposo sin dejar que Android se duerma (recomendado)</string>
+    <string name="settings_standby_awake_help">Marcado: en reposo la pantalla queda negra con el brillo mínimo y el salvapantallas de Android no aparece. Desmarcado: Android puede apagar la pantalla de verdad (menos consumo), pero su salvapantallas puede ocupar su lugar e impedir que se encienda con el movimiento.</string>
     <string name="web_title">Ajustes remotos (página web)</string>
     <string name="web_enable">Permitir cambiar los ajustes desde un navegador web</string>
     <string name="web_help">Desactivado por defecto. Abra la dirección de abajo desde un ordenador o un móvil de la misma red e introduzca el código de acceso: todos los ajustes de esta pantalla se pueden cambiar allí. La página no está cifrada (HTTP): úsela solo en una red de confianza, con una regla de cortafuegos limitada a las VLAN necesarias.</string>
