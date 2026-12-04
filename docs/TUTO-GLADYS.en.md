@@ -57,6 +57,7 @@ The settings are split into five tabs: **Connections**, **General**, **Services*
 - **Back to the dashboard** after a few seconds without touching the screen, when another dock app is open.
 - Dashboard **zoom**, position of the **dock handle**, **allowed addresses**, automatic start of the app.
 - **Keep the screen on** (checked by default): unchecked, the tablet goes to sleep after the Android delay (Settings > Display > Sleep) instead of staying on, handy when it is not plugged in all the time; unlocking stays manual.
+- **Stand-by without letting Android sleep** (checked by default): when the screen is “off” (night, no motion, command), it stays black at minimum brightness and the Android screensaver does not take over.
 
 **Screensaver**: a clock (or photos, or a Gladys page, see below) after a delay without touching the screen, in seconds.
 
@@ -163,6 +164,10 @@ When you choose Gladys, the app unticks the **Bluetooth proxy** and the **Jarvis
 ---
 
 ## 10. Troubleshooting
+
+### The Android screensaver shows up instead of stand-by
+
+Since version 0.29.1, keep “Keep the screen on” and “Stand-by without letting Android sleep” checked (“General” tab): no Android setting or ADB is needed. In stand-by the screen stays black at minimum brightness, which leaves a faint backlight on an LCD. If you press the power button, Android still goes to sleep.
 
 ### Overlay ("Display over other apps") refused
 

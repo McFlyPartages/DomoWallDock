@@ -28,6 +28,8 @@
     <string name="settings_updates">Actualizaciones</string>
     <string name="settings_auto_update">Instalar automáticamente las nuevas versiones</string>
     <string name="settings_auto_update_help">Si la casilla está desmarcada, la aplicación solo avisa de que hay una nueva versión (aquí y en Home Assistant); el botón de abajo la instala. Las actualizaciones vienen de la página pública de GitHub del proyecto.</string>
+    <string name="settings_allow_beta">Recibir también las versiones beta</string>
+    <string name="settings_allow_beta_help">Las betas traen antes las novedades y correcciones, pero están menos probadas. Desmarcar no vuelve a una versión anterior: la próxima versión final sustituirá a la beta.</string>
     <string name="settings_allow_install">Permitir instalar actualizaciones</string>
     <string name="settings_check_now">Comprobar e instalar ahora</string>
     <string name="settings_dock_apps">Apps del dock</string>
@@ -399,6 +401,8 @@
     <string name="settings_tab_dock">Apps del dock</string>
     <string name="settings_keep_screen_on">Mantener la pantalla encendida</string>
     <string name="settings_keep_screen_on_help">Desmarcado: la tableta entra en reposo tras el tiempo de Android (Ajustes > Pantalla > Suspensión), como con otras apps.</string>
+    <string name="settings_standby_awake">Reposo sin dejar que Android se duerma (recomendado)</string>
+    <string name="settings_standby_awake_help">Marcado: en reposo la pantalla queda negra con el brillo mínimo y el salvapantallas de Android no aparece. Desmarcado: Android puede apagar la pantalla de verdad (menos consumo), pero su salvapantallas puede ocupar su lugar e impedir que se encienda con el movimiento.</string>
     <string name="web_title">Ajustes remotos (página web)</string>
     <string name="web_enable">Permitir cambiar los ajustes desde un navegador web</string>
     <string name="web_help">Desactivado por defecto. Abra la dirección de abajo desde un ordenador o un móvil de la misma red e introduzca el código de acceso: todos los ajustes de esta pantalla se pueden cambiar allí. La página no está cifrada (HTTP): úsela solo en una red de confianza, con una regla de cortafuegos limitada a las VLAN necesarias.</string>

@@ -28,6 +28,8 @@
     <string name="settings_updates">Mises à jour</string>
     <string name="settings_auto_update">Installer automatiquement les nouvelles versions</string>
     <string name="settings_auto_update_help">Si la case est décochée, l’appli signale seulement qu’une nouvelle version existe (ici et dans Home Assistant) ; le bouton ci-dessous l’installe. Les mises à jour viennent de la page GitHub publique du projet.</string>
+    <string name="settings_allow_beta">Recevoir aussi les versions bêta</string>
+    <string name="settings_allow_beta_help">Les bêtas apportent plus tôt nouveautés et correctifs, mais sont moins éprouvées. Décocher ne revient pas à une version plus ancienne : la prochaine version finale remplacera la bêta.</string>
     <string name="settings_allow_install">Autoriser l’installation des mises à jour</string>
     <string name="settings_check_now">Vérifier et installer maintenant</string>
     <string name="settings_dock_apps">Applis du dock</string>
@@ -402,6 +404,8 @@
     <string name="settings_tab_dock">Applis Dock</string>
     <string name="settings_keep_screen_on">Garder l\'écran allumé</string>
     <string name="settings_keep_screen_on_help">Décoché : la tablette se met en veille après le délai d\'Android (Paramètres > Affichage > Veille), comme avec les autres applis.</string>
+    <string name="settings_standby_awake">Veille sans laisser Android s\'endormir (recommandé)</string>
+    <string name="settings_standby_awake_help">Coché : en veille, l\'écran reste noir à luminosité minimale et l\'écran de veille d\'Android ne s\'affiche pas. Décoché : Android peut éteindre vraiment l\'écran (moins de consommation), mais son écran de veille peut prendre la place et empêcher le réveil au mouvement.</string>
     <string name="web_title">Réglages à distance (page web)</string>
     <string name="web_enable">Autoriser la modification des réglages depuis un navigateur web</string>
     <string name="web_help">Désactivé par défaut. Ouvrez l\'adresse ci-dessous depuis un ordinateur ou un téléphone du même réseau et saisissez le code d\'accès : tous les réglages de cet écran s\'y modifient. La page n\'est pas chiffrée (HTTP) : à réserver à un réseau de confiance, avec une règle de pare-feu limitée aux VLAN utiles.</string>

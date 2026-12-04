@@ -57,6 +57,7 @@ Les réglages sont rangés en cinq onglets : **Connexions**, **Généraux**, **S
 - **Retour au tableau de bord** après quelques secondes sans toucher l'écran, quand une autre appli du dock est ouverte.
 - **Zoom** du tableau de bord, position de la **poignée du dock**, **adresses autorisées**, démarrage automatique de l'appli.
 - **Garder l'écran allumé** (coché par défaut) : décoché, la tablette se met en veille selon le délai d'Android (Paramètres > Affichage > Veille) au lieu de rester allumée, utile si elle n'est pas branchée en permanence ; le déverrouillage reste manuel.
+- **Veille sans laisser Android s'endormir** (coché par défaut) : quand l'écran est « éteint » (nuit, absence de mouvement, commande), il reste noir à luminosité minimale et l'écran de veille d'Android ne prend pas la place.
 
 **Écran de veille** : une horloge (ou des photos, ou une page Gladys, voir plus bas) après un délai sans toucher l'écran, en secondes.
 
@@ -163,6 +164,10 @@ Quand vous choisissez Gladys, l'appli décoche d'elle-même le **proxy Bluetooth
 ---
 
 ## 10. Dépannage
+
+### L'écran de veille d'Android s'affiche à la place de la veille
+
+Depuis la version 0.29.1, gardez cochées « Garder l'écran allumé » et « Veille sans laisser Android s'endormir » (onglet « Généraux ») : aucun réglage Android ni ADB n'est nécessaire. En veille, l'écran reste noir à luminosité minimale, ce qui laisse un léger rétroéclairage sur un écran LCD. Si vous appuyez sur le bouton d'alimentation, Android s'endort quand même.
 
 ### Superposition (Afficher par-dessus d'autres applis) refusée
 

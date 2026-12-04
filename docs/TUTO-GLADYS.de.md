@@ -57,6 +57,7 @@ Die Einstellungen sind in fünf Tabs gegliedert: **Verbindungen**, **Allgemein**
 - **Zurück zum Dashboard** nach einigen Sekunden ohne Berührung, wenn eine andere Dock-App geöffnet ist.
 - **Zoom** des Dashboards, Position des **Dock-Griffs**, **erlaubte Adressen**, automatischer Start der App.
 - **Bildschirm eingeschaltet lassen** (standardmäßig aktiv): Deaktiviert, geht das Tablet nach der Android-Zeit (Einstellungen > Display > Bildschirm-Timeout) in den Ruhezustand, praktisch, wenn es nicht dauerhaft am Strom hängt; das Entsperren bleibt manuell.
+- **Standby, ohne Android einschlafen zu lassen** (standardmäßig aktiviert): Ist der Bildschirm „aus“ (Nacht, keine Bewegung, Befehl), bleibt er schwarz bei minimaler Helligkeit und der Android-Bildschirmschoner übernimmt nicht.
 
 **Bildschirmschoner**: eine Uhr (oder Fotos, oder eine Gladys-Seite, siehe unten) nach einer Wartezeit ohne Berührung, in Sekunden.
 
@@ -163,6 +164,10 @@ Wählst du Gladys, wählt die App den **Bluetooth-Proxy** und den Sprachassisten
 ---
 
 ## 10. Fehlerbehebung
+
+### Statt des Standbys erscheint der Android-Bildschirmschoner
+
+Ab Version 0.29.1 „Bildschirm eingeschaltet lassen“ und „Standby, ohne Android einschlafen zu lassen“ aktiviert lassen (Reiter „Allgemein“): Es ist weder eine Android-Einstellung noch ADB nötig. Im Standby bleibt der Bildschirm schwarz bei minimaler Helligkeit; bei einem LCD bleibt eine schwache Hintergrundbeleuchtung. Wenn Sie die Ein-/Aus-Taste drücken, schläft Android trotzdem ein.
 
 ### Einblenden über anderen Apps („Über anderen Apps einblenden“) verweigert
 
