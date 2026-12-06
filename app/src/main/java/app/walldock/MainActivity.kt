@@ -336,6 +336,7 @@ class MainActivity : Activity(), DashboardController {
         applyHandlePosition()
         overlayWarning.visibility = if (Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
         handlePendingRequests()
+        askMicrophoneOnce()
         // Retour d'une demande d'autorisation (Bluetooth, position) faite depuis les réglages
         ApiService.instance?.applyBleProxy()
         lastTouch = SystemClock.elapsedRealtime()
@@ -345,8 +346,22 @@ class MainActivity : Activity(), DashboardController {
         handler.postDelayed(healthCheck, 1_000)
     }
 
+    /** Jarvis : demande l'accès au micro une seule fois (ensuite via les réglages). */
+    private fun askMicrophoneOnce() {
+        if (!prefs.jarvisWakeWord) return
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            ApiService.instance?.onMicrophoneChanged()
+            return
+        }
+        val sp = getSharedPreferences("walldock", MODE_PRIVATE)
+        if (sp.getBoolean("mic_asked", false)) return
+        sp.edit().putBoolean("mic_asked", true).apply()
+        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_MIC) ApiService.instance?.onMicrophoneChanged()
         if (requestCode == REQUEST_CAMERA) ApiService.instance?.applyMotionSettings()
     }
 
@@ -685,9 +700,9 @@ class MainActivity : Activity(), DashboardController {
     /** Mode kiosque : le bouton Retour ne quitte jamais l'appli. */
     private fun handleBack() {
         when {
-            dockPanel.visibility == View.VISIBLE -> setDockVisible(false)
             musicScreen.isOpen -> musicScreen.back()
             calendarScreen.isOpen -> calendarScreen.close()
+            dockPanel.visibility == View.VISIBLE -> setDockVisible(false)
             web.canGoBack() -> web.goBack()
         }
     }
@@ -700,6 +715,11 @@ class MainActivity : Activity(), DashboardController {
             icon.setImageDrawable(app.icon)
             dockRow.addView(dockItem(app.label, icon) { launchApp(app.packageName) })
         }
+        // Bouton Jarvis seulement si Jarvis est activé (écoute de « Hey Jarvis »)
+        if (prefs.jarvisWakeWord) dockRow.addView(dockItem("Jarvis", glyph("◉")) {
+            setDockVisible(false)
+            ApiService.instance?.jarvis?.talk()
+        })
         // Bouton Music Assistant seulement si son lecteur est activé
         if (prefs.sendspinEnabled) dockRow.addView(dockItem("Music Assistant", glyph("♫"), lines = 2) {
             setDockVisible(false)
@@ -808,6 +828,7 @@ class MainActivity : Activity(), DashboardController {
     }
 
     companion object {
+        const val REQUEST_MIC = 42
         const val REQUEST_CAMERA = 43
     }
 }

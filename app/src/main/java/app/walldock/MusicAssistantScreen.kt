@@ -26,6 +26,8 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
     private var web: WebView? = null
     private var loaded = ""
     private var failed = false
+    /** Adresse ouverte et erreur éventuelle, affichées sous le bandeau (un message bref passerait inaperçu). */
+    private val status = TextView(activity)
 
     val isOpen: Boolean get() = root.visibility == View.VISIBLE
 
@@ -41,6 +43,11 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
         bar.addView(title, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         bar.addView(text("✕", 0xFF3FD4FF.toInt()).also { it.setOnClickListener { close() } })
         root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        status.textSize = 14f
+        status.setTextColor(0xFFFFB347.toInt())
+        status.setPadding(activity.dp(18), activity.dp(6), activity.dp(18), activity.dp(6))
+        status.visibility = View.GONE
+        root.addView(status, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         container.addView(root, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
@@ -56,6 +63,7 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
         if (address != loaded || failed) {
             loaded = address
             failed = false
+            status.visibility = View.GONE
             view.loadUrl(address)
         }
     }
@@ -71,6 +79,7 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
 
     fun reload() {
         failed = false
+        status.visibility = View.GONE
         web?.reload()
     }
 
@@ -95,10 +104,22 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
                 return true
             }
 
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (!failed) status.visibility = View.GONE
+            }
+
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
+                if (!request.isForMainFrame) return
+                failed = true
+                status.text = "$loaded\nHTTP ${response.statusCode}"
+                status.visibility = View.VISIBLE
+            }
+
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (!request.isForMainFrame) return
                 failed = true
-                activity.toast(tr(R.string.page_failed, error.description.toString()))
+                status.text = "$loaded\n" + tr(R.string.page_failed, error.description.toString())
+                status.visibility = View.VISIBLE
             }
         }
         root.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))

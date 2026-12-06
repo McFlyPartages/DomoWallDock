@@ -13,8 +13,8 @@ android {
         applicationId = "fr.mcflypartages.domowalldock"
         minSdk = 26
         targetSdk = 36
-        versionCode = 61
-        versionName = "0.30.0-beta1"
+        versionCode = 62
+        versionName = "0.30.0-beta2"
         // Mises à jour par l'appli, depuis les releases du miroir GitHub public de DomoWallDock (même clé de signature).
         // UPDATE_CHANNEL : "" pour la version principale, "android7" pour la version figée (tags « vX.Y.Z-android7 »).
         buildConfigField("boolean", "SELF_UPDATE", "true")
@@ -84,6 +84,8 @@ android {
 }
 
 dependencies {
+    // Détection de « Hey Jarvis » sur la tablette (modèles openWakeWord au format TFLite)
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 }

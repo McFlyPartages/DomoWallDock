@@ -9,7 +9,7 @@ import android.provider.Settings
  * Tablette redémarrée (coupure de courant, mise à jour d'Android…) : on relance WallDock,
  * même s'il n'est pas l'écran d'accueil. Android autorise une appli qui peut s'afficher
  * par-dessus les autres à ouvrir son écran depuis l'arrière-plan ; sinon, on démarre au moins
- * le service (Home Assistant retrouve la tablette, les commandes marchent).
+ * le service (Home Assistant retrouve la tablette, Jarvis et les commandes marchent).
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

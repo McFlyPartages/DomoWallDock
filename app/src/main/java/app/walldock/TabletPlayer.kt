@@ -13,7 +13,7 @@ import app.walldock.esphome.Entity
  * Lecteur multimédia de la tablette, piloté par Home Assistant (entité media_player) :
  * musique, radio, annonces, pause, volume, muet. Tout se passe sur le fil principal.
  *
- * Pendant une annonce, la musique est mise en pause puis reprend toute seule.
+ * Quand Jarvis écoute ou parle, la musique est mise en pause puis reprend toute seule.
  */
 class TabletPlayer(private val context: Context, private val onChange: (Entity.MediaState) -> Unit) {
 
@@ -25,7 +25,7 @@ class TabletPlayer(private val context: Context, private val onChange: (Entity.M
     private var prepared = false
     private var announcer: MediaPlayer? = null
     private var muted = false
-    /** Musique mise en pause par une annonce : elle reprendra ensuite. */
+    /** Musique mise en pause par Jarvis ou par une annonce : elle reprendra ensuite. */
     private var pausedForInterruption = false
     private var interrupted = false
 
@@ -107,7 +107,7 @@ class TabletPlayer(private val context: Context, private val onChange: (Entity.M
         report()
     }
 
-    /** Volume « médias » de la tablette (0–1), le même que les annonces. */
+    /** Volume « médias » de la tablette (0–1), le même que Jarvis et les annonces. */
     fun setVolume(value: Float) {
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         try {
@@ -147,8 +147,8 @@ class TabletPlayer(private val context: Context, private val onChange: (Entity.M
         player.prepareAsync()
     }
 
-    /** Une annonce commence (vrai) / est finie (faux). */
-    private fun setInterrupted(value: Boolean) {
+    /** Jarvis écoute ou parle (vrai) / a fini (faux). */
+    fun setInterrupted(value: Boolean) {
         if (value == interrupted) {
             report()
             return
@@ -167,7 +167,7 @@ class TabletPlayer(private val context: Context, private val onChange: (Entity.M
             }
         } else if (pausedForInterruption && announcer == null && player != null) {
             pausedForInterruption = false
-            // Petite pause pour laisser finir l'annonce
+            // Petite pause pour laisser finir la voix de Jarvis
             main.postDelayed({ if (!interrupted) resume() }, 600)
         }
         report()

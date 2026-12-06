@@ -150,7 +150,7 @@ En lugar del reloj, el salvapantallas puede mostrar:
 
 ## 8. Los demás servicios
 
-Cuando eliges Gladys, la app desmarca sola el **proxy Bluetooth** (pasa por Home Assistant), así como el reproductor de **Music Assistant** (pestaña **Servicios HA**). Puedes volver a marcarlos: por ejemplo si también usas Home Assistant, o un servidor Music Assistant (funciona con o sin Home Assistant). Con el reproductor activado, el dock muestra un botón **Music Assistant** que abre su interfaz.
+Cuando eliges Gladys, la app desmarca sola el **proxy Bluetooth** y el asistente de voz **Jarvis** (pasan por Home Assistant), así como el reproductor de **Music Assistant** (pestaña **Servicios HA**). Puedes volver a marcarlos: por ejemplo si también usas Home Assistant, o un servidor Music Assistant (funciona con o sin Home Assistant).
 
 ---
 
