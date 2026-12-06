@@ -25,6 +25,8 @@ object SettingsBackup {
         "wakeword_load_in_progress", "wakeword_crashed", "stopword_load_in_progress", "stopword_crashed",
         // La clé de chiffrement est propre au couple tablette / Home Assistant
         "api_noise_key",
+        // Serveur Music Assistant vu par cette tablette
+        "sendspin_server_host",
         // Code d'accès à la page web de réglages : jamais dans un fichier de sauvegarde
         "web_token",
         // Décision de charge en cours : dépend de la batterie de cette tablette

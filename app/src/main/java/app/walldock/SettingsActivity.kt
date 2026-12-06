@@ -71,6 +71,7 @@ class SettingsActivity : Activity() {
     private lateinit var standbyAwakeCheck: CheckBox
     private lateinit var listenOffCheck: CheckBox
     private lateinit var sendspinCheck: CheckBox
+    private lateinit var musicUrlField: EditText
     private lateinit var calendarCheck: CheckBox
     private lateinit var scheduleCheck: CheckBox
     private lateinit var sleepField: TextView
@@ -549,6 +550,9 @@ class SettingsActivity : Activity() {
         sendspinCheck.isChecked = prefs.sendspinEnabled
         column.addView(sendspinCheck)
         column.addView(label(tr(R.string.settings_sendspin_help)))
+        column.addView(label(tr(R.string.settings_music_assistant_url)))
+        musicUrlField = field(prefs.musicAssistantUrl, tr(R.string.settings_music_assistant_url_hint), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        column.addView(musicUrlField)
         column.addView(label(tr(when (AppState.sendspinStatus) {
             "waiting" -> R.string.sendspin_waiting
             "connected" -> R.string.sendspin_connected
@@ -938,6 +942,7 @@ class SettingsActivity : Activity() {
                 prefs.standbyStayAwake = standbyAwakeCheck.isChecked
                 prefs.listenScreenOff = listenOffCheck.isChecked
                 prefs.sendspinEnabled = sendspinCheck.isChecked
+                prefs.musicAssistantUrl = musicUrlField.text.toString()
                 ApiService.instance?.applySendspin()
                 prefs.calendarInDock = calendarCheck.isChecked
                 prefs.scheduleEnabled = scheduleCheck.isChecked
