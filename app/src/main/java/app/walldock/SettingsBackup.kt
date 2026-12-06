@@ -6,10 +6,12 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Base64
 import org.json.JSONObject
+import java.io.File
 
 /**
  * Sauvegarde et restauration des réglages de WallDock dans un fichier JSON choisi par
- * l'utilisateur (dossier Téléchargements, Drive…) : adresse, code, dock… Pratique pour réinstaller la tablette ou en préparer une autre.
+ * l'utilisateur (dossier Téléchargements, Drive…) : adresse, code, dock, Jarvis,
+ * voix apprises. Pratique pour réinstaller la tablette ou en préparer une autre.
  */
 object SettingsBackup {
 
@@ -17,12 +19,12 @@ object SettingsBackup {
     const val REQUEST_IMPORT = 52
 
     private const val PREFS = "walldock"
+    private val FILES = listOf("wakeword/voices.bin", "wakeword/verifier.bin")
     /** États internes propres à la tablette, à ne pas recopier. */
     private val SKIPPED = setOf(
+        "wakeword_load_in_progress", "wakeword_crashed", "stopword_load_in_progress", "stopword_crashed",
         // La clé de chiffrement est propre au couple tablette / Home Assistant
         "api_noise_key",
-        // Serveur Music Assistant vu par cette tablette
-        "sendspin_server_host",
         // Code d'accès à la page web de réglages : jamais dans un fichier de sauvegarde
         "web_token",
         // Décision de charge en cours : dépend de la batterie de cette tablette
@@ -62,11 +64,17 @@ object SettingsBackup {
             }
             prefs.put(key, entry)
         }
+        val files = JSONObject()
+        for (name in FILES) {
+            val file = File(context.filesDir, name)
+            if (file.isFile) files.put(name, Base64.encodeToString(file.readBytes(), Base64.NO_WRAP))
+        }
         val root = JSONObject()
             .put("app", "DomoWallDock")
             .put("format", 1)
             .put("version", BuildConfig.VERSION_NAME)
             .put("prefs", prefs)
+            .put("files", files)
         context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(root.toString(2).toByteArray()) } != null
     } catch (e: Exception) {
         false
@@ -96,6 +104,17 @@ object SettingsBackup {
             }
         }
         editor.commit()
+        val files = root.optJSONObject("files")
+        for (name in FILES) {
+            val file = File(context.filesDir, name)
+            val data = files?.optString(name).orEmpty()
+            if (data.isEmpty()) {
+                file.delete()
+            } else {
+                file.parentFile?.mkdirs()
+                file.writeBytes(Base64.decode(data, Base64.NO_WRAP))
+            }
+        }
         true
     } catch (e: Exception) {
         false

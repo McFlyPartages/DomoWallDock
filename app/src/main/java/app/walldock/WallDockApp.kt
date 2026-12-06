@@ -10,8 +10,6 @@ class WallDockApp : Application() {
     override fun onCreate() {
         super.onCreate()
         context = this
-        // Restes de l'assistant vocal des versions précédentes (modèles, voix apprises)
-        java.io.File(filesDir, "wakeword").deleteRecursively()
         // Plantage : on garde la cause pour l'envoyer à Home Assistant au redémarrage
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->

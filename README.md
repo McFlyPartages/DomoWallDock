@@ -11,7 +11,7 @@ DomoWallDock (anciennement GladysWallDock) est un dérivé (*fork*) de [WallDock
 **Home Assistant ou Gladys, au choix**
 - Réglages → « Tableau de bord affiché » : un bouton radio choisit la plateforme lancée. Chacune a sa colonne (côte à côte sur un écran large ou une tablette en paysage, l'une sous l'autre sinon) : adresse, compte, mot de passe et tableau de bord par défaut (facultatif, ex. `/lovelace/0?kiosk` ou `/dashboard/salon`).
 - **Connexion automatique** : avec un compte et un mot de passe, la tablette se connecte toute seule quand la page de connexion s'affiche (Home Assistant : comme « Rester connecté » ; pas avec l'authentification à deux facteurs). Conseil : un compte dédié à la tablette, sans droits d'administration.
-- Les fonctions qui passent par Home Assistant (proxy Bluetooth, sons) restent disponibles quand Gladys est affiché, tant que l'adresse de HA est remplie.
+- Les fonctions qui passent par Home Assistant (Jarvis, proxy Bluetooth, sons) restent disponibles quand Gladys est affiché, tant que l'adresse de HA est remplie.
 
 **Proxy Bluetooth ESPHome** (Home Assistant)
 - Réglages → « Proxy Bluetooth (ESPHome) » : la tablette écoute les appareils Bluetooth Low Energy autour d'elle (thermomètres Xiaomi, capteurs BTHome, balises…) et transmet leurs annonces à Home Assistant par l'intégration ESPHome, exactement comme un module ESPHome `bluetooth_proxy`. Les appareils apparaissent dans HA comme s'ils étaient à portée de son propre Bluetooth.
@@ -31,14 +31,14 @@ DomoWallDock (anciennement GladysWallDock) est un dérivé (*fork*) de [WallDock
 
 **Kiosque** (hérité de WallDock)
 - Plein écran, barres système masquées, écran toujours allumé, réglages protégés par un code.
-- Dock d'applis autorisées (avec un bouton Music Assistant qui ouvre son interface quand le lecteur est activé), retour automatique au tableau de bord après inactivité.
+- Dock d'applis autorisées, retour automatique au tableau de bord après inactivité.
 - Peut devenir l'écran d'accueil de la tablette ; se relance au démarrage (coupure de courant).
 - Zoom du tableau de bord (50 à 200 %), écran de veille (horloge, page au choix, diaporama Immich ou dossier de photos).
 - Planification : écran éteint chaque nuit. Liste blanche d'adresses. Écran de secours quand le serveur ne répond pas.
 - Sauvegarde et restauration des réglages dans un fichier (les sauvegardes de WallDock sont acceptées).
 
 **Avec Home Assistant** (hérité de WallDock, toujours fonctionnel)
-- Intégration native ESPHome chiffrée, lecteur multimédia, lecteur Music Assistant synchronisé (Sendspin), réveils, calendrier. Ces fonctions ont besoin de Home Assistant.
+- Intégration native ESPHome chiffrée, assistant vocal Jarvis, lecteur multimédia, lecteur Music Assistant synchronisé (Sendspin), réveils, calendrier. Ces fonctions ont besoin de Home Assistant ; avec Gladys seul, décochez l'écoute de « Hey Jarvis » dans les réglages.
 
 ## Sujets MQTT
 
@@ -136,6 +136,8 @@ Le code garde le paquet `app.walldock` de l'original, pour reprendre facilement 
 
 - **DomoWallDock** : adapté et maintenu par **McFly** — site [mcflypartages.fr](https://mcflypartages.fr), Mastodon [@McFlyPartages@mastodon.social](https://mastodon.social/@McFlyPartages), [Facebook](https://www.facebook.com/McFlyPartages), [X](https://x.com/McFlyPartages).
 - **[WallDock](https://github.com/psycho1807/WallDock)** de psycho1807 (GPL-3.0) : toute la base de l'appli. DomoWallDock n'est ni affilié à son auteur ni soutenu par lui ; WallDock Pro est un produit distinct.
+- Mot « Stop » : modèle [microWakeWord](https://github.com/kahrendt/microWakeWord) de Kevin Ahrendt (Apache 2.0) ; extraction des caractéristiques portée du micro frontend de TensorFlow Lite Micro (Apache 2.0).
+- Mot d'activation : modèles [openWakeWord](https://github.com/dscripka/openWakeWord) (téléchargés au premier usage, CC BY-NC-SA 4.0), exécutés avec TensorFlow Lite.
 - Protocoles : [API native ESPHome](https://esphome.io/components/api.html), découverte MQTT de Home Assistant.
 
 ## English
