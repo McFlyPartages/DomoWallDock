@@ -123,7 +123,7 @@ class Prefs(context: Context) {
             return if (page.isEmpty()) serverUrl else absoluteUrl(page, serverUrl)
         }
 
-    /** Serveur Home Assistant pour ce qui vient de HA (sons /local/…, caméras, réponses de Jarvis). */
+    /** Serveur Home Assistant pour ce qui vient de HA (sons /local/…, caméras). */
     val haBase: String
         get() = haUrl.ifBlank { serverUrl }
 
@@ -191,12 +191,6 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_AUTO_UPDATE, false)
         set(value) = sp.edit().putBoolean(KEY_AUTO_UPDATE, value).apply()
 
-    /** Jarvis écoute « Hey Jarvis » en permanence (sinon seulement via le bouton). */
-    var jarvisWakeWord: Boolean
-        get() = sp.getBoolean(KEY_JARVIS_WAKE, true)
-        set(value) = sp.edit().putBoolean(KEY_JARVIS_WAKE, value).apply()
-
-    /** « Hey Jarvis » reconnu par la tablette elle-même (sinon par openWakeWord dans HA). */
     /** Clé de chiffrement de l'API (32 octets), créée par Home Assistant ; null : pas de chiffrement. */
     var noiseKey: ByteArray?
         get() = sp.getString(KEY_NOISE, null)?.let {
@@ -284,11 +278,6 @@ class Prefs(context: Context) {
             else sp.edit().putBoolean("charge_wanted", value).apply()
         }
 
-    /** Sensibilité de « Hey Jarvis » : 0 normale, 1 élevée, 2 très élevée. */
-    var jarvisSensitivity: Int
-        get() = sp.getInt(KEY_JARVIS_SENSITIVITY, 0)
-        set(value) = sp.edit().putInt(KEY_JARVIS_SENSITIVITY, value).apply()
-
     /** Relancer WallDock au démarrage de la tablette. */
     var startOnBoot: Boolean
         get() = sp.getBoolean(KEY_START_ON_BOOT, true)
@@ -351,11 +340,6 @@ class Prefs(context: Context) {
         get() = sp.getInt("dashboard_zoom", 100)
         set(value) = sp.edit().putInt("dashboard_zoom", value.coerceIn(50, 200)).apply()
 
-    /** Jarvis continue d'écouter quand l'écran de la tablette est éteint (verrou de veille partiel). */
-    var listenScreenOff: Boolean
-        get() = sp.getBoolean("listen_screen_off", true)
-        set(value) = sp.edit().putBoolean("listen_screen_off", value).apply()
-
     /** Proxy Bluetooth ESPHome : annonces BLE des appareils proches transmises à HA. */
     var bleProxyEnabled: Boolean
         get() = sp.getBoolean("ble_proxy_enabled", false)
@@ -384,6 +368,29 @@ class Prefs(context: Context) {
             return k
         }
 
+    /** Adresse de l'interface de Music Assistant saisie dans les réglages (vide = trouvée toute seule). */
+    var musicAssistantUrl: String
+        get() = sp.getString("music_assistant_url", "") ?: ""
+        set(value) = sp.edit().putString("music_assistant_url", value.trim()).apply()
+
+    /** Adresse IP du serveur Music Assistant qui s'est connecté au lecteur de la tablette. */
+    var sendspinServerHost: String
+        get() = sp.getString("sendspin_server_host", "") ?: ""
+        set(value) = sp.edit().putString("sendspin_server_host", value).apply()
+
+    /**
+     * Interface de Music Assistant : l'adresse saisie, sinon le serveur connecté au lecteur,
+     * sinon la machine de Home Assistant (port habituel 8095). Vide si rien n'est connu.
+     */
+    val musicAssistantAddress: String
+        get() {
+            val typed = musicAssistantUrl.trim()
+            if (typed.isNotEmpty()) return if (typed.contains("://")) typed else "http://$typed"
+            val host = sendspinServerHost.ifBlank { ha.ip }
+            if (host.isBlank()) return ""
+            return "http://" + (if (host.contains(':')) "[$host]" else host) + ":$MUSIC_ASSISTANT_PORT"
+        }
+
     // ---- Écran de veille photos : album Immich ou dossier de la tablette ----
     var immichUrl: String
         get() = sp.getString("immich_url", "") ?: ""
@@ -408,10 +415,6 @@ class Prefs(context: Context) {
     var calendarInDock: Boolean
         get() = sp.getBoolean("calendar_in_dock", true)
         set(value) = sp.edit().putBoolean("calendar_in_dock", value).apply()
-
-    var jarvisOnDevice: Boolean
-        get() = sp.getBoolean(KEY_JARVIS_ON_DEVICE, true)
-        set(value) = sp.edit().putBoolean(KEY_JARVIS_ON_DEVICE, value).apply()
 
     /**
      * Adresse complète d'un son ou d'une page : les chemins (/local/…) sont rattachés au
@@ -495,6 +498,7 @@ class Prefs(context: Context) {
         const val ACCESS_EXTERNAL = "external"
         const val ACCESS_BOTH = "both"
         const val PLATFORM_HA = "ha"
+        const val MUSIC_ASSISTANT_PORT = 8095
         const val PLATFORM_GLADYS = "gladys"
 
         const val HANDLE_BOTTOM_RIGHT = "bottom_right"
@@ -502,9 +506,6 @@ class Prefs(context: Context) {
         const val HANDLE_RIGHT_MIDDLE = "right_middle"
         const val HANDLE_HIDDEN = "hidden"
 
-        private const val KEY_JARVIS_WAKE = "jarvis_wake_word"
-        private const val KEY_JARVIS_ON_DEVICE = "jarvis_on_device"
-        private const val KEY_JARVIS_SENSITIVITY = "jarvis_sensitivity"
         private const val KEY_START_ON_BOOT = "start_on_boot"
         private const val KEY_SCHEDULE = "schedule_enabled"
         private const val KEY_SLEEP_TIME = "schedule_sleep"

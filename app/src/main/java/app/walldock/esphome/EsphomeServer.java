@@ -86,48 +86,6 @@ public final class EsphomeServer {
         | 512 /* PLAY_MEDIA */ | 1024 /* VOLUME_STEP */ | 4096 /* STOP */ | 16384 /* PLAY */
         | 131072 /* BROWSE_MEDIA */ | 1048576 /* MEDIA_ANNOUNCE */;
 
-    /** Événements de l'assistant vocal envoyés par Home Assistant (fil du client réseau). */
-    public interface VoiceHandler {
-        /** HA s'abonne (ou se désabonne) à l'assistant vocal de l'appareil. */
-        void onVoiceSubscribed(boolean subscribed);
-        /** Réponse de HA à une demande de démarrage : erreur = le pipeline n'a pas pu démarrer. */
-        void onVoiceResponse(boolean error);
-        /** Étape du pipeline (VOICE_EVENT_*) avec ses données (texte reconnu, adresse du son, etc.). */
-        void onVoiceEvent(int eventType, Map<String, String> data);
-        /** Annonce à lire (assist_satellite.announce / start_conversation). */
-        void onAnnounce(String mediaId, String text, String preannounceMediaId, boolean startConversation);
-        /** HA demande d'arrêter le pipeline en cours. */
-        void onVoiceStopRequested();
-        /** Minuteur vocal : démarré (0), mis à jour (1), annulé (2) ou terminé (3). */
-        void onTimerEvent(int eventType, String timerId, String name, int totalSeconds, int secondsLeft, boolean active);
-    }
-
-    // Fonctions d'assistant vocal annoncées à HA (DeviceInfo, champ 17)
-    public static final int VOICE_FEATURE_VOICE_ASSISTANT = 1;
-    public static final int VOICE_FEATURE_API_AUDIO = 1 << 2;
-    public static final int VOICE_FEATURE_TIMERS = 1 << 3;
-    public static final int VOICE_FEATURE_ANNOUNCE = 1 << 4;
-    public static final int VOICE_FEATURE_START_CONVERSATION = 1 << 5;
-
-    // Drapeaux d'une demande de pipeline
-    public static final int VOICE_FLAG_USE_VAD = 1;
-    public static final int VOICE_FLAG_USE_WAKE_WORD = 2;
-
-    // Étapes du pipeline (VoiceAssistantEvent)
-    public static final int VOICE_EVENT_ERROR = 0;
-    public static final int VOICE_EVENT_RUN_START = 1;
-    public static final int VOICE_EVENT_RUN_END = 2;
-    public static final int VOICE_EVENT_STT_START = 3;
-    public static final int VOICE_EVENT_STT_END = 4;
-    public static final int VOICE_EVENT_INTENT_START = 5;
-    public static final int VOICE_EVENT_INTENT_END = 6;
-    public static final int VOICE_EVENT_TTS_START = 7;
-    public static final int VOICE_EVENT_TTS_END = 8;
-    public static final int VOICE_EVENT_WAKE_WORD_START = 9;
-    public static final int VOICE_EVENT_WAKE_WORD_END = 10;
-    public static final int VOICE_EVENT_STT_VAD_START = 11;
-    public static final int VOICE_EVENT_STT_VAD_END = 12;
-
     /** Fiche de l'appareil telle que Home Assistant l'affiche. */
     public static final class DeviceInfo {
         public String name = "domowalldock";          // identifiant réseau, minuscules et tirets
@@ -137,8 +95,6 @@ public final class EsphomeServer {
         public String manufacturer = "DomoWallDock";
         public String projectVersion = "0.2.0";
         public String suggestedArea = "";
-        /** Fonctions vocales (VOICE_FEATURE_*), 0 = pas d'assistant vocal. */
-        public int voiceFeatures = 0;
         /** Fonctions du proxy Bluetooth (BLE_FEATURE_*), 0 = pas de proxy. Lu à chaque connexion de HA. */
         public volatile int bluetoothFeatures = 0;
     }
@@ -227,17 +183,6 @@ public final class EsphomeServer {
     private static final int HA_STATE = 40;
     private static final int MEDIA_PLAYER_STATE = 64;
     private static final int MEDIA_PLAYER_COMMAND = 65;
-    private static final int SUBSCRIBE_VOICE_ASSISTANT = 89;
-    private static final int VOICE_ASSISTANT_REQUEST = 90;
-    private static final int VOICE_ASSISTANT_RESPONSE = 91;
-    private static final int VOICE_ASSISTANT_EVENT = 92;
-    private static final int VOICE_ASSISTANT_AUDIO = 106;
-    private static final int VOICE_ASSISTANT_TIMER_EVENT = 115;
-    private static final int VOICE_ASSISTANT_ANNOUNCE_REQUEST = 119;
-    private static final int VOICE_ASSISTANT_ANNOUNCE_FINISHED = 120;
-    private static final int VOICE_ASSISTANT_CONFIGURATION_REQUEST = 121;
-    private static final int VOICE_ASSISTANT_CONFIGURATION_RESPONSE = 122;
-    private static final int VOICE_ASSISTANT_SET_CONFIGURATION = 123;
     private static final int SUBSCRIBE_BLE_ADVERTISEMENTS = 66;
     private static final int UNSUBSCRIBE_BLE_ADVERTISEMENTS = 87;
     private static final int BLE_RAW_ADVERTISEMENTS = 93;
@@ -263,9 +208,7 @@ public final class EsphomeServer {
         return thread;
     });
 
-    private volatile VoiceHandler voiceHandler;
     /** Connexion HA abonnée à l'assistant vocal (une seule à la fois). */
-    private volatile Client voiceClient;
 
     private volatile ServerSocket serverSocket;
     private volatile boolean running;
@@ -330,54 +273,6 @@ public final class EsphomeServer {
         });
     }
 
-    public void setVoiceHandler(VoiceHandler handler) {
-        this.voiceHandler = handler;
-    }
-
-    /** Vrai quand HA écoute l'assistant vocal de l'appareil. */
-    public boolean isVoiceSubscribed() {
-        return voiceClient != null;
-    }
-
-    /**
-     * Demande à HA de lancer un pipeline (fil quelconque, réseau sur le fil d'envoi).
-     * flags : VOICE_FLAG_USE_WAKE_WORD pour commencer par la détection du mot d'activation.
-     */
-    public void voiceStart(String conversationId, int flags, String wakeWordPhrase) {
-        sender.execute(() -> {
-            Client client = voiceClient;
-            if (client == null) return;
-            byte[] audioSettings = new Proto.Writer().floatValue(3, 1.0f).bytes();
-            client.trySend(VOICE_ASSISTANT_REQUEST, new Proto.Writer()
-                .bool(1, true)
-                .string(2, conversationId)
-                .varint(3, flags)
-                .message(4, audioSettings)
-                .string(5, wakeWordPhrase)
-                .bytes());
-        });
-    }
-
-    /** Demande à HA d'arrêter le pipeline en cours. */
-    public void voiceStop() {
-        sender.execute(() -> {
-            Client client = voiceClient;
-            if (client != null) client.trySend(VOICE_ASSISTANT_REQUEST, new Proto.Writer().bool(1, false).bytes());
-        });
-    }
-
-    /**
-     * Envoie un bloc de son du micro (PCM 16 bits, 16 kHz, mono).
-     * Appelé depuis le fil d'enregistrement : envoi direct, sans file d'attente.
-     */
-    public void voiceAudio(byte[] pcm, int length) {
-        Client client = voiceClient;
-        if (client == null) return;
-        byte[] data = length == pcm.length ? pcm : java.util.Arrays.copyOf(pcm, length);
-        client.trySend(VOICE_ASSISTANT_AUDIO, new Proto.Writer().message(1, data).bytes());
-    }
-
-    /** Fin de lecture d'une annonce. */
     /** Envoie une image JPEG pour une entité caméra (en morceaux, comme ESPHome). */
     public void sendCameraImage(Entity entity, byte[] jpeg) {
         sender.execute(() -> {
@@ -466,13 +361,6 @@ public final class EsphomeServer {
     }
 
     private volatile boolean bleNotified;
-
-    public void voiceAnnounceFinished(boolean success) {
-        sender.execute(() -> {
-            Client client = voiceClient;
-            if (client != null) client.trySend(VOICE_ASSISTANT_ANNOUNCE_FINISHED, new Proto.Writer().bool(1, success).bytes());
-        });
-    }
 
     private void acceptLoop() {
         while (running) {
@@ -753,65 +641,6 @@ public final class EsphomeServer {
                     if (entity != null && handler != null) handler.onButton(entity);
                     return true;
                 }
-                case SUBSCRIBE_VOICE_ASSISTANT: {
-                    boolean subscribe = Proto.getBool(Proto.read(payload), 1);
-                    if (subscribe) {
-                        voiceClient = this;
-                    } else if (voiceClient == this) {
-                        voiceClient = null;
-                    }
-                    VoiceHandler vh = voiceHandler;
-                    if (vh != null) vh.onVoiceSubscribed(voiceClient != null);
-                    return true;
-                }
-                case VOICE_ASSISTANT_REQUEST: {
-                    // HA demande l'arrêt du pipeline (start = faux)
-                    Map<Integer, Object> f = Proto.read(payload);
-                    VoiceHandler vh = voiceHandler;
-                    if (!Proto.getBool(f, 1) && vh != null) vh.onVoiceStopRequested();
-                    return true;
-                }
-                case VOICE_ASSISTANT_RESPONSE: {
-                    VoiceHandler vh = voiceHandler;
-                    if (vh != null) vh.onVoiceResponse(Proto.getBool(Proto.read(payload), 2));
-                    return true;
-                }
-                case VOICE_ASSISTANT_EVENT: {
-                    Map<Integer, Object> f = Proto.read(payload);
-                    Map<String, String> data = new HashMap<>();
-                    for (byte[] item : Proto.readRepeated(payload, 2)) {
-                        Map<Integer, Object> kv = Proto.read(item);
-                        data.put(Proto.getString(kv, 1), Proto.getString(kv, 2));
-                    }
-                    VoiceHandler vh = voiceHandler;
-                    if (vh != null) vh.onVoiceEvent(Proto.getInt(f, 1), data);
-                    return true;
-                }
-                case VOICE_ASSISTANT_TIMER_EVENT: {
-                    Map<Integer, Object> f = Proto.read(payload);
-                    VoiceHandler vh = voiceHandler;
-                    if (vh != null) {
-                        vh.onTimerEvent(Proto.getInt(f, 1), Proto.getString(f, 2), Proto.getString(f, 3),
-                            Proto.getInt(f, 4), Proto.getInt(f, 5), Proto.getBool(f, 6));
-                    }
-                    return true;
-                }
-                case VOICE_ASSISTANT_ANNOUNCE_REQUEST: {
-                    Map<Integer, Object> f = Proto.read(payload);
-                    VoiceHandler vh = voiceHandler;
-                    if (vh != null) {
-                        vh.onAnnounce(Proto.getString(f, 1), Proto.getString(f, 2), Proto.getString(f, 3), Proto.getBool(f, 4));
-                    } else {
-                        send(VOICE_ASSISTANT_ANNOUNCE_FINISHED, new Proto.Writer().bool(1, false).bytes());
-                    }
-                    return true;
-                }
-                case VOICE_ASSISTANT_CONFIGURATION_REQUEST:
-                    // Le mot d'activation est détecté par HA (openWakeWord) : rien à proposer côté appareil
-                    send(VOICE_ASSISTANT_CONFIGURATION_RESPONSE, new Proto.Writer().varint(3, 1).bytes());
-                    return true;
-                case VOICE_ASSISTANT_SET_CONFIGURATION:
-                    return true;
                 case SUBSCRIBE_BLE_ADVERTISEMENTS: {
                     if (info.bluetoothFeatures == 0) return true;
                     // Seules les annonces brutes sont proposées (RAW_ADVERTISEMENTS)
@@ -853,7 +682,6 @@ public final class EsphomeServer {
                 .string(13, info.friendlyName)
                 .string(16, info.suggestedArea)
                 .varint(15, info.bluetoothFeatures)
-                .varint(17, info.voiceFeatures)
                 .string(18, info.bluetoothFeatures != 0 ? info.macAddress : "")
                 .bool(19, keyStore != null)   // sait recevoir et garder une clé (HA la crée tout seul)
                 .bool(26, keyStore != null)   // accepte la clé « zéro » pour la recevoir chiffrée
@@ -1066,11 +894,6 @@ public final class EsphomeServer {
         }
 
         void close() {
-            if (voiceClient == this) {
-                voiceClient = null;
-                VoiceHandler vh = voiceHandler;
-                if (vh != null) vh.onVoiceSubscribed(false);
-            }
             clients.remove(this);
             if (bleSubscribed) {
                 bleSubscribed = false;

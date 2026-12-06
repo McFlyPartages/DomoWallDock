@@ -54,7 +54,6 @@ class SettingsActivity : Activity() {
     private lateinit var delayField: EditText
     private lateinit var statusText: TextView
     private lateinit var handleGroup: RadioGroup
-    private lateinit var sensitivityGroup: RadioGroup
     private lateinit var haStatusText: TextView
     private lateinit var saverCheck: CheckBox
     private lateinit var saverField: EditText
@@ -69,8 +68,8 @@ class SettingsActivity : Activity() {
     private lateinit var bootCheck: CheckBox
     private lateinit var keepOnCheck: CheckBox
     private lateinit var standbyAwakeCheck: CheckBox
-    private lateinit var listenOffCheck: CheckBox
     private lateinit var sendspinCheck: CheckBox
+    private lateinit var musicUrlField: EditText
     private lateinit var calendarCheck: CheckBox
     private lateinit var scheduleCheck: CheckBox
     private lateinit var sleepField: TextView
@@ -78,8 +77,6 @@ class SettingsActivity : Activity() {
     private lateinit var allowedField: EditText
     private lateinit var updateCheck: CheckBox
     private lateinit var betaCheck: CheckBox
-    private lateinit var jarvisCheck: CheckBox
-    private lateinit var onDeviceCheck: CheckBox
     private lateinit var motionCheck: CheckBox
     private lateinit var motionOffField: EditText
     private lateinit var mqttCheck: CheckBox
@@ -95,7 +92,6 @@ class SettingsActivity : Activity() {
     private lateinit var webPortField: EditText
     private lateinit var webCodeField: EditText
     private lateinit var webAddressText: TextView
-    private lateinit var jarvisText: TextView
     private lateinit var updateText: TextView
     private val updateListener: (String) -> Unit = { updateText.text = updateLine(it) }
 
@@ -158,7 +154,7 @@ class SettingsActivity : Activity() {
         haDashboardField = field(prefs.haDashboard, tr(R.string.settings_ha_dashboard_hint), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         haPanel.addView(haDashboardField)
         haPanel.addView(testButton(false))
-        // Intégration ESPHome (Jarvis, capteurs, proxy Bluetooth…) : état et chiffrement
+        // Intégration ESPHome (capteurs, proxy Bluetooth…) : état et chiffrement
         haStatusText = label("")
         haPanel.addView(haStatusText)
         haPanel.addView(button(tr(R.string.encryption_reset)) {
@@ -549,6 +545,9 @@ class SettingsActivity : Activity() {
         sendspinCheck.isChecked = prefs.sendspinEnabled
         column.addView(sendspinCheck)
         column.addView(label(tr(R.string.settings_sendspin_help)))
+        column.addView(label(tr(R.string.settings_music_assistant_url)))
+        musicUrlField = field(prefs.musicAssistantUrl, tr(R.string.settings_music_assistant_url_hint), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        column.addView(musicUrlField)
         column.addView(label(tr(when (AppState.sendspinStatus) {
             "waiting" -> R.string.sendspin_waiting
             "connected" -> R.string.sendspin_connected
@@ -568,61 +567,6 @@ class SettingsActivity : Activity() {
         column.addView(bleCheck)
         column.addView(label(tr(R.string.settings_ble_help)))
         column.addView(button(tr(R.string.settings_allow_ble)) { requestBlePermissions() })
-
-        column.addView(heading("Jarvis", 18f))
-        jarvisText = TextView(this)
-        jarvisText.setTextColor(0xFFB0C4E0.toInt())
-        jarvisText.textSize = 14f
-        jarvisText.setLineSpacing(0f, 1.3f)
-        column.addView(jarvisText)
-        jarvisCheck = CheckBox(this)
-        jarvisCheck.text = tr(R.string.settings_jarvis_listen)
-        jarvisCheck.setTextColor(Color.WHITE)
-        jarvisCheck.isChecked = prefs.jarvisWakeWord
-        column.addView(jarvisCheck)
-        onDeviceCheck = CheckBox(this)
-        onDeviceCheck.text = tr(R.string.settings_jarvis_on_device)
-        onDeviceCheck.setTextColor(Color.WHITE)
-        onDeviceCheck.isChecked = prefs.jarvisOnDevice
-        column.addView(onDeviceCheck)
-        column.addView(label(tr(R.string.settings_sensitivity)))
-        sensitivityGroup = RadioGroup(this)
-        val levels = listOf(
-            tr(R.string.sensitivity_normal), tr(R.string.sensitivity_high), tr(R.string.sensitivity_very_high),
-            tr(R.string.sensitivity_low)
-        )
-        Jarvis.SENSITIVITY_ORDER.forEach { index ->
-            val text = levels[index]
-            val choice = RadioButton(this)
-            choice.id = View.generateViewId()
-            choice.text = text
-            choice.tag = index
-            choice.setTextColor(Color.WHITE)
-            sensitivityGroup.addView(choice)
-            if (index == prefs.jarvisSensitivity) sensitivityGroup.check(choice.id)
-        }
-        column.addView(sensitivityGroup)
-        column.addView(label(tr(R.string.voice_help)))
-        column.addView(button(tr(R.string.voice_learn)) { VoiceTraining(this).start() })
-        column.addView(button(tr(R.string.voice_forget)) {
-            VoiceVerifier.forget(this)
-            ApiService.instance?.jarvis?.reloadVoiceSettings()
-            updateJarvisStatus()
-            toast(tr(R.string.voice_forgotten))
-        })
-        column.addView(button(tr(R.string.settings_allow_mic)) {
-            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                toast(tr(R.string.settings_mic_already))
-            } else {
-                requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), MainActivity.REQUEST_MIC)
-            }
-        })
-        listenOffCheck = CheckBox(this)
-        listenOffCheck.text = tr(R.string.settings_listen_screen_off)
-        listenOffCheck.setTextColor(Color.WHITE)
-        listenOffCheck.isChecked = prefs.listenScreenOff
-        column.addView(listenOffCheck)
-        column.addView(button(tr(R.string.settings_test_jarvis)) { ApiService.instance?.jarvis?.talk() })
 
         // Crédits en bas des réglages généraux ; les liens y sont aussi sur un écran étroit
         val wideBar = resources.configuration.screenWidthDp >= 600
@@ -769,7 +713,6 @@ class SettingsActivity : Activity() {
         updateStatus()
         updateHaStatus()
         updateText.text = updateLine(Updater.status)
-        updateJarvisStatus()
         Updater.addListener(updateListener)
         mqttStatusText.post(mqttStatusRefresh)
     }
@@ -799,31 +742,6 @@ class SettingsActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == MainActivity.REQUEST_CAMERA) ApiService.instance?.applyMotionSettings()
         if (requestCode == REQUEST_BLE) ApiService.instance?.applyBleProxy()
-        if (requestCode == MainActivity.REQUEST_MIC) {
-            ApiService.instance?.onMicrophoneChanged()
-            updateJarvisStatus()
-        }
-    }
-
-    fun updateJarvisStatus() {
-        val mic = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        val state = ApiService.instance?.jarvis?.state
-        jarvisText.text = listOf(
-            if (mic) tr(R.string.jarvis_mic_ok) else tr(R.string.jarvis_mic_missing),
-            when (state) {
-                Jarvis.State.WAITING -> tr(R.string.jarvis_status_waiting)
-                Jarvis.State.OFF, null -> tr(R.string.jarvis_status_off)
-                else -> tr(R.string.jarvis_status_busy)
-            },
-            if (ApiService.instance?.jarvis?.detectsOnDevice == true) {
-                tr(R.string.jarvis_detect_tablet)
-            } else {
-                tr(R.string.jarvis_detect_ha)
-            },
-            (ApiService.instance?.jarvis?.learnedVoices ?: 0).let {
-                if (it > 0) tr(R.string.voice_count, it) else tr(R.string.voice_none)
-            }
-        ).joinToString("\n")
     }
 
     private fun updateLine(status: String): String {
@@ -936,8 +854,8 @@ class SettingsActivity : Activity() {
                 prefs.startOnBoot = bootCheck.isChecked
                 prefs.keepScreenOn = keepOnCheck.isChecked
                 prefs.standbyStayAwake = standbyAwakeCheck.isChecked
-                prefs.listenScreenOff = listenOffCheck.isChecked
                 prefs.sendspinEnabled = sendspinCheck.isChecked
+                prefs.musicAssistantUrl = musicUrlField.text.toString()
                 ApiService.instance?.applySendspin()
                 prefs.calendarInDock = calendarCheck.isChecked
                 prefs.scheduleEnabled = scheduleCheck.isChecked
@@ -953,11 +871,6 @@ class SettingsActivity : Activity() {
                     }
                 }
                 AppState.controller?.applyScreen()
-                val wakeChanged = prefs.jarvisWakeWord != jarvisCheck.isChecked
-                prefs.jarvisWakeWord = jarvisCheck.isChecked
-                val modeChanged = prefs.jarvisOnDevice != onDeviceCheck.isChecked
-                if (modeChanged && onDeviceCheck.isChecked) WakeWordDetector.clearCrash(this)
-                prefs.jarvisOnDevice = onDeviceCheck.isChecked
                 prefs.motionEnabled = motionCheck.isChecked
                 if (motionCheck.isChecked &&
                     checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -986,10 +899,6 @@ class SettingsActivity : Activity() {
                     ApiService.instance?.webServer?.lastError?.let { toast(it) }
                 }
                 refreshWebInfo()
-                val level = sensitivityGroup.findViewById<RadioButton>(sensitivityGroup.checkedRadioButtonId)
-                prefs.jarvisSensitivity = (level?.tag as? Int) ?: 0
-                ApiService.instance?.jarvis?.reloadVoiceSettings()
-                if (wakeChanged || modeChanged) ApiService.instance?.jarvis?.onSettingsChanged()
                 if (saverSeconds >= 10) prefs.screensaverSeconds = saverSeconds
                 prefs.dockApps = dockSelection.toList()
                 prefs.videoApps = videoSelection.toSet()
@@ -1283,8 +1192,8 @@ class SettingsActivity : Activity() {
     /** Cases décochées au passage à Gladys, pour les remettre si l'on revient à Home Assistant. */
     private var haOnlySnapshot: List<Boolean>? = null
 
-    /** Fonctions décochées en passant à Gladys : Jarvis (écoute, écran éteint), proxy Bluetooth, Music Assistant. */
-    private fun haOnlyChecks() = listOf(jarvisCheck, listenOffCheck, bleCheck, sendspinCheck)
+    /** Fonctions décochées en passant à Gladys : proxy Bluetooth, Music Assistant. */
+    private fun haOnlyChecks() = listOf(bleCheck, sendspinCheck)
 
     /**
      * Passage à Gladys : les fonctions liées à Home Assistant sont décochées (on peut les
