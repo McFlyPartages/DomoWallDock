@@ -150,7 +150,7 @@ Au lieu de l'horloge, l'écran de veille peut afficher :
 
 ## 8. Les autres services
 
-Quand vous choisissez Gladys, l'appli décoche d'elle-même le **proxy Bluetooth** et l'assistant vocal **Jarvis** (ils passent par Home Assistant), ainsi que le lecteur **Music Assistant** (onglet **Services HA**). Vous pouvez les recocher : par exemple si vous utilisez aussi Home Assistant, ou un serveur Music Assistant (il fonctionne avec ou sans Home Assistant).
+Quand vous choisissez Gladys, l'appli décoche d'elle-même le **proxy Bluetooth** (il passe par Home Assistant) ainsi que le lecteur **Music Assistant** (onglet **Services HA**). Vous pouvez les recocher : par exemple si vous utilisez aussi Home Assistant, ou un serveur Music Assistant (il fonctionne avec ou sans Home Assistant). Quand le lecteur est activé, le dock affiche un bouton **Music Assistant** qui ouvre son interface.
 
 ---
 

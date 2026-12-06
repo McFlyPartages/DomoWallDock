@@ -30,7 +30,6 @@ class SendspinPlayer(private val context: Context) : SendspinClient.Player {
     @Volatile private var frameBytes = 4
     @Volatile private var volume = 50
     @Volatile private var muted = false
-    @Volatile private var interrupted = false
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
@@ -123,17 +122,11 @@ class SendspinPlayer(private val context: Context) : SendspinClient.Player {
         applyVolume()
     }
 
-    /** Coupe le son pendant que Jarvis écoute ou parle. */
-    fun setInterrupted(value: Boolean) {
-        interrupted = value
-        applyVolume()
-    }
-
     val isPlaying: Boolean
         get() = track != null
 
     private fun applyVolume() {
-        val gain = if (muted || interrupted) 0f else (volume / 100f).toDouble().pow(1.5).toFloat()
+        val gain = if (muted) 0f else (volume / 100f).toDouble().pow(1.5).toFloat()
         try {
             track?.setVolume(gain)
         } catch (e: Exception) {

@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Réglages modifiables depuis une page web (voir [WebSettingsServer]) : la même liste que l'écran
  * Réglages de la tablette, avec les mêmes règles de validation et les mêmes réactions après
- * l'enregistrement (MQTT, Jarvis, dock, écran…).
+ * l'enregistrement (MQTT, dock, écran…).
  *
  * Le schéma ([schema]) décrit les onglets, sections et champs ; [snapshot] donne les valeurs
  * actuelles ; [apply] vérifie puis enregistre seulement les champs envoyés.
@@ -226,22 +226,11 @@ object WebSettings {
             Section(null, tr(R.string.settings_services_ha_help), emptyList()),
             Section(tr(R.string.settings_sendspin_title), tr(R.string.settings_sendspin_help), listOf(
                 bool("sendspin_enabled", R.string.settings_sendspin, read = { it.sendspinEnabled }, write = { p, v -> p.sendspinEnabled = v }),
+                text("music_assistant_url", tr(R.string.settings_music_assistant_url), hint = tr(R.string.settings_music_assistant_url_hint),
+                    read = { it.musicAssistantUrl }, write = { p, v -> p.musicAssistantUrl = v }),
             )),
             Section(tr(R.string.settings_ble_title), tr(R.string.settings_ble_help), listOf(
                 bool("ble_proxy_enabled", R.string.settings_ble_enable, read = { it.bleProxyEnabled }, write = { p, v -> p.bleProxyEnabled = v }),
-            )),
-            Section("Jarvis", null, listOf(
-                bool("jarvis_wake_word", R.string.settings_jarvis_listen, read = { it.jarvisWakeWord }, write = { p, v -> p.jarvisWakeWord = v }),
-                bool("jarvis_on_device", R.string.settings_jarvis_on_device, read = { it.jarvisOnDevice }, write = { p, v -> p.jarvisOnDevice = v }),
-                choice("jarvis_sensitivity", tr(R.string.settings_sensitivity), Jarvis.SENSITIVITY_ORDER.map { index ->
-                    index.toString() to tr(when (index) {
-                        0 -> R.string.sensitivity_normal
-                        1 -> R.string.sensitivity_high
-                        2 -> R.string.sensitivity_very_high
-                        else -> R.string.sensitivity_low
-                    })
-                }, read = { it.jarvisSensitivity.toString() }, write = { p, v -> p.jarvisSensitivity = v.toInt() }),
-                bool("listen_screen_off", R.string.settings_listen_screen_off, read = { it.listenScreenOff }, write = { p, v -> p.listenScreenOff = v }),
             )),
         ))
 
@@ -523,14 +512,8 @@ object WebSettings {
             ) warnings.add(tr(R.string.web_warn_camera))
         }
         if (changed.any { it.startsWith("mqtt_") || it.startsWith("charge_") }) api?.applyMqtt()
-        if (changed.any { it.startsWith("jarvis_") || it == "listen_screen_off" }) {
-            api?.jarvis?.reloadVoiceSettings()
-            if ("jarvis_wake_word" in changed || "jarvis_on_device" in changed) {
-                if ("jarvis_on_device" in changed && prefs.jarvisOnDevice) WakeWordDetector.clearCrash(context)
-                api?.jarvis?.onSettingsChanged()
-            }
-        }
         if ("dock_apps" in changed || "video_apps" in changed || "handle_position" in changed) api?.onDockChanged()
+        if ("sendspin_enabled" in changed || "music_assistant_url" in changed) AppState.controller?.applySettings()
         if ("system_brightness" in changed && prefs.systemBrightness && !android.provider.Settings.System.canWrite(context)) {
             warnings.add(tr(R.string.web_warn_write))
         }

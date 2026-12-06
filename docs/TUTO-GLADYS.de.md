@@ -150,7 +150,7 @@ Statt der Uhr kann der Bildschirmschoner Folgendes zeigen:
 
 ## 8. Weitere Dienste
 
-Wählst du Gladys, wählt die App den **Bluetooth-Proxy** und den Sprachassistenten **Jarvis** (sie laufen über Home Assistant) sowie den **Music-Assistant**-Player selbst ab (Tab **HA-Dienste**). Du kannst sie wieder anwählen: etwa wenn du auch Home Assistant nutzt oder einen Music-Assistant-Server (er funktioniert mit oder ohne Home Assistant).
+Wählst du Gladys, wählt die App den **Bluetooth-Proxy** (er läuft über Home Assistant) sowie den **Music-Assistant**-Player selbst ab (Tab **HA-Dienste**). Du kannst sie wieder anwählen: etwa wenn du auch Home Assistant nutzt oder einen Music-Assistant-Server (er funktioniert mit oder ohne Home Assistant). Ist der Player aktiviert, zeigt das Dock eine **Music-Assistant**-Taste, die seine Oberfläche öffnet.
 
 ---
 

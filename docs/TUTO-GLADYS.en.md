@@ -150,7 +150,7 @@ Instead of the clock, the screensaver can show:
 
 ## 8. Other services
 
-When you choose Gladys, the app unticks the **Bluetooth proxy** and the **Jarvis** voice assistant (they go through Home Assistant), as well as the **Music Assistant** player (**HA services** tab). You can tick them again: for instance if you also use Home Assistant, or a Music Assistant server (it works with or without Home Assistant).
+When you choose Gladys, the app unticks the **Bluetooth proxy** (it goes through Home Assistant), as well as the **Music Assistant** player (**HA services** tab). You can tick them again: for instance if you also use Home Assistant, or a Music Assistant server (it works with or without Home Assistant). When the player is enabled, the dock shows a **Music Assistant** button that opens its interface.
 
 ---
 

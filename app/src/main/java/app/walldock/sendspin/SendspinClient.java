@@ -63,6 +63,8 @@ public final class SendspinClient {
 
     private volatile ServerSocket serverSocket;
     private volatile Connection current;
+    /** Adresse IP du dernier serveur Music Assistant connecté (null avant). */
+    private volatile String serverHost;
     private volatile int volume;
     private volatile boolean muted;
 
@@ -82,6 +84,10 @@ public final class SendspinClient {
 
     public String clientId() {
         return clientId;
+    }
+
+    public String getServerHost() {
+        return serverHost;
     }
 
     public static long nowUs() {
@@ -177,6 +183,7 @@ public final class SendspinClient {
                 current = this;
                 if (old != null) old.close();
                 handshake();
+                serverHost = socket.getInetAddress().getHostAddress();
                 listener.onStatus("connected");
                 Thread timer = new Thread(this::timeLoop, "sendspin-time");
                 timer.setDaemon(true);

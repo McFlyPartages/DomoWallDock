@@ -56,11 +56,10 @@ Signed APKs are on the [**Releases**](https://github.com/McFlyPartages/DomoWallD
 | Charge management with a smart plug | ✅ (MQTT + automation) | ✅ (MQTT + scenes) |
 | Synchronised Music Assistant player (Sendspin) | ✅ | ✅ ² |
 | Full control from the platform (brightness, open an app or page, alerts, full-screen cameras, sounds, text-to-speech…) | ✅ (ESPHome) | ➖ screen, reload, back to dashboard |
-| Jarvis voice assistant ("Hey Jarvis") | ✅ | ❌ |
 | ESPHome Bluetooth proxy | ✅ | ❌ |
 
 ¹ Not with two-factor authentication. ² Music Assistant is a separate server: it works with or without Home Assistant.
-When you choose Gladys, the app unticks Jarvis, the Bluetooth proxy and Music Assistant by itself (you can tick them again, for instance if you also use Home Assistant or a Music Assistant server).
+When you choose Gladys, the app unticks the Bluetooth proxy and Music Assistant by itself (you can tick them again, for instance if you also use Home Assistant or a Music Assistant server).
 
 ## What DomoWallDock does
 
@@ -68,7 +67,7 @@ When you choose Gladys, the app unticks Jarvis, the Bluetooth proxy and Music As
 - Settings → **Connections** tab → "Dashboard shown": a radio button picks the platform to launch. Each one has its column (side by side on a wide screen or a tablet in landscape, one above the other otherwise): address, account, password and default dashboard (optional, e.g. `/lovelace/0?kiosk` or `/dashboard/living-room`). On the Gladys side, the **Lock** box keeps the display on that page (other Gladys pages and links lead back to it) and the **Full screen** box adds `?fullscreen=force` (or `&fullscreen=force` when the address already has a parameter): Gladys opens full screen, with no menu and no exit button. If Home Assistant **and** Gladys are both set up, the dock shows a **⇄** shortcut ("HA" or "Gladys") to switch from one to the other without opening the settings; at the next launch, the platform chosen here comes back.
 - **Local / External / Both access** for each platform: local address (HTTP or HTTPS, IP and port) and external address (HTTPS). With "Both", the app uses the local address when it answers, otherwise the external one: the tablet also works away from home, for instance behind a reverse proxy. A health check tests each address.
 - **Automatic sign-in**: with a user and a password, the tablet signs in by itself when the login page shows (Home Assistant: like "Keep me logged in"; not with two-factor authentication). Tip: an account dedicated to the tablet, without admin rights.
-- Features that go through Home Assistant (Jarvis, Bluetooth proxy, sounds) stay available while Gladys is shown, as long as the HA address is filled in.
+- Features that go through Home Assistant (Bluetooth proxy, sounds) stay available while Gladys is shown, as long as the HA address is filled in.
 
 **ESPHome Bluetooth proxy** (Home Assistant)
 - Settings → "Bluetooth proxy (ESPHome)": the tablet listens to the Bluetooth Low Energy devices around it (Xiaomi thermometers, BTHome sensors, beacons…) and forwards their advertisements to Home Assistant through the ESPHome integration, exactly like an ESPHome `bluetooth_proxy` module. Devices show up in HA as if they were in range of its own Bluetooth.
@@ -89,7 +88,7 @@ When you choose Gladys, the app unticks Jarvis, the Bluetooth proxy and Music As
 **Kiosk** (inherited from WallDock)
 - Full screen, system bars hidden, screen always on, settings protected by a code.
 - Settings in five tabs (**Connections**, **General**, **Services**, **HA services**, **Dock apps**); top bar with the app language, **Save** (without leaving) and **Quit** (without saving).
-- Dock of allowed apps (the Jarvis button only shows when Jarvis is enabled), automatic return to the dashboard after inactivity.
+- Dock of allowed apps (with a Music Assistant button that opens its interface when the player is enabled), automatic return to the dashboard after inactivity.
 - Can become the tablet's home screen; restarts on boot (power cut).
 - Dashboard zoom (50 to 200 %), screensaver (clock, any page, Immich slideshow or photo folder).
 - Schedule: screen off every night. Address allow-list. Fallback screen when the server does not answer.
@@ -97,7 +96,7 @@ When you choose Gladys, the app unticks Jarvis, the Bluetooth proxy and Music As
 - **Remote settings** (off by default): the tablet can serve a web page where **every** setting can be changed from a computer or phone (settings → Services → “Remote settings”). Open `http://<tablet ip>:8090` and enter the tablet's access code (shown and editable in the settings, 6 characters minimum). Fields are checked like in the app, only modified ones are sent, and passwords are never sent back. Traffic is not encrypted (HTTP): trusted network only, with a firewall rule limited to the VLANs you need; after 5 wrong codes the access locks for a minute. Android permissions (camera, Bluetooth, system brightness) still have to be granted on the tablet.
 
 **With Home Assistant** (inherited from WallDock, still working)
-- Encrypted native ESPHome integration, Jarvis voice assistant, media player, synchronised Music Assistant player (Sendspin), alarms, calendar. These features need Home Assistant; when you choose Gladys, Jarvis, the Bluetooth proxy and Music Assistant are unticked automatically (you can tick them again).
+- Encrypted native ESPHome integration, media player, synchronised Music Assistant player (Sendspin), alarms, calendar. These features need Home Assistant; when you choose Gladys, the Bluetooth proxy and Music Assistant are unticked automatically (you can tick them again).
 
 ## MQTT topics
 
@@ -145,7 +144,5 @@ Development happens on a personal Forgejo; this GitHub repository is a **mirror*
   Enjoying the app? A little support on Tipeee or Ko-fi is always appreciated.
 
 - **[WallDock](https://github.com/psycho1807/WallDock)** by psycho1807 (GPL-3.0): the whole base of the app. DomoWallDock is neither affiliated with nor endorsed by its author; WallDock Pro is a separate product.
-- "Stop" word: [microWakeWord](https://github.com/kahrendt/microWakeWord) model by Kevin Ahrendt (Apache 2.0); feature extraction ported from the TensorFlow Lite Micro micro frontend (Apache 2.0).
-- Wake word: [openWakeWord](https://github.com/dscripka/openWakeWord) models (downloaded on first use, CC BY-NC-SA 4.0), run with TensorFlow Lite.
 - Protocols: [ESPHome native API](https://esphome.io/components/api.html), Home Assistant MQTT discovery.
 - Icons: [Simple Icons](https://simpleicons.org/) (CC0), [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0), [flag-icons](https://github.com/lipis/flag-icons) (MIT).

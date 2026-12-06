@@ -57,6 +57,7 @@ class MainActivity : Activity(), DashboardController {
     /** Page affichée en écran de veille (si une adresse est réglée). */
     private var saverWeb: WebView? = null
     private lateinit var calendarScreen: CalendarScreen
+    private lateinit var musicScreen: MusicAssistantScreen
     /** Diaporama photos de l'écran de veille (Immich ou dossier). */
     private var slideshow: PhotoSlideshow? = null
     private var lastTouch = 0L
@@ -196,6 +197,9 @@ class MainActivity : Activity(), DashboardController {
         offlineScreen.addView(offlineColumn, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
         root.addView(offlineScreen, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
+        // Interface de Music Assistant, par-dessus le tableau de bord et sous le dock
+        musicScreen = MusicAssistantScreen(this, root, prefs)
+
         // Dock
         dockRow = LinearLayout(this)
         dockRow.orientation = LinearLayout.HORIZONTAL
@@ -332,7 +336,6 @@ class MainActivity : Activity(), DashboardController {
         applyHandlePosition()
         overlayWarning.visibility = if (Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
         handlePendingRequests()
-        askMicrophoneOnce()
         // Retour d'une demande d'autorisation (Bluetooth, position) faite depuis les réglages
         ApiService.instance?.applyBleProxy()
         lastTouch = SystemClock.elapsedRealtime()
@@ -342,22 +345,8 @@ class MainActivity : Activity(), DashboardController {
         handler.postDelayed(healthCheck, 1_000)
     }
 
-    /** Jarvis : demande l'accès au micro une seule fois (ensuite via les réglages). */
-    private fun askMicrophoneOnce() {
-        if (!prefs.jarvisWakeWord) return
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            ApiService.instance?.onMicrophoneChanged()
-            return
-        }
-        val sp = getSharedPreferences("walldock", MODE_PRIVATE)
-        if (sp.getBoolean("mic_asked", false)) return
-        sp.edit().putBoolean("mic_asked", true).apply()
-        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
-    }
-
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_MIC) ApiService.instance?.onMicrophoneChanged()
         if (requestCode == REQUEST_CAMERA) ApiService.instance?.applyMotionSettings()
     }
 
@@ -560,6 +549,7 @@ class MainActivity : Activity(), DashboardController {
     override fun applySettings() {
         applyZoom()
         applyHandlePosition()
+        rebuildDock()
         showHome()
     }
 
@@ -631,6 +621,7 @@ class MainActivity : Activity(), DashboardController {
 
     override fun showCalendar(view: String) {
         setDockVisible(false)
+        musicScreen.close()
         val mode = when (view.trim().lowercase()) {
             "jour", "day" -> CalendarScreen.Mode.DAY
             "mois", "month" -> CalendarScreen.Mode.MONTH
@@ -641,6 +632,7 @@ class MainActivity : Activity(), DashboardController {
     }
 
     override fun showHome() {
+        musicScreen.close()
         if (calendarScreen.isOpen) calendarScreen.close()
         if (prefs.dashboardUrl.isNotBlank() && web.url != prefs.dashboardUrl) web.loadUrl(prefs.dashboardUrl)
     }
@@ -651,6 +643,7 @@ class MainActivity : Activity(), DashboardController {
 
     override fun openUrl(url: String) {
         setDockVisible(false)
+        musicScreen.close()
         web.loadUrl(url)
     }
 
@@ -676,6 +669,7 @@ class MainActivity : Activity(), DashboardController {
         handler.removeCallbacks(autoHideDock)
         healthExecutor.shutdownNow()
         web.destroy()
+        musicScreen.destroy()
         saverWeb?.destroy()
         super.onDestroy()
     }
@@ -691,8 +685,9 @@ class MainActivity : Activity(), DashboardController {
     /** Mode kiosque : le bouton Retour ne quitte jamais l'appli. */
     private fun handleBack() {
         when {
-            calendarScreen.isOpen -> calendarScreen.close()
             dockPanel.visibility == View.VISIBLE -> setDockVisible(false)
+            musicScreen.isOpen -> musicScreen.back()
+            calendarScreen.isOpen -> calendarScreen.close()
             web.canGoBack() -> web.goBack()
         }
     }
@@ -705,13 +700,15 @@ class MainActivity : Activity(), DashboardController {
             icon.setImageDrawable(app.icon)
             dockRow.addView(dockItem(app.label, icon) { launchApp(app.packageName) })
         }
-        // Bouton Jarvis seulement si Jarvis est activé (écoute de « Hey Jarvis »)
-        if (prefs.jarvisWakeWord) dockRow.addView(dockItem("Jarvis", glyph("◉")) {
+        // Bouton Music Assistant seulement si son lecteur est activé
+        if (prefs.sendspinEnabled) dockRow.addView(dockItem("Music Assistant", glyph("♫"), lines = 2) {
             setDockVisible(false)
-            ApiService.instance?.jarvis?.talk()
+            calendarScreen.close()
+            musicScreen.open()
         })
         if (prefs.calendarInDock) dockRow.addView(dockItem(tr(R.string.calendar_title), glyph("▦")) {
             setDockVisible(false)
+            musicScreen.close()
             calendarScreen.open()
         })
         // Les deux plateformes sont configurées : un raccourci passe de l'une à l'autre
@@ -719,6 +716,7 @@ class MainActivity : Activity(), DashboardController {
             val other = if (prefs.isGladys) R.string.dock_platform_ha else R.string.dock_platform_gladys
             dockRow.addView(dockItem(tr(other), glyph("⇄")) {
                 setDockVisible(false)
+                musicScreen.close()
                 prefs.switchPlatform()
                 loadedUrl = prefs.dashboardUrl
                 offlineScreen.visibility = View.GONE
@@ -727,7 +725,7 @@ class MainActivity : Activity(), DashboardController {
             })
         }
         dockRow.addView(dockItem(tr(R.string.dock_reload), glyph("⟳")) {
-            web.reload()
+            if (musicScreen.isOpen) musicScreen.reload() else web.reload()
             setDockVisible(false)
         })
         dockRow.addView(dockItem(tr(R.string.dock_settings), glyph("⚙")) {
@@ -755,7 +753,7 @@ class MainActivity : Activity(), DashboardController {
         if (visible) handler.postDelayed(autoHideDock, 10_000)
     }
 
-    private fun dockItem(label: String, iconView: View, onClick: () -> Unit): View {
+    private fun dockItem(label: String, iconView: View, lines: Int = 1, onClick: () -> Unit): View {
         val box = LinearLayout(this)
         box.orientation = LinearLayout.VERTICAL
         box.gravity = Gravity.CENTER_HORIZONTAL
@@ -767,7 +765,7 @@ class MainActivity : Activity(), DashboardController {
         text.text = label
         text.textSize = 11f
         text.setTextColor(0xFFDBE9FF.toInt())
-        text.maxLines = 1
+        text.maxLines = lines
         text.ellipsize = TextUtils.TruncateAt.END
         text.gravity = Gravity.CENTER
         box.addView(text, LinearLayout.LayoutParams(dp(72), WRAP_CONTENT))
@@ -810,7 +808,6 @@ class MainActivity : Activity(), DashboardController {
     }
 
     companion object {
-        const val REQUEST_MIC = 42
         const val REQUEST_CAMERA = 43
     }
 }

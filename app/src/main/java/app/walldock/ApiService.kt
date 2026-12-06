@@ -78,32 +78,13 @@ class ApiService : Service(), EsphomeServer.Handler {
     private val installUpdate = Entity(Entity.Kind.BUTTON, "installer_mise_a_jour", tr(R.string.entity_installer_mise_a_jour))
         .icon("mdi:download").category(Entity.CATEGORY_CONFIG)
 
-    private val jarvisState = Entity(Entity.Kind.TEXT_SENSOR, "jarvis", "Jarvis").icon("mdi:account-voice")
-    private val talkToJarvis = Entity(Entity.Kind.BUTTON, "parler_a_jarvis", tr(R.string.entity_parler_a_jarvis)).icon("mdi:microphone")
-
-    private val micLevel = Entity(Entity.Kind.SENSOR, "niveau_micro", tr(R.string.entity_niveau_micro))
-        .unit("%").measurement().icon("mdi:microphone-outline").category(Entity.CATEGORY_DIAGNOSTIC)
-    private val audioSent = Entity(Entity.Kind.SENSOR, "son_envoye", tr(R.string.entity_son_envoye))
-        .unit("s").icon("mdi:upload-network").category(Entity.CATEGORY_DIAGNOSTIC)
-
     private val volume = Entity(Entity.Kind.NUMBER, "volume", "Volume")
         .unit("%").range(0f, 100f, 1f).icon("mdi:volume-high")
     private val stopRinging = Entity(Entity.Kind.BUTTON, "arreter_la_sonnerie", tr(R.string.entity_arreter_la_sonnerie))
         .icon("mdi:alarm-off")
-    private val detectionMode = Entity(Entity.Kind.TEXT_SENSOR, "detection_hey_jarvis", tr(R.string.entity_detection_hey_jarvis))
-        .icon("mdi:ear-hearing").category(Entity.CATEGORY_DIAGNOSTIC)
-    private val wakeScore = Entity(Entity.Kind.SENSOR, "score_hey_jarvis", tr(R.string.entity_score_hey_jarvis))
-        .unit("%").measurement().icon("mdi:waveform").category(Entity.CATEGORY_DIAGNOSTIC)
-
     private val screenCamera = Entity(Entity.Kind.CAMERA, "capture_ecran", tr(R.string.entity_capture_ecran))
         .icon("mdi:monitor-screenshot").category(Entity.CATEGORY_DIAGNOSTIC)
     // ---- Réglages de WallDock modifiables depuis HA (catégorie « Configuration ») ----
-    private val setListen = Entity(Entity.Kind.SWITCH, "reglage_ecoute_jarvis", tr(R.string.entity_set_listen))
-        .icon("mdi:ear-hearing").category(Entity.CATEGORY_CONFIG)
-    private val setOnDevice = Entity(Entity.Kind.SWITCH, "reglage_jarvis_sur_tablette", tr(R.string.entity_set_on_device))
-        .icon("mdi:tablet").category(Entity.CATEGORY_CONFIG)
-    private val setSensitivity = Entity(Entity.Kind.SELECT, "reglage_sensibilite_jarvis", tr(R.string.entity_set_sensitivity))
-        .icon("mdi:tune-vertical").category(Entity.CATEGORY_CONFIG)
     private val setScreensaver = Entity(Entity.Kind.SWITCH, "reglage_ecran_de_veille", tr(R.string.entity_set_screensaver))
         .icon("mdi:clock-outline").category(Entity.CATEGORY_CONFIG)
     // Nouvel identifiant : l'unité passe des minutes aux secondes (HA garde l'historique séparé)
@@ -149,8 +130,7 @@ class ApiService : Service(), EsphomeServer.Handler {
             val seconds = prefs.motionOffSeconds
             if (seconds <= 0 || !prefs.motionEnabled || !prefs.motionWakesScreen) return
             if (!AppState.screenOn || !AppState.dashboardVisible) return
-            val talking = jarvis?.state.let { it == Jarvis.State.LISTENING || it == Jarvis.State.THINKING || it == Jarvis.State.SPEAKING }
-            if (alertOverlay.isShowing || cameraOverlay.isShowing || talking) return
+            if (alertOverlay.isShowing || cameraOverlay.isShowing) return
             val now = android.os.SystemClock.elapsedRealtime()
             // Sans image récente, la caméra ne pourrait pas rallumer l'écran : on ne l'éteint pas
             val detector = motionDetector
@@ -187,13 +167,6 @@ class ApiService : Service(), EsphomeServer.Handler {
         mqtt?.set(MqttBridge.CHARGE_WANTED, wanted)
     }
 
-    /** Libellés par index enregistré (0 normale, 1 élevée, 2 très élevée, 3 basse). */
-    private val sensitivityByIndex get() = listOf(
-        tr(R.string.sens_short_normal), tr(R.string.sens_short_high), tr(R.string.sens_short_very_high),
-        tr(R.string.sens_short_low)
-    )
-    /** Options proposées dans HA, de la plus stricte à la plus large. */
-    private val sensitivityLabels get() = Jarvis.SENSITIVITY_ORDER.map { sensitivityByIndex[it] }
     private val handleLabels get() = linkedMapOf(
         Prefs.HANDLE_BOTTOM_RIGHT to tr(R.string.handle_bottom_right),
         Prefs.HANDLE_BOTTOM_LEFT to tr(R.string.handle_bottom_left),
@@ -220,8 +193,6 @@ class ApiService : Service(), EsphomeServer.Handler {
         .icon("mdi:monitor-dashboard").category(Entity.CATEGORY_CONFIG)
     private val setSystemBrightness = Entity(Entity.Kind.SWITCH, "reglage_luminosite_systeme", tr(R.string.entity_set_system_brightness))
         .icon("mdi:brightness-auto").category(Entity.CATEGORY_CONFIG)
-    private val setListenScreenOff = Entity(Entity.Kind.SWITCH, "reglage_ecoute_ecran_eteint", tr(R.string.entity_set_listen_screen_off))
-        .icon("mdi:microphone-settings").category(Entity.CATEGORY_CONFIG)
     private val setSendspin = Entity(Entity.Kind.SWITCH, "reglage_lecteur_music_assistant", tr(R.string.entity_set_sendspin))
         .icon("mdi:speaker-wireless").category(Entity.CATEGORY_CONFIG)
 
@@ -252,7 +223,13 @@ class ApiService : Service(), EsphomeServer.Handler {
                         p.sendspinMuted = muted
                     }
                 }
-            ) { status -> main.post { AppState.sendspinStatus = status } }
+            ) { status ->
+                main.post {
+                    AppState.sendspinStatus = status
+                    // Le serveur qui vient de se connecter sert d'adresse pour le bouton du dock
+                    if (status == "connected") sendspin?.serverHost?.let { Prefs(this@ApiService).sendspinServerHost = it }
+                }
+            }
             sendspinPlayer = out
             sendspin = client
             Thread {
@@ -307,18 +284,16 @@ class ApiService : Service(), EsphomeServer.Handler {
         sendspinNsd = null
     }
 
-    /** Garde le processeur éveillé pendant l'écoute de Jarvis, écran éteint. */
-    private var listenLock: PowerManager.WakeLock? = null
+    /** Garde le processeur éveillé écran éteint, tant que la caméra doit pouvoir le rallumer. */
+    private var watchLock: PowerManager.WakeLock? = null
 
-    private fun updateListenLock() {
+    private fun updateWatchLock() {
         val prefs = Prefs(this)
-        // Écran éteint : la caméra doit continuer à tourner pour le rallumer quand quelqu'un passe
-        val watching = !AppState.screenOn && prefs.motionEnabled && prefs.motionWakesScreen && motionDetector?.running == true
-        val wanted = (jarvis?.isRecording == true && prefs.listenScreenOff) || watching
-        val lock = listenLock ?: getSystemService(PowerManager::class.java)
-            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "walldock:listen")?.also {
+        val wanted = !AppState.screenOn && prefs.motionEnabled && prefs.motionWakesScreen && motionDetector?.running == true
+        val lock = watchLock ?: getSystemService(PowerManager::class.java)
+            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "walldock:watch")?.also {
                 it.setReferenceCounted(false)
-                listenLock = it
+                watchLock = it
             } ?: return
         if (wanted && !lock.isHeld) lock.acquire()
         else if (!wanted && lock.isHeld) lock.release()
@@ -342,14 +317,14 @@ class ApiService : Service(), EsphomeServer.Handler {
 
     private val entities = listOf(
         lastCrash,
-        mediaEntity, screenCamera, jarvisState, talkToJarvis, volume, stopRinging, detectionMode, wakeScore, micLevel, audioSent,
+        mediaEntity, screenCamera, volume, stopRinging,
         battery, charging, screen, brightness, currentApp, openSelect, alertShown, backToDashboard, reload,
         updateStatus, installUpdate,
-        setListen, setOnDevice, setSensitivity, setScreensaver, setScreensaverSeconds, setReturnSeconds,
+        setScreensaver, setScreensaverSeconds, setReturnSeconds,
         setAutoUpdate, setHandle, setUrl,
         motionSensor, motionStatus, setMotion, setMotionSensitivity, setMotionWake,
         batteryTemp, wifiSignal, idleTime, activity, setActivitySeconds, setSaverUrl, setSystemBrightness, setStartOnBoot,
-        setSchedule, setSleepTime, setWakeTime, setAllowedUrls, setListenScreenOff, nextAlarm, setZoom, setSendspin
+        setSchedule, setSleepTime, setWakeTime, setAllowedUrls, nextAlarm, setZoom, setSendspin
     )
 
     /**
@@ -413,7 +388,7 @@ class ApiService : Service(), EsphomeServer.Handler {
             sunriseStart = 0
         }
         if (!AppState.screenOn) setScreen(true) else AppState.controller?.applyScreen()
-        jarvis?.timers?.ringAlarm(label) {
+        alarmRinger?.ring(label) {
             // Répéter dans 10 minutes
             main.postDelayed({ ringAlarm(label) }, 10 * 60_000L)
         }
@@ -475,24 +450,12 @@ class ApiService : Service(), EsphomeServer.Handler {
         }
     }
 
-    /** Diagnostic du micro toutes les 5 s : niveau (crête) et secondes de son envoyées à HA. */
-    private var peakLevel = 0f
-    private val micReport = object : Runnable {
+    /** Toutes les 5 s : état de la caméra, volume et verrou de veille. */
+    private val statusReport = object : Runnable {
         override fun run() {
-            val assistant = jarvis
-            if (assistant != null) {
-                val level = if (assistant.isRecording) assistant.micLevel else 0f
-                peakLevel = maxOf(peakLevel * 0.5f, level)
-                server?.setState(micLevel, (peakLevel * 100f).toInt().toFloat())
-                server?.setState(audioSent, (assistant.chunksSent * 64 / 1000).toFloat())
-                val score = if (assistant.detectsOnDevice) assistant.wakeScorePeak else 0f
-                assistant.wakeScorePeak = 0f
-                server?.setState(wakeScore, (score * 100f).toInt().toFloat())
-                server?.setState(detectionMode, assistant.detectionStatus)
-                server?.setState(motionStatus, motionStatusText())
-            }
+            server?.setState(motionStatus, motionStatusText())
             reportVolume()
-            updateListenLock()
+            updateWatchLock()
             main.postDelayed(this, 5_000)
         }
     }
@@ -547,9 +510,7 @@ class ApiService : Service(), EsphomeServer.Handler {
 
     private lateinit var alertOverlay: AlertOverlay
 
-    /** Assistant vocal Jarvis (satellite vocal de HA). */
-    var jarvis: Jarvis? = null
-        private set
+    private var alarmRinger: AlarmRinger? = null
 
     /** Choix de la liste « Ouvrir » → nom de paquet (null pour le tableau de bord). */
     private var openTargets: Map<String, String?> = emptyMap()
@@ -598,7 +559,6 @@ class ApiService : Service(), EsphomeServer.Handler {
         info.model = "${Build.MANUFACTURER} ${Build.MODEL}"
         info.manufacturer = "DomoWallDock"
         info.projectVersion = BuildConfig.VERSION_NAME
-        info.voiceFeatures = Jarvis.FEATURES
         info.bluetoothFeatures = if (Prefs(this).bleProxyEnabled) BleProxy.FEATURES else 0
         deviceInfo = info
 
@@ -619,21 +579,10 @@ class ApiService : Service(), EsphomeServer.Handler {
                 }
             }
         })
-        // Mot de réveil entendu : on rallume l'écran (vrai écran éteint ou écran « éteint » de WallDock)
-        val assistant = Jarvis(this, srv) { if (!AppState.screenOn) setScreen(true) else wakeUp() }
+        alarmRinger = AlarmRinger(this) { if (!AppState.screenOn) setScreen(true) else wakeUp() }
         val tabletPlayer = TabletPlayer(this) { server?.setState(mediaEntity, it) }
         mediaPlayer = tabletPlayer
-        assistant.onStateChanged = {
-            server?.setState(jarvisState, JARVIS_LABELS[it] ?: "")
-            // La musique se met en pause pendant que Jarvis écoute ou parle
-            tabletPlayer.setInterrupted(it == Jarvis.State.LISTENING || it == Jarvis.State.THINKING || it == Jarvis.State.SPEAKING)
-            sendspinPlayer?.setInterrupted(it == Jarvis.State.LISTENING || it == Jarvis.State.THINKING || it == Jarvis.State.SPEAKING)
-        }
-        jarvis = assistant
-        srv.setVoiceHandler(assistant)
-        srv.setState(jarvisState, JARVIS_LABELS[Jarvis.State.OFF] ?: "")
         srv.setState(mediaEntity, tabletPlayer.state())
-        setSensitivity.options = sensitivityLabels
         setHandle.options = handleLabels.values.toList()
         setMotionSensitivity.options = motionSensitivityLabels
         srv.setState(motionSensor, false)
@@ -649,7 +598,7 @@ class ApiService : Service(), EsphomeServer.Handler {
         reportLastCrash()
         Updater.addListener(updateListener)
         main.postDelayed(updateCheck, 60_000)
-        main.postDelayed(micReport, 5_000)
+        main.postDelayed(statusReport, 5_000)
         main.postDelayed(idleReport, 3_000)
         main.postDelayed(scheduleCheck, 10_000)
         main.postDelayed(presenceCheck, 30_000)
@@ -726,16 +675,16 @@ class ApiService : Service(), EsphomeServer.Handler {
         webServer = null
         bleProxy?.release()
         bleProxy = null
-        jarvis?.release()
-        jarvis = null
+        alarmRinger?.release()
+        alarmRinger = null
         motionDetector?.stop()
         motionDetector = null
         mediaPlayer?.release()
         mediaPlayer = null
         main.removeCallbacks(updateCheck)
-        main.removeCallbacks(micReport)
+        main.removeCallbacks(statusReport)
         main.removeCallbacks(idleReport)
-        listenLock?.let { if (it.isHeld) it.release() }
+        watchLock?.let { if (it.isHeld) it.release() }
         main.removeCallbacks(scheduleCheck)
         main.removeCallbacks(presenceCheck)
         mqtt?.stop()
@@ -817,15 +766,6 @@ class ApiService : Service(), EsphomeServer.Handler {
             val prefs = Prefs(this)
             when {
                 entity === screen -> setScreen(state)
-                entity === setListen -> {
-                    prefs.jarvisWakeWord = state
-                    jarvis?.onSettingsChanged()
-                }
-                entity === setOnDevice -> {
-                    if (state) WakeWordDetector.clearCrash(this)
-                    prefs.jarvisOnDevice = state
-                    jarvis?.onSettingsChanged()
-                }
                 entity === setScreensaver -> prefs.screensaverEnabled = state
                 entity === setMotion -> {
                     prefs.motionEnabled = state
@@ -834,13 +774,10 @@ class ApiService : Service(), EsphomeServer.Handler {
                 entity === setMotionWake -> prefs.motionWakesScreen = state
                 entity === setAutoUpdate -> prefs.autoUpdate = state
                 entity === setStartOnBoot -> prefs.startOnBoot = state
-                entity === setListenScreenOff -> {
-                    prefs.listenScreenOff = state
-                    updateListenLock()
-                }
                 entity === setSendspin -> {
                     prefs.sendspinEnabled = state
                     applySendspin()
+                    AppState.controller?.applySettings()
                 }
                 entity === setSchedule -> prefs.scheduleEnabled = state
                 entity === setSystemBrightness -> {
@@ -890,9 +827,6 @@ class ApiService : Service(), EsphomeServer.Handler {
     fun reportSettings() {
         val prefs = Prefs(this)
         val srv = server ?: return
-        srv.setState(setListen, prefs.jarvisWakeWord)
-        srv.setState(setOnDevice, prefs.jarvisOnDevice)
-        srv.setState(setSensitivity, sensitivityByIndex.getOrElse(prefs.jarvisSensitivity) { sensitivityByIndex[0] })
         srv.setState(setScreensaver, prefs.screensaverEnabled)
         srv.setState(setScreensaverSeconds, prefs.screensaverSeconds.toFloat())
         srv.setState(setReturnSeconds, prefs.returnSeconds.toFloat())
@@ -903,7 +837,6 @@ class ApiService : Service(), EsphomeServer.Handler {
         srv.setState(setSaverUrl, prefs.screensaverUrl)
         srv.setState(setSystemBrightness, prefs.systemBrightness)
         srv.setState(setStartOnBoot, prefs.startOnBoot)
-        srv.setState(setListenScreenOff, prefs.listenScreenOff)
         srv.setState(setSendspin, prefs.sendspinEnabled)
         srv.setState(setSchedule, prefs.scheduleEnabled)
         srv.setState(setSleepTime, prefs.sleepTime)
@@ -959,7 +892,7 @@ class ApiService : Service(), EsphomeServer.Handler {
         AppState.controller?.userPresent()
     }
 
-    /** Volume des sons (Jarvis, annonces, sonnette) = volume « médias » de la tablette, en %. */
+    /** Volume des sons (annonces, sonnette) = volume « médias » de la tablette, en %. */
     private fun reportVolume() {
         val audio = getSystemService(android.media.AudioManager::class.java) ?: return
         val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1)
@@ -1125,23 +1058,13 @@ class ApiService : Service(), EsphomeServer.Handler {
                 entity === backToDashboard -> showDashboard(home = true)
                 entity === reload -> AppState.controller?.reloadDashboard()
                 entity === installUpdate -> Updater.check(this, install = true)
-                entity === talkToJarvis -> jarvis?.talk()
-                entity === stopRinging -> jarvis?.timers?.stopRinging()
+                entity === stopRinging -> alarmRinger?.stopRinging()
             }
         }
     }
 
     override fun onSelect(entity: Entity, option: String) {
         main.post {
-            if (entity === setSensitivity) {
-                val index = sensitivityByIndex.indexOf(option)
-                if (index >= 0) {
-                    Prefs(this).jarvisSensitivity = index
-                    jarvis?.reloadVoiceSettings()
-                }
-                reportSettings()
-                return@post
-            }
             if (entity === setMotionSensitivity) {
                 val index = motionSensitivityLabels.indexOf(option)
                 if (index >= 0) {
@@ -1343,7 +1266,7 @@ class ApiService : Service(), EsphomeServer.Handler {
         AppState.controller?.applyScreen()
         server?.setState(screen, on)
         mqtt?.set(MqttBridge.SCREEN, on)
-        updateListenLock()
+        updateWatchLock()
     }
 
     @SuppressLint("WakelockTimeout")
@@ -1445,10 +1368,6 @@ class ApiService : Service(), EsphomeServer.Handler {
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            // Micro autorisé en arrière-plan (Jarvis) seulement si la permission est accordée
-            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-            }
             // Caméra (détection de mouvement) seulement si elle est activée et autorisée
             if (Prefs(this).motionEnabled &&
                 checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -1478,7 +1397,6 @@ class ApiService : Service(), EsphomeServer.Handler {
         }
     }
 
-    /** À appeler quand l'écran WallDock est au premier plan et que le micro vient d'être autorisé. */
     /**
      * Proxy Bluetooth : écoute seulement si l'option est active et que HA est abonné.
      * featuresChanged : l'option vient d'être (dés)activée, HA doit relire la fiche de l'appareil.
@@ -1501,24 +1419,12 @@ class ApiService : Service(), EsphomeServer.Handler {
         bleProxy?.update(Prefs(this).bleProxyEnabled, subscribed)
     }
 
-    fun onMicrophoneChanged() {
-        startInForeground()
-        jarvis?.onSettingsChanged()
-    }
-
     companion object {
         val DASHBOARD_OPTION: String get() = tr(R.string.dashboard)
         private const val CHANNEL_ID = "walldock_api"
         private const val NOTIFICATION_ID = 2
         private const val UPDATE_INTERVAL_MS = 12 * 60 * 60 * 1000L
         private const val UPDATE_RETRY_MS = 30 * 60 * 1000L
-        private val JARVIS_LABELS get() = mapOf(
-            Jarvis.State.OFF to tr(R.string.jarvis_state_off),
-            Jarvis.State.WAITING to tr(R.string.jarvis_state_waiting),
-            Jarvis.State.LISTENING to tr(R.string.jarvis_state_listening),
-            Jarvis.State.THINKING to tr(R.string.jarvis_state_thinking),
-            Jarvis.State.SPEAKING to tr(R.string.jarvis_state_speaking)
-        )
 
         @Volatile
         var instance: ApiService? = null
