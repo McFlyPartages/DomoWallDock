@@ -158,7 +158,7 @@ Quand vous choisissez Gladys, l'appli décoche d'elle-même le **proxy Bluetooth
 
 - La poignée **▲** ouvre le dock : vos applis, le calendrier, **Recharger** la page, **Réglages**.
 - Si Gladys ne répond plus, un écran de secours affiche l'heure ; le tableau de bord revient tout seul.
-- **Mise à jour** : installez le nouvel APK par-dessus l'ancien, les réglages sont conservés.
+- **Mise à jour** : réglages → Généraux → Mises à jour. L'appli consulte les releases GitHub ; cochez **Installer automatiquement les nouvelles versions** ou touchez **Vérifier et installer maintenant** (Android demande une confirmation à l'écran). Case **Recevoir aussi les versions bêta** pour les bêtas. L'installation à la main de l'APK par-dessus l'ancien reste possible, les réglages sont conservés.
 - Avant un gros changement : **Sauvegarder les réglages…** dans l'onglet Généraux.
 
 ---
