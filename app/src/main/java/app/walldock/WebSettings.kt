@@ -226,6 +226,8 @@ object WebSettings {
             Section(null, tr(R.string.settings_services_ha_help), emptyList()),
             Section(tr(R.string.settings_sendspin_title), tr(R.string.settings_sendspin_help), listOf(
                 bool("sendspin_enabled", R.string.settings_sendspin, read = { it.sendspinEnabled }, write = { p, v -> p.sendspinEnabled = v }),
+                text("music_assistant_url", tr(R.string.settings_music_assistant_url), hint = tr(R.string.settings_music_assistant_url_hint),
+                    read = { it.musicAssistantUrl }, write = { p, v -> p.musicAssistantUrl = v }),
             )),
             Section(tr(R.string.settings_ble_title), tr(R.string.settings_ble_help), listOf(
                 bool("ble_proxy_enabled", R.string.settings_ble_enable, read = { it.bleProxyEnabled }, write = { p, v -> p.bleProxyEnabled = v }),
@@ -531,6 +533,7 @@ object WebSettings {
             }
         }
         if ("dock_apps" in changed || "video_apps" in changed || "handle_position" in changed) api?.onDockChanged()
+        if ("sendspin_enabled" in changed || "music_assistant_url" in changed) AppState.controller?.applySettings()
         if ("system_brightness" in changed && prefs.systemBrightness && !android.provider.Settings.System.canWrite(context)) {
             warnings.add(tr(R.string.web_warn_write))
         }

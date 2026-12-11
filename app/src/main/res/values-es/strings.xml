@@ -286,9 +286,12 @@
     <string name="calendar_unavailable">Calendarios no disponibles: el panel debe estar cargado y con la sesión iniciada (Home Assistant o Gladys)</string>
     <string name="calendar_in_dock">Botón «Calendario» en el dock: calendarios de Home Assistant o de Gladys, según la plataforma mostrada (día, semana, mes, agenda; también la acción «afficher_calendrier» de HA)</string>
     <string name="entity_set_sendspin">Reproductor de Music Assistant</string>
+    <string name="settings_music_assistant_url">Dirección de la interfaz de Music Assistant</string>
+    <string name="settings_music_assistant_url_hint">Automática (p. ej. http://192.168.1.10:8095)</string>
+    <string name="music_assistant_no_address">Indica la dirección de Music Assistant en los ajustes</string>
     <string name="settings_sendspin_title">Music Assistant</string>
     <string name="settings_sendspin">Reproductor de Music Assistant (Sendspin, sincronizado con tus otros altavoces)</string>
-    <string name="settings_sendspin_help">En Music Assistant, activa el proveedor Sendspin: la tableta aparece sola como reproductor. Acéptala una vez (reproductor no emparejado) y agrúpala con otros altavoces para multiroom.</string>
+    <string name="settings_sendspin_help">En Music Assistant, activa el proveedor Sendspin: la tableta aparece sola como reproductor. Acéptala una vez (reproductor no emparejado) y agrúpala con otros altavoces para multiroom. Con el reproductor activado, un botón Music Assistant en el dock abre su interfaz.</string>
     <string name="sendspin_off">Reproductor apagado</string>
     <string name="sendspin_waiting">Esperando a Music Assistant…</string>
     <string name="sendspin_connected">Conectado a Music Assistant</string>

@@ -384,6 +384,29 @@ class Prefs(context: Context) {
             return k
         }
 
+    /** Adresse de l'interface de Music Assistant saisie dans les réglages (vide = trouvée toute seule). */
+    var musicAssistantUrl: String
+        get() = sp.getString("music_assistant_url", "") ?: ""
+        set(value) = sp.edit().putString("music_assistant_url", value.trim()).apply()
+
+    /** Adresse IP du serveur Music Assistant qui s'est connecté au lecteur de la tablette. */
+    var sendspinServerHost: String
+        get() = sp.getString("sendspin_server_host", "") ?: ""
+        set(value) = sp.edit().putString("sendspin_server_host", value).apply()
+
+    /**
+     * Interface de Music Assistant : l'adresse saisie, sinon le serveur connecté au lecteur,
+     * sinon la machine de Home Assistant (port habituel 8095). Vide si rien n'est connu.
+     */
+    val musicAssistantAddress: String
+        get() {
+            val typed = musicAssistantUrl.trim()
+            if (typed.isNotEmpty()) return if (typed.contains("://")) typed else "http://$typed"
+            val host = sendspinServerHost.ifBlank { ha.ip }
+            if (host.isBlank()) return ""
+            return "http://" + (if (host.contains(':')) "[$host]" else host) + ":$MUSIC_ASSISTANT_PORT"
+        }
+
     // ---- Écran de veille photos : album Immich ou dossier de la tablette ----
     var immichUrl: String
         get() = sp.getString("immich_url", "") ?: ""
@@ -495,6 +518,7 @@ class Prefs(context: Context) {
         const val ACCESS_EXTERNAL = "external"
         const val ACCESS_BOTH = "both"
         const val PLATFORM_HA = "ha"
+        const val MUSIC_ASSISTANT_PORT = 8095
         const val PLATFORM_GLADYS = "gladys"
 
         const val HANDLE_BOTTOM_RIGHT = "bottom_right"

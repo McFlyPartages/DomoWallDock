@@ -252,7 +252,13 @@ class ApiService : Service(), EsphomeServer.Handler {
                         p.sendspinMuted = muted
                     }
                 }
-            ) { status -> main.post { AppState.sendspinStatus = status } }
+            ) { status ->
+                main.post {
+                    AppState.sendspinStatus = status
+                    // Le serveur qui vient de se connecter sert d'adresse pour le bouton du dock
+                    if (status == "connected") sendspin?.serverHost?.let { Prefs(this@ApiService).sendspinServerHost = it }
+                }
+            }
             sendspinPlayer = out
             sendspin = client
             Thread {
@@ -841,6 +847,7 @@ class ApiService : Service(), EsphomeServer.Handler {
                 entity === setSendspin -> {
                     prefs.sendspinEnabled = state
                     applySendspin()
+                    AppState.controller?.applySettings()
                 }
                 entity === setSchedule -> prefs.scheduleEnabled = state
                 entity === setSystemBrightness -> {
