@@ -146,6 +146,9 @@ En lugar del reloj, el salvapantallas puede mostrar:
 - una **carpeta de fotos** de la tableta;
 - una **página de Gladys**, por ejemplo un panel sencillo `/dashboard/salvapantallas` (tiene prioridad sobre las fotos).
 
+
+Las fotos pueden limitarse a ciertos **días** y **horas** (casilla «Limitar el salvapantallas de fotos…»): fuera de ellos el salvapantallas muestra el reloj sobre negro y la pantalla queda oscura. Una franja puede cruzar la medianoche (p. ej. 20:00 a 07:00).
+
 ---
 
 ## 8. Los demás servicios

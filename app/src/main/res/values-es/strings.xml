@@ -423,4 +423,14 @@
     <string name="web_warn_write">Brillo del sistema: el permiso aún debe concederse en la tableta</string>
     <string name="web_warn_language">Idioma: se aplica en el próximo reinicio de la app</string>
     <string name="error_web_code">Código de acceso: de 6 a 64 caracteres, sin espacios</string>
+    <string name="settings_music_same_login">Mismas credenciales que Home Assistant</string>
+    <string name="settings_music_login_help">Inicia sesión solo en Music Assistant. Hace falta una cuenta de Music Assistant (no «Iniciar sesión con Home Assistant»): con la casilla marcada se prueban el usuario y la contraseña de Home Assistant, así que la misma cuenta debe existir en Music Assistant.</string>
+    <string name="settings_music_user">Usuario de Music Assistant</string>
+    <string name="settings_music_password">Contraseña de Music Assistant</string>
+    <string name="music_login_failed">Inicio de sesión automático rechazado: %1$s</string>
+    <string name="photos_schedule">Limitar el salvapantallas de fotos a ciertos días y horas</string>
+    <string name="photos_schedule_help">Fuera de estas franjas el salvapantallas muestra el reloj sobre negro en lugar de las fotos, y la pantalla queda oscura. Una franja puede cruzar la medianoche (p. ej. 20:00 a 07:00).</string>
+    <string name="photos_schedule_days">Días</string>
+    <string name="photos_schedule_from">Fotos de </string>
+    <string name="photos_schedule_to">  a </string>
 </resources>

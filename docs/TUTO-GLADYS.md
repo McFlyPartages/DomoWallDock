@@ -146,6 +146,9 @@ Au lieu de l'horloge, l'écran de veille peut afficher :
 - un **dossier de photos** de la tablette ;
 - une **page de Gladys**, par exemple un tableau de bord épuré `/dashboard/veille` (elle passe avant les photos).
 
+
+Les photos peuvent être limitées à certains **jours** et **horaires** (case « Limiter l'écran de veille photos… ») : en dehors, l'écran de veille affiche l'horloge sur fond noir, donc l'écran reste sombre. Un créneau peut passer minuit (ex. 20:00 à 07:00).
+
 ---
 
 ## 8. Les autres services

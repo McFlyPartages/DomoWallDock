@@ -91,7 +91,7 @@ When you choose Gladys, the app unticks Jarvis, the Bluetooth proxy and Music As
 - Settings in five tabs (**Connections**, **General**, **Services**, **HA services**, **Dock apps**); top bar with the app language, **Save** (without leaving) and **Quit** (without saving).
 - Dock of allowed apps (the Jarvis button only shows when Jarvis is enabled; a Music Assistant button opens its interface when the player is enabled), automatic return to the dashboard after inactivity.
 - Can become the tablet's home screen; restarts on boot (power cut).
-- Dashboard zoom (50 to 200 %), screensaver (clock, any page, Immich slideshow or photo folder).
+- Dashboard zoom (50 to 200 %), screensaver (clock, any page, Immich slideshow or photo folder). Photos can be limited to some days and hours. Music Assistant signs in by itself (same login as Home Assistant, or an account you enter).
 - Schedule: screen off every night. Address allow-list. Fallback screen when the server does not answer.
 - Settings backup and restore to a file (WallDock backups are accepted).
 - **Remote settings** (off by default): the tablet can serve a web page where **every** setting can be changed from a computer or phone (settings → Services → “Remote settings”). Open `http://<tablet ip>:8090` and enter the tablet's access code (shown and editable in the settings, 6 characters minimum). Fields are checked like in the app, only modified ones are sent, and passwords are never sent back. Traffic is not encrypted (HTTP): trusted network only, with a firewall rule limited to the VLANs you need; after 5 wrong codes the access locks for a minute. Android permissions (camera, Bluetooth, system brightness) still have to be granted on the tablet.

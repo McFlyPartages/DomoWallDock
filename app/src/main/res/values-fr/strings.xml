@@ -426,4 +426,14 @@
     <string name="web_warn_write">Luminosité système : l\'autorisation reste à accorder sur la tablette</string>
     <string name="web_warn_language">Langue : elle s\'applique au prochain redémarrage de l\'appli</string>
     <string name="error_web_code">Code d\'accès : de 6 à 64 caractères, sans espace</string>
+    <string name="settings_music_same_login">Mêmes identifiants que Home Assistant</string>
+    <string name="settings_music_login_help">Connecte Music Assistant tout seul. Il faut un compte Music Assistant (pas « Se connecter avec Home Assistant ») : case cochée, l’identifiant et le mot de passe de Home Assistant sont essayés, donc le même compte doit exister dans Music Assistant.</string>
+    <string name="settings_music_user">Identifiant Music Assistant</string>
+    <string name="settings_music_password">Mot de passe Music Assistant</string>
+    <string name="music_login_failed">Connexion automatique refusée : %1$s</string>
+    <string name="photos_schedule">Limiter l’écran de veille photos à certains jours et horaires</string>
+    <string name="photos_schedule_help">Hors de ces créneaux, l’écran de veille affiche l’horloge sur fond noir à la place des photos : l’écran reste sombre. Un créneau peut passer minuit (ex. 20:00 à 07:00).</string>
+    <string name="photos_schedule_days">Jours</string>
+    <string name="photos_schedule_from">Photos de </string>
+    <string name="photos_schedule_to">  à </string>
 </resources>

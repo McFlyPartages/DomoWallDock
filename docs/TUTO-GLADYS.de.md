@@ -146,6 +146,9 @@ Statt der Uhr kann der Bildschirmschoner Folgendes zeigen:
 - einen **Fotoordner** des Tablets;
 - eine **Gladys-Seite**, z. B. ein schlichtes Dashboard `/dashboard/bildschirmschoner` (sie hat Vorrang vor den Fotos).
 
+
+Die Fotos lassen sich auf bestimmte **Tage** und **Zeiten** beschränken (Kästchen „Foto-Bildschirmschoner auf bestimmte Tage…“): außerhalb zeigt der Bildschirmschoner die Uhr auf Schwarz, der Bildschirm bleibt dunkel. Ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00).
+
 ---
 
 ## 8. Weitere Dienste
