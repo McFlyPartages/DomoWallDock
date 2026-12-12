@@ -46,6 +46,8 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
         (prefs.immichUrl.isNotBlank() && prefs.immichKey.isNotBlank() && prefs.immichAlbum.isNotBlank()) ||
             prefs.photoFolder.isNotBlank()
 
+    val isRunning: Boolean get() = running
+
     fun start() {
         if (running) return
         running = true

@@ -450,6 +450,12 @@ class MainActivity : Activity(), DashboardController {
                 showSaverPage()
                 screensaver.visibility = View.VISIBLE
             }
+            // Les photos commencent ou s'arrêtent quand un créneau s'ouvre ou se ferme
+            val photos = slideshow
+            if (prefs.screensaverUrl.isBlank() && photos != null && photos.isConfigured() && photos.isRunning != PhotoSchedule.allowedNow(prefs)) {
+                photos.stop()
+                showSaverPage()
+            }
             if (saverWeb?.visibility == View.VISIBLE || screensaverContent.visibility != View.VISIBLE) return
             // Déplacer légèrement l'horloge pour ne pas marquer l'écran
             val range = dp(60)
@@ -468,10 +474,11 @@ class MainActivity : Activity(), DashboardController {
         if (address.isEmpty()) {
             saverWeb?.visibility = View.GONE
             val photos = slideshow ?: PhotoSlideshow(this, screensaver).also { slideshow = it }
-            if (photos.isConfigured()) {
+            if (photos.isConfigured() && PhotoSchedule.allowedNow(prefs)) {
                 screensaverContent.visibility = View.GONE
                 photos.start()
             } else {
+                // Pas de photos (non réglées, ou hors des jours et heures choisis) : horloge sur fond noir
                 screensaverContent.visibility = View.VISIBLE
             }
             return

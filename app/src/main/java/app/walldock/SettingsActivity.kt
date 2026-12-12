@@ -72,6 +72,15 @@ class SettingsActivity : Activity() {
     private lateinit var listenOffCheck: CheckBox
     private lateinit var sendspinCheck: CheckBox
     private lateinit var musicUrlField: EditText
+    private lateinit var musicSameCheck: CheckBox
+    private lateinit var musicLoginPanel: LinearLayout
+    private lateinit var musicUserField: EditText
+    private lateinit var musicPasswordField: EditText
+    private lateinit var photoScheduleCheck: CheckBox
+    private lateinit var photoSchedulePanel: LinearLayout
+    private val photoDayChecks = LinkedHashMap<String, CheckBox>()
+    private lateinit var photoFromField: TextView
+    private lateinit var photoToField: TextView
     private lateinit var calendarCheck: CheckBox
     private lateinit var scheduleCheck: CheckBox
     private lateinit var sleepField: TextView
@@ -514,6 +523,43 @@ class SettingsActivity : Activity() {
         column.addView(label(tr(R.string.photos_seconds)))
         photoSecondsField = field(prefs.photoSeconds.toString(), "15", InputType.TYPE_CLASS_NUMBER)
         column.addView(photoSecondsField)
+        photoScheduleCheck = CheckBox(this)
+        photoScheduleCheck.text = tr(R.string.photos_schedule)
+        photoScheduleCheck.setTextColor(Color.WHITE)
+        photoScheduleCheck.isChecked = prefs.photoScheduleEnabled
+        column.addView(photoScheduleCheck)
+        column.addView(label(tr(R.string.photos_schedule_help)))
+        photoSchedulePanel = LinearLayout(this)
+        photoSchedulePanel.orientation = LinearLayout.VERTICAL
+        val days = LinearLayout(this)
+        days.orientation = LinearLayout.HORIZONTAL
+        val locale = resources.configuration.locales[0]
+        for ((iso, name) in PhotoSchedule.dayNames(locale)) {
+            val box = CheckBox(this)
+            box.text = name
+            box.setTextColor(Color.WHITE)
+            box.isChecked = iso in prefs.photoDays
+            photoDayChecks[iso] = box
+            days.addView(box, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        }
+        photoSchedulePanel.addView(days)
+        val hours = LinearLayout(this)
+        hours.orientation = LinearLayout.HORIZONTAL
+        hours.gravity = Gravity.CENTER_VERTICAL
+        photoFromField = timeButton(prefs.photoFrom)
+        photoToField = timeButton(prefs.photoTo)
+        val fromLabel = label(tr(R.string.photos_schedule_from))
+        fromLabel.setPadding(0, fromLabel.paddingTop, dp(4), fromLabel.paddingBottom)
+        hours.addView(fromLabel)
+        hours.addView(photoFromField, LinearLayout.LayoutParams(dp(96), WRAP_CONTENT))
+        val toLabel = label(tr(R.string.photos_schedule_to))
+        toLabel.setPadding(dp(24), toLabel.paddingTop, dp(4), toLabel.paddingBottom)
+        hours.addView(toLabel)
+        hours.addView(photoToField, LinearLayout.LayoutParams(dp(96), WRAP_CONTENT))
+        photoSchedulePanel.addView(hours)
+        column.addView(photoSchedulePanel)
+        photoSchedulePanel.visibility = if (photoScheduleCheck.isChecked) View.VISIBLE else View.GONE
+        photoScheduleCheck.setOnCheckedChangeListener { _, checked -> photoSchedulePanel.visibility = if (checked) View.VISIBLE else View.GONE }
         column.addView(label(tr(R.string.settings_saver_url)))
         saverUrlField = field(prefs.screensaverUrl, tr(R.string.settings_saver_url_hint), InputType.TYPE_TEXT_VARIATION_URI)
         column.addView(saverUrlField)
@@ -553,6 +599,23 @@ class SettingsActivity : Activity() {
         column.addView(label(tr(R.string.settings_music_assistant_url)))
         musicUrlField = field(prefs.musicAssistantUrl, tr(R.string.settings_music_assistant_url_hint), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         column.addView(musicUrlField)
+        musicSameCheck = CheckBox(this)
+        musicSameCheck.text = tr(R.string.settings_music_same_login)
+        musicSameCheck.setTextColor(Color.WHITE)
+        musicSameCheck.isChecked = prefs.musicUseHaLogin
+        column.addView(musicSameCheck)
+        column.addView(label(tr(R.string.settings_music_login_help)))
+        musicLoginPanel = LinearLayout(this)
+        musicLoginPanel.orientation = LinearLayout.VERTICAL
+        musicLoginPanel.addView(label(tr(R.string.settings_music_user)))
+        musicUserField = field(prefs.musicUser, "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        musicLoginPanel.addView(musicUserField)
+        musicLoginPanel.addView(label(tr(R.string.settings_music_password)))
+        musicPasswordField = field(prefs.musicPassword, "••••••", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        musicLoginPanel.addView(secret(musicPasswordField))
+        column.addView(musicLoginPanel)
+        musicLoginPanel.visibility = if (musicSameCheck.isChecked) View.GONE else View.VISIBLE
+        musicSameCheck.setOnCheckedChangeListener { _, checked -> musicLoginPanel.visibility = if (checked) View.GONE else View.VISIBLE }
         column.addView(label(tr(when (AppState.sendspinStatus) {
             "waiting" -> R.string.sendspin_waiting
             "connected" -> R.string.sendspin_connected
@@ -943,6 +1006,13 @@ class SettingsActivity : Activity() {
                 prefs.listenScreenOff = listenOffCheck.isChecked
                 prefs.sendspinEnabled = sendspinCheck.isChecked
                 prefs.musicAssistantUrl = musicUrlField.text.toString()
+                prefs.musicUseHaLogin = musicSameCheck.isChecked
+                prefs.musicUser = musicUserField.text.toString()
+                prefs.musicPassword = musicPasswordField.text.toString()
+                prefs.photoScheduleEnabled = photoScheduleCheck.isChecked
+                prefs.photoDays = photoDayChecks.filterValues { it.isChecked }.keys.toList()
+                photoFromField.text.toString().trim().let { if (PhotoSchedule.minutes(it) != null) prefs.photoFrom = it }
+                photoToField.text.toString().trim().let { if (PhotoSchedule.minutes(it) != null) prefs.photoTo = it }
                 ApiService.instance?.applySendspin()
                 prefs.calendarInDock = calendarCheck.isChecked
                 prefs.scheduleEnabled = scheduleCheck.isChecked

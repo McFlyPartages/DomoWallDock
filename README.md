@@ -33,7 +33,7 @@ DomoWallDock (anciennement GladysWallDock) est un dérivé (*fork*) de [WallDock
 - Plein écran, barres système masquées, écran toujours allumé, réglages protégés par un code.
 - Dock d'applis autorisées (un bouton Music Assistant ouvre son interface quand le lecteur est activé), retour automatique au tableau de bord après inactivité.
 - Peut devenir l'écran d'accueil de la tablette ; se relance au démarrage (coupure de courant).
-- Zoom du tableau de bord (50 à 200 %), écran de veille (horloge, page au choix, diaporama Immich ou dossier de photos).
+- Zoom du tableau de bord (50 à 200 %), écran de veille (horloge, page au choix, diaporama Immich ou dossier de photos). Les photos peuvent être limitées à certains jours et horaires. Music Assistant se connecte tout seul (mêmes identifiants que Home Assistant, ou un compte à saisir).
 - Planification : écran éteint chaque nuit. Liste blanche d'adresses. Écran de secours quand le serveur ne répond pas.
 - Sauvegarde et restauration des réglages dans un fichier (les sauvegardes de WallDock sont acceptées).
 
