@@ -389,6 +389,19 @@ class Prefs(context: Context) {
         get() = sp.getString("music_assistant_url", "") ?: ""
         set(value) = sp.edit().putString("music_assistant_url", value.trim()).apply()
 
+    /** Connexion automatique à Music Assistant : mêmes identifiants que Home Assistant, ou ceux saisis ci-dessous. */
+    var musicUseHaLogin: Boolean
+        get() = sp.getBoolean("music_use_ha_login", true)
+        set(value) = sp.edit().putBoolean("music_use_ha_login", value).apply()
+    var musicUser: String
+        get() = sp.getString("music_user", "") ?: ""
+        set(value) = sp.edit().putString("music_user", value.trim()).apply()
+    var musicPassword: String
+        get() = sp.getString("music_password", "") ?: ""
+        set(value) = sp.edit().putString("music_password", value).apply()
+    val musicLoginUser: String get() = if (musicUseHaLogin) haUser else musicUser
+    val musicLoginPassword: String get() = if (musicUseHaLogin) haPassword else musicPassword
+
     /** Adresse IP du serveur Music Assistant qui s'est connecté au lecteur de la tablette. */
     var sendspinServerHost: String
         get() = sp.getString("sendspin_server_host", "") ?: ""
@@ -423,6 +436,20 @@ class Prefs(context: Context) {
         get() = sp.getString("photo_folder", "") ?: ""
         set(value) = sp.edit().putString("photo_folder", value).apply()
     /** Durée d'affichage de chaque photo (secondes). */
+    /** Créneaux de l'écran de veille photos : jours (1 = lundi … 7 = dimanche) et heures (« HH:mm »). */
+    var photoScheduleEnabled: Boolean
+        get() = sp.getBoolean("photo_schedule", false)
+        set(value) = sp.edit().putBoolean("photo_schedule", value).apply()
+    var photoDays: List<String>
+        get() = (sp.getString("photo_days", null) ?: PhotoSchedule.ALL_DAYS.joinToString(",")).split(',').filter { it in PhotoSchedule.ALL_DAYS }
+        set(value) = sp.edit().putString("photo_days", value.filter { it in PhotoSchedule.ALL_DAYS }.distinct().sorted().joinToString(",")).apply()
+    var photoFrom: String
+        get() = sp.getString("photo_from", "08:00") ?: "08:00"
+        set(value) = sp.edit().putString("photo_from", value).apply()
+    var photoTo: String
+        get() = sp.getString("photo_to", "22:00") ?: "22:00"
+        set(value) = sp.edit().putString("photo_to", value).apply()
+
     var photoSeconds: Int
         get() = sp.getInt("photo_seconds", 15)
         set(value) = sp.edit().putInt("photo_seconds", value.coerceIn(3, 600)).apply()

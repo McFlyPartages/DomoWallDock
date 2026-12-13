@@ -3,6 +3,9 @@ package app.walldock
 import android.app.Activity
 import android.graphics.Color
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -15,6 +18,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.util.concurrent.Executors
 
 /**
  * Interface de Music Assistant en plein écran, dans sa propre page : le tableau de bord reste
@@ -28,6 +32,10 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
     private var failed = false
     /** Adresse ouverte et erreur éventuelle, affichées sous le bandeau (un message bref passerait inaperçu). */
     private val status = TextView(activity)
+
+    private val main = Handler(Looper.getMainLooper())
+    private val executor = Executors.newSingleThreadExecutor()
+    private var lastLogin = 0L
 
     val isOpen: Boolean get() = root.visibility == View.VISIBLE
 
@@ -106,6 +114,7 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
 
             override fun onPageFinished(view: WebView, url: String?) {
                 if (!failed) status.visibility = View.GONE
+                if (url != null && Uri.parse(url).host == Uri.parse(loaded).host) autoLogin(view)
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
@@ -124,6 +133,33 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
         }
         root.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         return view
+    }
+
+    /** Connexion automatique avec les identifiants réglés, quand la page n'a pas (ou plus) de jeton. */
+    private fun autoLogin(view: WebView) {
+        val user = prefs.musicLoginUser
+        val password = prefs.musicLoginPassword
+        if (user.isBlank() || password.isEmpty()) return
+        // Une tentative par minute au plus : identifiants refusés = pas de boucle (le serveur limite les essais)
+        val now = SystemClock.elapsedRealtime()
+        if (lastLogin != 0L && now - lastLogin < 60_000) return
+        view.evaluateJavascript(MusicAssistantLogin.NEEDS_LOGIN_JS) { needed ->
+            if (needed != "true") return@evaluateJavascript
+            lastLogin = SystemClock.elapsedRealtime()
+            val page = Uri.parse(loaded)
+            val origin = "${page.scheme}://${page.encodedAuthority}"
+            executor.execute {
+                try {
+                    val token = MusicAssistantLogin.login(origin, user, password)
+                    main.post { web?.evaluateJavascript(MusicAssistantLogin.storeTokenJs(token), null) }
+                } catch (e: Exception) {
+                    main.post {
+                        status.text = tr(R.string.music_login_failed, e.message ?: e.javaClass.simpleName)
+                        status.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
     }
 
     private fun text(value: String, color: Int): TextView {

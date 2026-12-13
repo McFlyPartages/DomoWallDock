@@ -146,6 +146,9 @@ Instead of the clock, the screensaver can show:
 - a **photo folder** of the tablet;
 - a **Gladys page**, for instance a minimal dashboard `/dashboard/screensaver` (it takes priority over the photos).
 
+
+Photos can be limited to some **days** and **hours** (“Limit the photo screensaver…” box): outside them the screensaver shows the clock on black, so the screen stays dark. A slot may cross midnight (e.g. 20:00 to 07:00).
+
 ---
 
 ## 8. Other services

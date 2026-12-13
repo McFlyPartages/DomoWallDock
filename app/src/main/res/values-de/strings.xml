@@ -423,4 +423,14 @@
     <string name="web_warn_write">Systemhelligkeit: Die Berechtigung muss noch am Tablet erteilt werden</string>
     <string name="web_warn_language">Sprache: gilt ab dem nächsten Neustart der App</string>
     <string name="error_web_code">Zugangscode: 6 bis 64 Zeichen, ohne Leerzeichen</string>
+    <string name="settings_music_same_login">Gleiche Anmeldung wie Home Assistant</string>
+    <string name="settings_music_login_help">Meldet sich selbst bei Music Assistant an. Nötig ist ein Music-Assistant-Konto (nicht „Mit Home Assistant anmelden“): Bei aktiviertem Kästchen werden Benutzer und Passwort von Home Assistant versucht, das gleiche Konto muss also in Music Assistant existieren.</string>
+    <string name="settings_music_user">Music-Assistant-Benutzer</string>
+    <string name="settings_music_password">Music-Assistant-Passwort</string>
+    <string name="music_login_failed">Automatische Anmeldung abgelehnt: %1$s</string>
+    <string name="photos_schedule">Foto-Bildschirmschoner auf bestimmte Tage und Zeiten beschränken</string>
+    <string name="photos_schedule_help">Außerhalb dieser Zeiten zeigt der Bildschirmschoner die Uhr auf Schwarz statt der Fotos, der Bildschirm bleibt dunkel. Ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00).</string>
+    <string name="photos_schedule_days">Tage</string>
+    <string name="photos_schedule_from">Fotos von </string>
+    <string name="photos_schedule_to">  bis </string>
 </resources>

@@ -217,6 +217,15 @@ object WebSettings {
                 text("immich_key", tr(R.string.photos_immich_key), secret = true, read = { it.immichKey }, write = { p, v -> p.immichKey = v }),
                 text("immich_album", tr(R.string.photos_immich_album), read = { it.immichAlbum }, write = { p, v -> p.immichAlbum = v }),
                 int("photo_seconds", R.string.photos_seconds, 3, 600, read = { it.photoSeconds }, write = { p, v -> p.photoSeconds = v }),
+                bool("photo_schedule", R.string.photos_schedule, R.string.photos_schedule_help,
+                    read = { it.photoScheduleEnabled }, write = { p, v -> p.photoScheduleEnabled = v }),
+                Field("photo_days", Kind.MULTI, tr(R.string.photos_schedule_days), { it.photoDays }, { p, v -> p.photoDays = strings(v) },
+                    showIfId = "photo_schedule", showIfValue = listOf(true),
+                    choices = { PhotoSchedule.dayNames(WallDockApp.context.resources.configuration.locales[0]) }),
+                time("photo_from", tr(R.string.photos_schedule_from).trim(), show = "photo_schedule" to listOf(true),
+                    read = { it.photoFrom }, write = { p, v -> p.photoFrom = v }),
+                time("photo_to", tr(R.string.photos_schedule_to).trim(), show = "photo_schedule" to listOf(true),
+                    read = { it.photoTo }, write = { p, v -> p.photoTo = v }),
                 text("screensaver_url", tr(R.string.settings_saver_url), hint = tr(R.string.settings_saver_url_hint),
                     read = { it.screensaverUrl }, write = { p, v -> p.screensaverUrl = v }),
             )),
@@ -228,6 +237,12 @@ object WebSettings {
                 bool("sendspin_enabled", R.string.settings_sendspin, read = { it.sendspinEnabled }, write = { p, v -> p.sendspinEnabled = v }),
                 text("music_assistant_url", tr(R.string.settings_music_assistant_url), hint = tr(R.string.settings_music_assistant_url_hint),
                     read = { it.musicAssistantUrl }, write = { p, v -> p.musicAssistantUrl = v }),
+                bool("music_use_ha_login", R.string.settings_music_same_login, R.string.settings_music_login_help,
+                    read = { it.musicUseHaLogin }, write = { p, v -> p.musicUseHaLogin = v }),
+                text("music_user", tr(R.string.settings_music_user), show = "music_use_ha_login" to listOf(false),
+                    read = { it.musicUser }, write = { p, v -> p.musicUser = v }),
+                text("music_password", tr(R.string.settings_music_password), secret = true, show = "music_use_ha_login" to listOf(false),
+                    read = { it.musicPassword }, write = { p, v -> p.musicPassword = v }),
             )),
             Section(tr(R.string.settings_ble_title), tr(R.string.settings_ble_help), listOf(
                 bool("ble_proxy_enabled", R.string.settings_ble_enable, read = { it.bleProxyEnabled }, write = { p, v -> p.bleProxyEnabled = v }),
@@ -460,7 +475,7 @@ object WebSettings {
         }
         // Les règles croisées se vérifient sur l'état final (valeurs actuelles + changements)
         val merged = LinkedHashMap<String, Any?>(values(prefs))
-        for (id in listOf("pin", "ha_password", "gladys_password", "mqtt_password", "immich_key")) merged[id] = fields[id]?.read(prefs)
+        for (id in listOf("pin", "ha_password", "gladys_password", "mqtt_password", "immich_key", "music_password")) merged[id] = fields[id]?.read(prefs)
         merged.putAll(coerced)
         if (errors.isEmpty()) errors.putAll(crossChecks(merged))
         val finalPin = merged["pin"] as? String ?: ""
