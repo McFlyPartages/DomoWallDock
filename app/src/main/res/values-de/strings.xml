@@ -447,4 +447,6 @@
     <string name="photos_slot_remove">Diesen Zeitraum entfernen</string>
     <string name="photos_slot_max">Höchstens 20 Zeiträume</string>
     <string name="photos_slot_days">Wählen Sie in jedem Zeitraum mindestens einen Tag</string>
+    <string name="photos_screen_off">Bildschirm außerhalb der Zeiträume aus, währenddessen an</string>
+    <string name="photos_screen_off_help">Außerhalb der Zeiträume ist der Bildschirm aus (Berührung oder Bewegung weckt ihn, danach geht er nach der Zeit ohne Bewegung wieder aus). Während eines Zeitraums bleibt er mit den Fotos an, auch ohne Bewegung. Der Bildschirmschoner muss aktiviert sein. Zusammen mit „Bildschirm jede Nacht aus“ schaltet das Aufwachen am Morgen den Bildschirm außerhalb eines Zeitraums nicht ein.</string>
 </resources>

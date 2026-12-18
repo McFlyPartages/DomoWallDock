@@ -451,4 +451,6 @@
     <string name="photos_slot_remove">Remove this slot</string>
     <string name="photos_slot_max">20 slots at most</string>
     <string name="photos_slot_days">Pick at least one day in each slot</string>
+    <string name="photos_screen_off">Screen off outside the slots, on during them</string>
+    <string name="photos_screen_off_help">Outside the slots the screen is switched off (a touch or a movement wakes it, then it goes off again after the no-motion delay). During a slot it stays on, showing the photos, even without movement. Needs the screensaver turned on. Used with “Screen off every night”, the night wake-up does not light the screen outside a slot.</string>
 </resources>

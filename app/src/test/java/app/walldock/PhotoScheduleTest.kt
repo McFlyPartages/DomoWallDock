@@ -155,4 +155,21 @@ class PhotoScheduleTest {
         )
         assertEquals("http://x/cb?code=1&state=2", MusicAssistantLogin.callbackUrl("http://x/cb", "1", "2"))
     }
+
+    @Test fun screenFollowsTheSlotsOnlyOnTransitions() {
+        assertEquals(null, PhotoSchedule.screenChange(null, true))   // premier passage : on ne touche à rien
+        assertEquals(null, PhotoSchedule.screenChange(null, false))
+        assertEquals(null, PhotoSchedule.screenChange(true, true))
+        assertEquals(null, PhotoSchedule.screenChange(false, false))
+        assertEquals(true, PhotoSchedule.screenChange(false, true))  // début d'un créneau : écran allumé
+        assertEquals(false, PhotoSchedule.screenChange(true, false)) // fin d'un créneau : écran éteint
+    }
+
+    @Test fun screenIsControlledOnlyWhenBothOptionsAreOn() {
+        assertFalse(PhotoSchedule.controlsScreen(prefs))
+        prefs.photoScreenOffOutside = true
+        assertFalse("sans créneaux activés", PhotoSchedule.controlsScreen(prefs))
+        prefs.photoScheduleEnabled = true
+        assertTrue(PhotoSchedule.controlsScreen(prefs))
+    }
 }

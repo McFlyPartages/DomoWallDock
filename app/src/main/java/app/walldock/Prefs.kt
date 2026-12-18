@@ -456,6 +456,11 @@ class Prefs(context: Context) {
         }
         set(value) = sp.edit().putString("photo_slots", PhotoSchedule.slotsToJson(value.take(PhotoSchedule.MAX_SLOTS))).apply()
 
+    /** Écran éteint hors des créneaux photos (au lieu de l'horloge) et jamais éteint faute de mouvement pendant un créneau. */
+    var photoScreenOffOutside: Boolean
+        get() = sp.getBoolean("photo_screen_off_outside", false)
+        set(value) = sp.edit().putBoolean("photo_screen_off_outside", value).apply()
+
     var photoSeconds: Int
         get() = sp.getInt("photo_seconds", 15)
         set(value) = sp.edit().putInt("photo_seconds", value.coerceIn(3, 600)).apply()

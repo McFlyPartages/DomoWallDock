@@ -66,6 +66,16 @@ object PhotoSchedule {
         return false
     }
 
+    /** L'écran suit les créneaux : allumé pendant, éteint hors des créneaux (option). */
+    fun controlsScreen(prefs: Prefs) = prefs.photoScheduleEnabled && prefs.photoScreenOffOutside
+
+    /**
+     * Nouvel état de l'écran à imposer quand on entre ou sort d'un créneau ; null si rien ne change
+     * (premier passage compris : on ne touche pas à l'écran au démarrage, comme la planification de nuit).
+     */
+    fun screenChange(previousInSlot: Boolean?, inSlot: Boolean): Boolean? =
+        if (previousInSlot == null || previousInSlot == inSlot) null else inSlot
+
     /** Vrai si les photos peuvent s'afficher maintenant (toujours vrai si les créneaux sont désactivés). */
     fun allowedNow(prefs: Prefs, calendar: Calendar = Calendar.getInstance()): Boolean {
         if (!prefs.photoScheduleEnabled) return true
