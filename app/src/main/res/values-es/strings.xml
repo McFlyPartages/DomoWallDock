@@ -447,4 +447,6 @@
     <string name="photos_slot_remove">Quitar esta franja</string>
     <string name="photos_slot_max">20 franjas como máximo</string>
     <string name="photos_slot_days">Elija al menos un día en cada franja</string>
+    <string name="photos_screen_off">Pantalla apagada fuera de las franjas, encendida durante ellas</string>
+    <string name="photos_screen_off_help">Fuera de las franjas la pantalla se apaga (un toque o un movimiento la enciende y luego se apaga de nuevo tras el tiempo sin movimiento). Durante una franja queda encendida con las fotos, incluso sin movimiento. Requiere el salvapantallas activado. Con «Pantalla apagada cada noche», el despertar de la mañana no enciende la pantalla fuera de una franja.</string>
 </resources>

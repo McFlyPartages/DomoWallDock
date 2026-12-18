@@ -450,4 +450,6 @@
     <string name="photos_slot_remove">Retirer ce créneau</string>
     <string name="photos_slot_max">20 créneaux au maximum</string>
     <string name="photos_slot_days">Choisissez au moins un jour dans chaque créneau</string>
+    <string name="photos_screen_off">Écran éteint hors des créneaux, allumé pendant</string>
+    <string name="photos_screen_off_help">Hors des créneaux l’écran est éteint (un toucher ou un mouvement le rallume, puis il s’éteint de nouveau après le délai sans mouvement). Pendant un créneau il reste allumé sur les photos, même sans mouvement. Demande que l’écran de veille soit activé. Avec « Écran éteint chaque nuit », le réveil du matin n’allume pas l’écran hors d’un créneau.</string>
 </resources>

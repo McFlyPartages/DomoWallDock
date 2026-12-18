@@ -157,7 +157,7 @@ Au lieu de l'horloge, l'écran de veille peut afficher :
 
 Avec `album.read` seul, l'album est lisible mais aucune photo ne s'affiche : **Tester Immich** vérifie les trois droits et indique celui qui manque. **Lien de l'album** : ouvrez l'album dans Immich et copiez l'adresse de la page (`…/albums/` suivi d'un identifiant) ; l'identifiant seul fonctionne aussi.
 
-Les photos peuvent être limitées à certains **jours** et **horaires** (case « Limiter l'écran de veille photos… ») : en dehors, l'écran de veille affiche l'horloge sur fond noir, donc l'écran reste sombre. Un créneau peut passer minuit (ex. 20:00 à 07:00). Vous pouvez ajouter **plusieurs créneaux**, chacun avec ses jours et ses heures (par exemple 7h–9h et 18h–22h en semaine, 10h–23h le week-end).
+Les photos peuvent être limitées à certains **jours** et **horaires** (case « Limiter l'écran de veille photos… ») : en dehors, l'écran de veille affiche l'horloge sur fond noir, donc l'écran reste sombre. Un créneau peut passer minuit (ex. 20:00 à 07:00). Vous pouvez ajouter **plusieurs créneaux**, chacun avec ses jours et ses heures (par exemple 7h–9h et 18h–22h en semaine, 10h–23h le week-end). Avec l'option **« Écran éteint hors des créneaux, allumé pendant »**, l'écran s'éteint à la fin d'un créneau, se rallume au début du suivant et ne s'éteint pas faute de mouvement pendant un créneau (un toucher ou un mouvement le rallume hors créneau).
 
 ---
 

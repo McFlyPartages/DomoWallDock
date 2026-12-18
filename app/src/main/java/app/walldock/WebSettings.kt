@@ -233,6 +233,8 @@ object WebSettings {
             )),
             Section(tr(R.string.photos_schedule_title), tr(R.string.photos_schedule_help), listOf(
                 bool("photo_schedule", R.string.photos_schedule, read = { it.photoScheduleEnabled }, write = { p, v -> p.photoScheduleEnabled = v }),
+                bool("photo_screen_off", R.string.photos_screen_off, R.string.photos_screen_off_help, show = "photo_schedule" to listOf(true),
+                    read = { it.photoScreenOffOutside }, write = { p, v -> p.photoScreenOffOutside = v }),
             ), custom = PHOTO_SLOTS),
         ))
 

@@ -79,6 +79,7 @@ class SettingsActivity : Activity() {
     private lateinit var photoScheduleCheck: CheckBox
     private lateinit var photoSchedulePanel: LinearLayout
     private lateinit var photoSlotsBox: LinearLayout
+    private lateinit var photoOffCheck: CheckBox
     private class SlotRow(val view: View, val days: Map<String, CheckBox>, val from: TextView, val to: TextView)
     private val photoSlotRows = ArrayList<SlotRow>()
     private lateinit var calendarCheck: CheckBox
@@ -533,6 +534,12 @@ class SettingsActivity : Activity() {
         photoSchedulePanel.addView(button("+ " + tr(R.string.photos_slot_add)) {
             if (photoSlotRows.size >= PhotoSchedule.MAX_SLOTS) toast(tr(R.string.photos_slot_max)) else addPhotoSlot(PhotoSchedule.DEFAULT_SLOT)
         })
+        photoOffCheck = CheckBox(this)
+        photoOffCheck.text = tr(R.string.photos_screen_off)
+        photoOffCheck.setTextColor(Color.WHITE)
+        photoOffCheck.isChecked = prefs.photoScreenOffOutside
+        photoSchedulePanel.addView(photoOffCheck)
+        photoSchedulePanel.addView(label(tr(R.string.photos_screen_off_help)))
         column.addView(photoSchedulePanel)
         photoSchedulePanel.visibility = if (photoScheduleCheck.isChecked) View.VISIBLE else View.GONE
         photoScheduleCheck.setOnCheckedChangeListener { _, checked ->
@@ -989,6 +996,7 @@ class SettingsActivity : Activity() {
                 prefs.musicUser = musicUserField.text.toString()
                 prefs.musicPassword = musicPasswordField.text.toString()
                 prefs.photoScheduleEnabled = photoScheduleCheck.isChecked
+                prefs.photoScreenOffOutside = photoOffCheck.isChecked
                 prefs.photoSlots = photoSlotRows.mapNotNull { row ->
                     val days = row.days.filterValues { it.isChecked }.keys.toList()
                     val from = row.from.text.toString().trim()

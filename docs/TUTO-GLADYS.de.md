@@ -157,7 +157,7 @@ Statt der Uhr kann der Bildschirmschoner Folgendes zeigen:
 
 Mit `album.read` allein ist das Album lesbar, aber es erscheint kein Foto: **Immich testen** prüft alle drei Berechtigungen und nennt die fehlende. **Album-Link**: Album in Immich öffnen und die Adresse der Seite kopieren (`…/albums/` und eine Kennung); die Kennung allein funktioniert auch.
 
-Die Fotos lassen sich auf bestimmte **Tage** und **Zeiten** beschränken (Kästchen „Foto-Bildschirmschoner auf bestimmte Tage…“): außerhalb zeigt der Bildschirmschoner die Uhr auf Schwarz, der Bildschirm bleibt dunkel. Ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00). Sie können **mehrere Zeiträume** hinzufügen, jeweils mit eigenen Tagen und Zeiten (z. B. 7–9 und 18–22 Uhr werktags, 10–23 Uhr am Wochenende).
+Die Fotos lassen sich auf bestimmte **Tage** und **Zeiten** beschränken (Kästchen „Foto-Bildschirmschoner auf bestimmte Tage…“): außerhalb zeigt der Bildschirmschoner die Uhr auf Schwarz, der Bildschirm bleibt dunkel. Ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00). Sie können **mehrere Zeiträume** hinzufügen, jeweils mit eigenen Tagen und Zeiten (z. B. 7–9 und 18–22 Uhr werktags, 10–23 Uhr am Wochenende). Mit der Option **„Bildschirm außerhalb der Zeiträume aus, währenddessen an“** schaltet sich der Bildschirm am Ende eines Zeitraums aus, zu Beginn des nächsten wieder ein und wird während eines Zeitraums nicht mangels Bewegung ausgeschaltet (außerhalb weckt ihn eine Berührung oder Bewegung).
 
 ---
 

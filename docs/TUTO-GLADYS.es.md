@@ -157,7 +157,7 @@ En lugar del reloj, el salvapantallas puede mostrar:
 
 Con `album.read` solo el álbum se puede leer pero no se muestra ninguna foto: **Probar Immich** comprueba los tres permisos e indica el que falta. **Enlace del álbum**: abra el álbum en Immich y copie la dirección de la página (`…/albums/` seguido de un identificador); el identificador solo también funciona.
 
-Las fotos pueden limitarse a ciertos **días** y **horas** (casilla «Limitar el salvapantallas de fotos…»): fuera de ellos el salvapantallas muestra el reloj sobre negro y la pantalla queda oscura. Una franja puede cruzar la medianoche (p. ej. 20:00 a 07:00). Puede añadir **varias franjas**, cada una con sus días y horas (por ejemplo 7–9 y 18–22 h entre semana, 10–23 h el fin de semana).
+Las fotos pueden limitarse a ciertos **días** y **horas** (casilla «Limitar el salvapantallas de fotos…»): fuera de ellos el salvapantallas muestra el reloj sobre negro y la pantalla queda oscura. Una franja puede cruzar la medianoche (p. ej. 20:00 a 07:00). Puede añadir **varias franjas**, cada una con sus días y horas (por ejemplo 7–9 y 18–22 h entre semana, 10–23 h el fin de semana). Con la opción **«Pantalla apagada fuera de las franjas, encendida durante ellas»**, la pantalla se apaga al terminar una franja, se enciende al empezar la siguiente y no se apaga por falta de movimiento durante una franja (fuera de ellas la enciende un toque o un movimiento).
 
 ---
 
