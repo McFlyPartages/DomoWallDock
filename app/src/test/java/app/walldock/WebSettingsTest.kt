@@ -63,6 +63,8 @@ class WebSettingsTest {
                 val fields = sections.getJSONObject(s).getJSONArray("fields")
                 for (f in 0 until fields.length()) {
                     val id = fields.getJSONObject(f).getString("id")
+                    // Un bouton de test n'a pas de valeur
+                    if (fields.getJSONObject(f).getString("kind") == "test") continue
                     assertTrue("champ sans valeur : $id", values.has(id) || secrets.has(id))
                 }
             }
@@ -267,5 +269,52 @@ class WebSettingsTest {
         assertFalse(WebSettingsServer.isValidToken("12345"))
         assertFalse(WebSettingsServer.isValidToken("mon code"))
         assertFalse(WebSettingsServer.isValidToken("x".repeat(65)))
+    }
+
+    @Test
+    fun testButtonsAreInTheSchemaAndCannotBeWritten() {
+        val port = start()
+        val snapshot = JSONObject(call(port, "GET", "/api/settings", "codeSecret99").second)
+        val kinds = ArrayList<String>()
+        val tabs = snapshot.getJSONArray("tabs")
+        for (t in 0 until tabs.length()) {
+            val sections = tabs.getJSONObject(t).getJSONArray("sections")
+            for (s in 0 until sections.length()) {
+                val fields = sections.getJSONObject(s).getJSONArray("fields")
+                for (k in 0 until fields.length()) fields.getJSONObject(k).let { if (it.getString("kind") == "test") kinds.add(it.getString("hint")) }
+            }
+        }
+        assertEquals(listOf("ha", "gladys", "mqtt", "immich", "music").sorted(), kinds.sorted())
+        // Un client ne peut pas « écrire » un bouton
+        assertEquals(422, call(port, "POST", "/api/settings", "codeSecret99", """{"test_ha": true}""").first)
+    }
+
+    @Test
+    fun testEndpointNeedsTheCodeAndAKnownKind() {
+        val port = start()
+        assertEquals(401, call(port, "POST", "/api/test", null, """{"kind":"mqtt"}""").first)
+        assertEquals(400, call(port, "POST", "/api/test", "codeSecret99", """{"kind":"autre"}""").first)
+        assertEquals(405, call(port, "GET", "/api/test", "codeSecret99").first)
+    }
+
+    @Test
+    fun testsReportMissingSettings() {
+        val port = start()
+        for (kind in listOf("mqtt", "immich", "gladys", "music")) {
+            val (code, body) = call(port, "POST", "/api/test", "codeSecret99", """{"kind":"$kind"}""")
+            assertEquals(kind, 200, code)
+            val json = JSONObject(body)
+            assertFalse("$kind : $body", json.getBoolean("ok"))
+            assertTrue(json.getString("message").isNotBlank())
+        }
+    }
+
+    @Test
+    fun addressesFollowTheChosenAccess() {
+        prefs.ha.access = Prefs.ACCESS_BOTH
+        prefs.ha.external = "https://ha.exemple.fr"
+        assertEquals(listOf("http://192.168.80.2:8123", "https://ha.exemple.fr"), WebTests.addresses(prefs.ha).map { it.second })
+        prefs.ha.access = Prefs.ACCESS_EXTERNAL
+        assertEquals(listOf("https://ha.exemple.fr"), WebTests.addresses(prefs.ha).map { it.second })
     }
 }

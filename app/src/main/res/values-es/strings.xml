@@ -437,4 +437,9 @@
     <string name="photos_key_rights">Immich rechaza la clave de API (HTTP %1$d): en Immich, dé a la clave los permisos «asset.read» y «asset.view» (o todos)</string>
     <string name="photos_load_failed">Fotos: %1$s</string>
     <string name="test_immich_no_images">Ninguna foto (solo vídeos) en este álbum</string>
+    <string name="test_music_assistant">Probar el inicio de sesión de Music Assistant</string>
+    <string name="music_test_ok_ha">✅ Home Assistant aceptó el inicio de sesión: Music Assistant iniciará sesión solo.</string>
+    <string name="music_test_ok_builtin">✅ Music Assistant aceptó la cuenta: iniciará sesión solo.</string>
+    <string name="web_testing">Prueba en curso…</string>
+    <string name="web_test_help">La prueba usa los ajustes guardados (los cambios pendientes se guardan primero).</string>
 </resources>

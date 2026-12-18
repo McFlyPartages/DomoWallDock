@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
  */
 object WebSettings {
 
-    enum class Kind { BOOL, INT, TEXT, SECRET, CHOICE, TIME, LINES, MULTI }
+    enum class Kind { BOOL, INT, TEXT, SECRET, CHOICE, TIME, LINES, MULTI, TEST }
 
     class Field(
         val id: String,
@@ -66,6 +66,11 @@ object WebSettings {
 
     private fun time(id: String, label: String, show: Pair<String, List<Any>>? = null, read: (Prefs) -> String, write: (Prefs, String) -> Unit) =
         Field(id, Kind.TIME, label, read, { p, v -> write(p, v as String) }, showIfId = show?.first, showIfValue = show?.second ?: emptyList())
+
+    /** Bouton « Tester » : rien à lire ni à écrire, [kind] dit quel test lancer (voir [WebTests]). */
+    private fun test(kind: String, label: Int, show: Pair<String, List<Any>>? = null) =
+        Field("test_$kind", Kind.TEST, tr(label), { null }, { _, _ -> }, hint = kind,
+            showIfId = show?.first, showIfValue = show?.second ?: emptyList())
 
     private fun serverFields(key: String, name: String, server: (Prefs) -> Prefs.Server): List<Field> = listOf(
         choice("${key}_access", tr(R.string.server_access),
@@ -119,12 +124,14 @@ object WebSettings {
             Section(tr(R.string.platform_ha), null, serverFields("ha", tr(R.string.platform_ha)) { it.ha } + listOf(
                 text("ha_user", tr(R.string.settings_ha_user), hint = "tablette", read = { it.haUser }, write = { p, v -> p.haUser = v }),
                 text("ha_password", tr(R.string.settings_password), secret = true, read = { it.haPassword }, write = { p, v -> p.haPassword = v }),
+                test("ha", R.string.settings_test_login),
                 text("ha_dashboard", tr(R.string.settings_dashboard_default), hint = tr(R.string.settings_ha_dashboard_hint),
                     read = { it.haDashboard }, write = { p, v -> p.haDashboard = v }),
             )),
             Section(tr(R.string.platform_gladys), tr(R.string.settings_autologin_help), serverFields("gladys", tr(R.string.platform_gladys)) { it.gladys } + listOf(
                 text("gladys_user", tr(R.string.settings_gladys_user), hint = "tablette@maison.fr", read = { it.gladysUser }, write = { p, v -> p.gladysUser = v }),
                 text("gladys_password", tr(R.string.settings_password), secret = true, read = { it.gladysPassword }, write = { p, v -> p.gladysPassword = v }),
+                test("gladys", R.string.settings_test_login),
                 text("gladys_dashboard", tr(R.string.settings_dashboard_default), hint = tr(R.string.settings_gladys_dashboard_hint),
                     read = { withoutFullscreen(it.gladysDashboard) },
                     write = { p, v ->
@@ -211,11 +218,13 @@ object WebSettings {
                 text("mqtt_user", tr(R.string.settings_mqtt_user), show = "mqtt_enabled" to listOf(true), read = { it.mqttUser }, write = { p, v -> p.mqttUser = v }),
                 text("mqtt_password", tr(R.string.settings_mqtt_password), secret = true, show = "mqtt_enabled" to listOf(true),
                     read = { it.mqttPassword }, write = { p, v -> p.mqttPassword = v }),
+                test("mqtt", R.string.test_mqtt, show = "mqtt_enabled" to listOf(true)),
             )),
             Section(tr(R.string.settings_photos_title), tr(R.string.photos_help), listOf(
                 text("immich_url", tr(R.string.photos_immich_url), read = { it.immichUrl }, write = { p, v -> p.immichUrl = v }),
                 text("immich_key", tr(R.string.photos_immich_key), secret = true, read = { it.immichKey }, write = { p, v -> p.immichKey = v }),
                 text("immich_album", tr(R.string.photos_immich_album), read = { it.immichAlbum }, write = { p, v -> p.immichAlbum = v }),
+                test("immich", R.string.test_immich),
                 int("photo_seconds", R.string.photos_seconds, 3, 600, read = { it.photoSeconds }, write = { p, v -> p.photoSeconds = v }),
                 bool("photo_schedule", R.string.photos_schedule, R.string.photos_schedule_help,
                     read = { it.photoScheduleEnabled }, write = { p, v -> p.photoScheduleEnabled = v }),
@@ -243,6 +252,7 @@ object WebSettings {
                     read = { it.musicUser }, write = { p, v -> p.musicUser = v }),
                 text("music_password", tr(R.string.settings_music_password), secret = true, show = "music_use_ha_login" to listOf(false),
                     read = { it.musicPassword }, write = { p, v -> p.musicPassword = v }),
+                test("music", R.string.test_music_assistant),
             )),
             Section(tr(R.string.settings_ble_title), tr(R.string.settings_ble_help), listOf(
                 bool("ble_proxy_enabled", R.string.settings_ble_enable, read = { it.bleProxyEnabled }, write = { p, v -> p.bleProxyEnabled = v }),
@@ -398,6 +408,7 @@ object WebSettings {
                 val array = raw as? JSONArray ?: bad()
                 (0 until array.length()).map { array.optString(it).trim() }.filter { it.isNotEmpty() }.also { if (it.size > 50) bad() }
             }
+            Kind.TEST -> bad()
             Kind.MULTI -> {
                 val array = raw as? JSONArray ?: bad()
                 val known = field.choices().map { it.first }.toSet()

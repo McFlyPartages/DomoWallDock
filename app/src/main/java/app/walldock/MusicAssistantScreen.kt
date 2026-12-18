@@ -159,7 +159,7 @@ class MusicAssistantScreen(
                 try {
                     if (prefs.musicUseHaLogin) {
                         // « Connexion avec Home Assistant » : login HA fait par l'appli, puis retour à Music Assistant avec le code
-                        val target = homeAssistantTarget(origin, user, password)
+                        val target = MusicAssistantLogin.homeAssistantCallback(origin, loaded, prefs.haBase, user, password, homeAssistantLogin)
                         main.post { web?.loadUrl(target) }
                     } else {
                         val token = MusicAssistantLogin.login(origin, user, password)
@@ -173,29 +173,6 @@ class MusicAssistantScreen(
                 }
             }
         }
-    }
-
-    /** Adresse de retour de Music Assistant avec le code d'autorisation de Home Assistant (hors fil principal). */
-    private fun homeAssistantTarget(origin: String, user: String, password: String): String {
-        val authorization = MusicAssistantLogin.authorizationUrl(origin, loaded)
-        val params = MusicAssistantLogin.authorizationParams(authorization)
-        val clientId = params["client_id"].orEmpty()
-        val redirect = params["redirect_uri"].orEmpty()
-        if (clientId.isEmpty() || redirect.isEmpty()) throw IllegalStateException(tr(R.string.autologin_failed))
-        // Home Assistant du réglage de la tablette d'abord, puis l'adresse que Music Assistant connaît
-        val given = Uri.parse(authorization)
-        val bases = listOf(prefs.haBase.trim().trimEnd('/'), "${given.scheme}://${given.encodedAuthority}")
-            .filter { it.startsWith("http") }.distinct()
-        var failure: Exception = IllegalStateException(tr(R.string.autologin_failed))
-        for (base in bases) {
-            try {
-                val code = homeAssistantLogin.authorizationCode(base, user, password, clientId, redirect, params["code_challenge"])
-                return MusicAssistantLogin.callbackUrl(redirect, code, params["state"].orEmpty())
-            } catch (e: java.io.IOException) {
-                failure = e // injoignable : on essaie l'autre adresse (un refus d'identifiants, lui, s'arrête là)
-            }
-        }
-        throw failure
     }
 
     private fun text(value: String, color: Int): TextView {

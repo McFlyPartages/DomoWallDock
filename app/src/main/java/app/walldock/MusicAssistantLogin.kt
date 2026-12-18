@@ -79,6 +79,49 @@ object MusicAssistantLogin {
         redirectUri + (if (redirectUri.contains('?')) "&" else "?") +
             "code=" + java.net.URLEncoder.encode(code, "UTF-8") + "&state=" + java.net.URLEncoder.encode(state, "UTF-8")
 
+    /**
+     * « Connexion avec Home Assistant » : adresse de retour de Music Assistant avec le code d'autorisation
+     * (hors fil principal). Home Assistant du réglage de la tablette d'abord, puis l'adresse que Music Assistant connaît.
+     */
+    fun homeAssistantCallback(origin: String, returnUrl: String, haBase: String, user: String, password: String, login: AutoLogin): String {
+        val authorization = authorizationUrl(origin, returnUrl)
+        val params = authorizationParams(authorization)
+        val clientId = params["client_id"].orEmpty()
+        val redirect = params["redirect_uri"].orEmpty()
+        if (clientId.isEmpty() || redirect.isEmpty()) throw IllegalStateException(tr(R.string.autologin_failed))
+        val given = android.net.Uri.parse(authorization)
+        val bases = listOf(haBase.trim().trimEnd('/'), "${given.scheme}://${given.encodedAuthority}")
+            .filter { it.startsWith("http") }.distinct()
+        var failure: Exception = IllegalStateException(tr(R.string.autologin_failed))
+        for (base in bases) {
+            try {
+                val code = login.authorizationCode(base, user, password, clientId, redirect, params["code_challenge"])
+                return callbackUrl(redirect, code, params["state"].orEmpty())
+            } catch (e: java.io.IOException) {
+                failure = e // injoignable : on essaie l'autre adresse (un refus d'identifiants, lui, s'arrête là)
+            }
+        }
+        throw failure
+    }
+
+    /** Bouton « Tester » : null si la connexion marcherait, sinon le problème. Hors fil principal, réglages enregistrés. */
+    fun test(prefs: Prefs, login: AutoLogin): String? {
+        val address = prefs.musicAssistantAddress
+        if (address.isBlank()) return tr(R.string.music_assistant_no_address)
+        val user = prefs.musicLoginUser
+        val password = prefs.musicLoginPassword
+        if (user.isBlank() || password.isEmpty()) return tr(R.string.music_login_missing)
+        val page = android.net.Uri.parse(address)
+        val origin = "${page.scheme}://${page.encodedAuthority}"
+        return try {
+            if (prefs.musicUseHaLogin) homeAssistantCallback(origin, address, prefs.haBase, user, password, login)
+            else login(origin, user, password)
+            null
+        } catch (e: Exception) {
+            e.message ?: e.javaClass.simpleName
+        }
+    }
+
     /** Script qui indique si la page doit se connecter : pas de jeton, ou jeton expiré. */
     const val NEEDS_LOGIN_JS = "(function(){try{var t=localStorage.getItem('$TOKEN_KEY');if(!t)return true;" +
         "var p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));" +

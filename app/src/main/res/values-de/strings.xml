@@ -437,4 +437,9 @@
     <string name="photos_key_rights">Immich lehnt den API-Schlüssel ab (HTTP %1$d): Geben Sie dem Schlüssel in Immich die Berechtigungen „asset.read“ und „asset.view“ (oder alle Berechtigungen)</string>
     <string name="photos_load_failed">Fotos: %1$s</string>
     <string name="test_immich_no_images">Kein Foto (nur Videos) in diesem Album</string>
+    <string name="test_music_assistant">Music-Assistant-Anmeldung testen</string>
+    <string name="music_test_ok_ha">✅ Home Assistant hat die Anmeldung akzeptiert: Music Assistant meldet sich selbst an.</string>
+    <string name="music_test_ok_builtin">✅ Music Assistant hat das Konto akzeptiert: Es meldet sich selbst an.</string>
+    <string name="web_testing">Test läuft…</string>
+    <string name="web_test_help">Der Test nutzt die gespeicherten Einstellungen (ungespeicherte Änderungen werden zuerst gespeichert).</string>
 </resources>
