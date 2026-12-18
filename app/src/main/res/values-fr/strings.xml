@@ -432,7 +432,7 @@
     <string name="settings_music_password">Mot de passe Music Assistant</string>
     <string name="music_login_failed">Connexion automatique refusée : %1$s</string>
     <string name="photos_schedule">Limiter l’écran de veille photos à certains jours et horaires</string>
-    <string name="photos_schedule_help">Hors de ces créneaux, l’écran de veille affiche l’horloge sur fond noir à la place des photos : l’écran reste sombre. Un créneau peut passer minuit (ex. 20:00 à 07:00).</string>
+    <string name="photos_schedule_help">Hors des créneaux, l’écran de veille affiche l’horloge sur fond noir à la place des photos : l’écran reste sombre. Ajoutez autant de créneaux que vous voulez, chacun avec ses jours et ses heures ; un créneau peut passer minuit (ex. 20:00 à 07:00).</string>
     <string name="photos_schedule_days">Jours</string>
     <string name="photos_schedule_from">Photos de </string>
     <string name="photos_schedule_to">  à </string>
@@ -445,4 +445,9 @@
     <string name="music_test_ok_builtin">✅ Music Assistant a accepté le compte : il se connectera tout seul.</string>
     <string name="web_testing">Test en cours…</string>
     <string name="web_test_help">Le test utilise les réglages enregistrés (les modifications en cours sont enregistrées d’abord).</string>
+    <string name="photos_schedule_title">Écran de veille photos : jours et horaires</string>
+    <string name="photos_slot_add">Ajouter un créneau</string>
+    <string name="photos_slot_remove">Retirer ce créneau</string>
+    <string name="photos_slot_max">20 créneaux au maximum</string>
+    <string name="photos_slot_days">Choisissez au moins un jour dans chaque créneau</string>
 </resources>

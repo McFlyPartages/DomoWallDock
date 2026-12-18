@@ -317,4 +317,28 @@ class WebSettingsTest {
         prefs.ha.access = Prefs.ACCESS_EXTERNAL
         assertEquals(listOf("https://ha.exemple.fr"), WebTests.addresses(prefs.ha).map { it.second })
     }
+
+    @Test
+    fun photoSlotsAreSavedAsAWholeList() {
+        val port = start()
+        val body = """{"photo_slots":[{"days":["1","2"],"from":"7:00","to":"9:30"},{"days":["7"],"from":"18:00","to":"23:00"}],"photo_schedule":true}"""
+        assertEquals(200, call(port, "POST", "/api/settings", "codeSecret99", body).first)
+        assertEquals(listOf(PhotoSchedule.Slot(listOf("1", "2"), "07:00", "09:30"), PhotoSchedule.Slot(listOf("7"), "18:00", "23:00")), prefs.photoSlots)
+        assertTrue(prefs.photoScheduleEnabled)
+        val snapshot = JSONObject(call(port, "GET", "/api/settings", "codeSecret99").second)
+        assertEquals(2, snapshot.getJSONArray("photoSlots").length())
+        assertEquals("18:00", snapshot.getJSONArray("photoSlots").getJSONObject(1).getString("from"))
+    }
+
+    @Test
+    fun badPhotoSlotsAreRefusedAndNothingIsWritten() {
+        val port = start()
+        val before = prefs.photoSlots
+        for (bad in listOf("""[{"days":[],"from":"07:00","to":"09:00"}]""", """[{"days":["9"],"from":"07:00","to":"09:00"}]""", """[{"days":["1"],"from":"7h","to":"zz"}]""")) {
+            val (code, answer) = call(port, "POST", "/api/settings", "codeSecret99", """{"photo_slots":$bad,"photo_schedule":true}""")
+            assertEquals(answer, 422, code)
+        }
+        assertEquals(before, prefs.photoSlots)
+        assertFalse(prefs.photoScheduleEnabled)
+    }
 }

@@ -51,6 +51,7 @@
   .apps label { display: flex; gap: 10px; padding: 4px 0; align-items: center; }
   .apps input { width: 18px; height: 18px; }
   .alarm { display: grid; grid-template-columns: auto 110px 1fr auto; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 10px 0; }
+  .alarm.slot { grid-template-columns: auto 110px auto 110px auto; justify-content: start; }
   .alarm .days { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; }
   .alarm .days label { display: flex; gap: 4px; align-items: center; }
   .alarm .days input, .alarm input[type=checkbox] { width: 18px; height: 18px; }
@@ -132,6 +133,10 @@
   var touched = {};         // champs modifiés (id → true)
   var alarmsTouched = false;
   var alarms = [];
+  var slotsTouched = false;
+  var slots = [];
+  var slotsBox = null;
+  var slotsRedraw = null;
   var fieldRows = {};       // id → {row, input…}
   var currentTab = 0;
 
@@ -207,6 +212,8 @@
         alarms = JSON.parse(JSON.stringify(data.alarms || []));
         touched = {};
         alarmsTouched = false;
+        slots = JSON.parse(JSON.stringify(data.photoSlots || []));
+        slotsTouched = false;
         $("login").classList.add("hidden");
         $("app").classList.remove("hidden");
         $("title").textContent = data.title + " · v" + data.version;
@@ -226,7 +233,7 @@
   }
 
   // ---- Affichage ----
-  function isDirty() { return Object.keys(touched).length > 0 || alarmsTouched; }
+  function isDirty() { return Object.keys(touched).length > 0 || alarmsTouched || slotsTouched; }
   function refreshDirty() { $("dirty").classList.toggle("hidden", !isDirty()); }
 
   function render() {
@@ -246,6 +253,7 @@
       if (section.help) box.appendChild(el("p", { "class": "help", text: section.help }));
       section.fields.forEach(function (f) { box.appendChild(renderField(f)); });
       if (section.custom === "alarms") box.appendChild(renderAlarms());
+      if (section.custom === "photo_slots") box.appendChild(renderSlots());
       content.appendChild(box);
     });
     updateVisibility();
@@ -384,6 +392,16 @@
   }
 
   function updateVisibility() {
+    if (slotsBox) {
+      slotsBox.classList.toggle("hidden", !state.photo_schedule);
+      // Limite activée sans aucun créneau : on en propose un
+      if (state.photo_schedule && !slots.length && slotsRedraw) {
+        slots.push({ days: ["1", "2", "3", "4", "5", "6", "7"], from: "08:00", to: "22:00" });
+        slotsTouched = true;
+        slotsRedraw();
+        refreshDirty();
+      }
+    }
     Object.keys(fieldRows).forEach(function (id) {
       var def = fieldRows[id].def;
       if (!def.showIf) return;
@@ -402,6 +420,53 @@
     box.textContent = message || "";
     box.classList.toggle("hidden", !message);
     return true;
+  }
+
+  // ---- Créneaux de l'écran de veille photos ----
+  function renderSlots() {
+    var box = el("div");
+    slotsBox = box;
+    var touchSlots = function () { slotsTouched = true; refreshDirty(); };
+    var draw = function () {
+      box.textContent = "";
+      slots.forEach(function (slot, index) {
+        var from = el("input", { type: "time", "aria-label": data.labels.slotFrom });
+        from.value = slot.from;
+        from.addEventListener("input", function () { slot.from = from.value; touchSlots(); });
+        var to = el("input", { type: "time", "aria-label": data.labels.slotTo });
+        to.value = slot.to;
+        to.addEventListener("input", function () { slot.to = to.value; touchSlots(); });
+        var del = el("button", { type: "button", text: "✕", "aria-label": data.labels.slotRemove, title: data.labels.slotRemove });
+        del.addEventListener("click", function () { slots.splice(index, 1); touchSlots(); draw(); });
+        var days = el("div", { "class": "days", title: T.day });
+        data.dayNames.forEach(function (n, i) {
+          var iso = String(i + 1);
+          var d = el("input", { type: "checkbox" });
+          d.checked = slot.days.indexOf(iso) >= 0;
+          d.addEventListener("change", function () {
+            slot.days = slot.days.filter(function (x) { return x !== iso; });
+            if (d.checked) slot.days.push(iso);
+            slot.days.sort();
+            touchSlots();
+          });
+          days.appendChild(el("label", {}, [d, el("span", { text: n })]));
+        });
+        box.appendChild(el("div", { "class": "alarm slot" }, [
+          el("span", { text: data.labels.slotFrom }), from, el("span", { text: data.labels.slotTo }), to, del, days
+        ]));
+      });
+      var add = el("button", { type: "button", text: "+ " + data.labels.slotAdd });
+      add.addEventListener("click", function () {
+        if (slots.length >= 20) { toast(data.labels.slotMax, true); return; }
+        slots.push({ days: ["1", "2", "3", "4", "5", "6", "7"], from: "08:00", to: "22:00" });
+        touchSlots();
+        draw();
+      });
+      box.appendChild(add);
+    };
+    slotsRedraw = draw;
+    draw();
+    return box;
   }
 
   // ---- Réveils ----
@@ -462,6 +527,7 @@
       changes[id] = v;
     });
     if (alarmsTouched) changes.alarms = alarms;
+    if (slotsTouched) changes.photo_slots = slots;
     if (!Object.keys(changes).length) { toast(T.nothing); return Promise.resolve(true); }
     Object.keys(fieldRows).forEach(function (id) { setError(id, ""); });
     $("save").disabled = true;

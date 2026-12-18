@@ -429,7 +429,7 @@
     <string name="settings_music_password">Music-Assistant-Passwort</string>
     <string name="music_login_failed">Automatische Anmeldung abgelehnt: %1$s</string>
     <string name="photos_schedule">Foto-Bildschirmschoner auf bestimmte Tage und Zeiten beschränken</string>
-    <string name="photos_schedule_help">Außerhalb dieser Zeiten zeigt der Bildschirmschoner die Uhr auf Schwarz statt der Fotos, der Bildschirm bleibt dunkel. Ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00).</string>
+    <string name="photos_schedule_help">Außerhalb der Zeiträume zeigt der Bildschirmschoner die Uhr auf Schwarz statt der Fotos, der Bildschirm bleibt dunkel. Fügen Sie beliebig viele Zeiträume mit eigenen Tagen und Zeiten hinzu; ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00).</string>
     <string name="photos_schedule_days">Tage</string>
     <string name="photos_schedule_from">Fotos von </string>
     <string name="photos_schedule_to">  bis </string>
@@ -442,4 +442,9 @@
     <string name="music_test_ok_builtin">✅ Music Assistant hat das Konto akzeptiert: Es meldet sich selbst an.</string>
     <string name="web_testing">Test läuft…</string>
     <string name="web_test_help">Der Test nutzt die gespeicherten Einstellungen (ungespeicherte Änderungen werden zuerst gespeichert).</string>
+    <string name="photos_schedule_title">Foto-Bildschirmschoner: Tage und Zeiten</string>
+    <string name="photos_slot_add">Zeitraum hinzufügen</string>
+    <string name="photos_slot_remove">Diesen Zeitraum entfernen</string>
+    <string name="photos_slot_max">Höchstens 20 Zeiträume</string>
+    <string name="photos_slot_days">Wählen Sie in jedem Zeitraum mindestens einen Tag</string>
 </resources>

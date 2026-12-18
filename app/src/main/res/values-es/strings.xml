@@ -429,7 +429,7 @@
     <string name="settings_music_password">Contraseña de Music Assistant</string>
     <string name="music_login_failed">Inicio de sesión automático rechazado: %1$s</string>
     <string name="photos_schedule">Limitar el salvapantallas de fotos a ciertos días y horas</string>
-    <string name="photos_schedule_help">Fuera de estas franjas el salvapantallas muestra el reloj sobre negro en lugar de las fotos, y la pantalla queda oscura. Una franja puede cruzar la medianoche (p. ej. 20:00 a 07:00).</string>
+    <string name="photos_schedule_help">Fuera de las franjas el salvapantallas muestra el reloj sobre negro en lugar de las fotos, y la pantalla queda oscura. Añada tantas franjas como quiera, cada una con sus días y horas; una franja puede cruzar la medianoche (p. ej. 20:00 a 07:00).</string>
     <string name="photos_schedule_days">Días</string>
     <string name="photos_schedule_from">Fotos de </string>
     <string name="photos_schedule_to">  a </string>
@@ -442,4 +442,9 @@
     <string name="music_test_ok_builtin">✅ Music Assistant aceptó la cuenta: iniciará sesión solo.</string>
     <string name="web_testing">Prueba en curso…</string>
     <string name="web_test_help">La prueba usa los ajustes guardados (los cambios pendientes se guardan primero).</string>
+    <string name="photos_schedule_title">Salvapantallas de fotos: días y horas</string>
+    <string name="photos_slot_add">Añadir una franja</string>
+    <string name="photos_slot_remove">Quitar esta franja</string>
+    <string name="photos_slot_max">20 franjas como máximo</string>
+    <string name="photos_slot_days">Elija al menos un día en cada franja</string>
 </resources>

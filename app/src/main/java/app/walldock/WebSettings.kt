@@ -41,6 +41,8 @@ object WebSettings {
 
     /** Identifiants des champs pris en charge par la page web (hors réveils, traités à part). */
     const val ALARMS = "alarms"
+    /** Créneaux de l'écran de veille photos : liste complète sous cette clé, comme les réveils. */
+    const val PHOTO_SLOTS = "photo_slots"
 
     // ------------------------------------------------------------------ schéma
 
@@ -226,18 +228,12 @@ object WebSettings {
                 text("immich_album", tr(R.string.photos_immich_album), read = { it.immichAlbum }, write = { p, v -> p.immichAlbum = v }),
                 test("immich", R.string.test_immich),
                 int("photo_seconds", R.string.photos_seconds, 3, 600, read = { it.photoSeconds }, write = { p, v -> p.photoSeconds = v }),
-                bool("photo_schedule", R.string.photos_schedule, R.string.photos_schedule_help,
-                    read = { it.photoScheduleEnabled }, write = { p, v -> p.photoScheduleEnabled = v }),
-                Field("photo_days", Kind.MULTI, tr(R.string.photos_schedule_days), { it.photoDays }, { p, v -> p.photoDays = strings(v) },
-                    showIfId = "photo_schedule", showIfValue = listOf(true),
-                    choices = { PhotoSchedule.dayNames(WallDockApp.context.resources.configuration.locales[0]) }),
-                time("photo_from", tr(R.string.photos_schedule_from).trim(), show = "photo_schedule" to listOf(true),
-                    read = { it.photoFrom }, write = { p, v -> p.photoFrom = v }),
-                time("photo_to", tr(R.string.photos_schedule_to).trim(), show = "photo_schedule" to listOf(true),
-                    read = { it.photoTo }, write = { p, v -> p.photoTo = v }),
                 text("screensaver_url", tr(R.string.settings_saver_url), hint = tr(R.string.settings_saver_url_hint),
                     read = { it.screensaverUrl }, write = { p, v -> p.screensaverUrl = v }),
             )),
+            Section(tr(R.string.photos_schedule_title), tr(R.string.photos_schedule_help), listOf(
+                bool("photo_schedule", R.string.photos_schedule, read = { it.photoScheduleEnabled }, write = { p, v -> p.photoScheduleEnabled = v }),
+            ), custom = PHOTO_SLOTS),
         ))
 
         val servicesHa = Tab("services_ha", tr(R.string.settings_tab_services_ha), listOf(
@@ -337,8 +333,12 @@ object WebSettings {
         root.put("dayNames", JSONArray(tr(R.string.alarm_day_names).split(",")))
         root.put("sunriseMinutes", Alarms.SUNRISE_MINUTES)
         root.put(ALARMS, JSONArray(Alarms.list(context).map { alarmJson(it) }))
+        root.put("photoSlots", JSONArray(PhotoSchedule.slotsToJson(prefs.photoSlots)))
         root.put("labels", JSONObject()
             .put("alarmAdd", tr(R.string.alarm_add)).put("alarmEmpty", tr(R.string.alarm_empty))
+            .put("slotAdd", tr(R.string.photos_slot_add)).put("slotMax", tr(R.string.photos_slot_max))
+            .put("slotFrom", tr(R.string.photos_schedule_from).trim()).put("slotTo", tr(R.string.photos_schedule_to).trim())
+            .put("slotRemove", tr(R.string.photos_slot_remove))
             .put("alarmName", tr(R.string.alarm_name_hint)).put("alarmSunrise", tr(R.string.alarm_sunrise, Alarms.SUNRISE_MINUTES)))
         return root
     }
@@ -464,7 +464,7 @@ object WebSettings {
         val coerced = LinkedHashMap<String, Any>()
         val keys = changes.keys().asSequence().toList()
         for (id in keys) {
-            if (id == ALARMS) continue
+            if (id == ALARMS || id == PHOTO_SLOTS) continue
             val field = fields[id]
             if (field == null) {
                 errors[id] = tr(R.string.web_err_value)
@@ -474,6 +474,16 @@ object WebSettings {
                 coerced[id] = coerce(field, changes.get(id).let { if (it === JSONObject.NULL) "" else it })
             } catch (e: IllegalArgumentException) {
                 errors[id] = e.message ?: tr(R.string.web_err_value)
+            }
+        }
+        var slots: List<PhotoSchedule.Slot>? = null
+        if (changes.has(PHOTO_SLOTS)) {
+            try {
+                slots = parseSlots(changes.getJSONArray(PHOTO_SLOTS))
+            } catch (e: IllegalArgumentException) {
+                errors[PHOTO_SLOTS] = e.message ?: tr(R.string.web_err_value)
+            } catch (e: Exception) {
+                errors[PHOTO_SLOTS] = tr(R.string.web_err_value)
             }
         }
         var alarms: List<Alarms.Alarm>? = null
@@ -508,6 +518,10 @@ object WebSettings {
                 changed.add(id)
             }
             if ("platform" in coerced) AppState.platformOverride = null
+            if (slots != null && slots != prefs.photoSlots) {
+                prefs.photoSlots = slots
+                changed.add(PHOTO_SLOTS)
+            }
             if (alarms != null) {
                 Alarms.save(context, alarms.sortedBy { it.hour * 60 + it.minute })
                 ApiService.instance?.reportNextAlarm()
@@ -516,6 +530,19 @@ object WebSettings {
             afterApply(context, prefs, changed.toSet(), before, warnings)
         }
         return Result(true, emptyMap(), warnings, changed)
+    }
+
+    private fun parseSlots(array: JSONArray): List<PhotoSchedule.Slot> {
+        if (array.length() > PhotoSchedule.MAX_SLOTS) throw IllegalArgumentException(tr(R.string.photos_slot_max))
+        return (0 until array.length()).map { i ->
+            val o = array.getJSONObject(i)
+            val daysArray = o.getJSONArray("days")
+            val days = (0 until daysArray.length()).map { daysArray.get(it).toString() }.distinct().sorted()
+            if (days.isEmpty() || days.any { it !in PhotoSchedule.ALL_DAYS }) throw IllegalArgumentException(tr(R.string.photos_slot_days))
+            val from = normalizeTime(o.getString("from")) ?: throw IllegalArgumentException(tr(R.string.web_err_time))
+            val to = normalizeTime(o.getString("to")) ?: throw IllegalArgumentException(tr(R.string.web_err_time))
+            PhotoSchedule.Slot(days, from, to)
+        }
     }
 
     private fun parseAlarms(array: JSONArray): List<Alarms.Alarm> {

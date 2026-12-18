@@ -440,15 +440,21 @@ class Prefs(context: Context) {
     var photoScheduleEnabled: Boolean
         get() = sp.getBoolean("photo_schedule", false)
         set(value) = sp.edit().putBoolean("photo_schedule", value).apply()
-    var photoDays: List<String>
-        get() = (sp.getString("photo_days", null) ?: PhotoSchedule.ALL_DAYS.joinToString(",")).split(',').filter { it in PhotoSchedule.ALL_DAYS }
-        set(value) = sp.edit().putString("photo_days", value.filter { it in PhotoSchedule.ALL_DAYS }.distinct().sorted().joinToString(",")).apply()
-    var photoFrom: String
-        get() = sp.getString("photo_from", "08:00") ?: "08:00"
-        set(value) = sp.edit().putString("photo_from", value).apply()
-    var photoTo: String
-        get() = sp.getString("photo_to", "22:00") ?: "22:00"
-        set(value) = sp.edit().putString("photo_to", value).apply()
+    /**
+     * Créneaux de l'écran de veille photos (liste, JSON). Avant la 0.30.0-beta7 il n'y en avait qu'un,
+     * réglé par « photo_days », « photo_from » et « photo_to » : repris tel quel s'il n'y a pas encore de liste.
+     */
+    var photoSlots: List<PhotoSchedule.Slot>
+        get() {
+            val saved = sp.getString("photo_slots", null)
+            if (saved != null) return PhotoSchedule.slotsFromJson(saved)
+            val days = (sp.getString("photo_days", null) ?: PhotoSchedule.ALL_DAYS.joinToString(","))
+                .split(',').filter { it in PhotoSchedule.ALL_DAYS }
+            val from = sp.getString("photo_from", null) ?: PhotoSchedule.DEFAULT_SLOT.from
+            val to = sp.getString("photo_to", null) ?: PhotoSchedule.DEFAULT_SLOT.to
+            return if (days.isEmpty()) emptyList() else listOf(PhotoSchedule.Slot(days, from, to))
+        }
+        set(value) = sp.edit().putString("photo_slots", PhotoSchedule.slotsToJson(value.take(PhotoSchedule.MAX_SLOTS))).apply()
 
     var photoSeconds: Int
         get() = sp.getInt("photo_seconds", 15)
