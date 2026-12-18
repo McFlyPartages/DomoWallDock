@@ -142,7 +142,7 @@ Si la tableta desaparece de la red (cuelgue, Wi-Fi caído), el broker vuelve a p
 
 En lugar del reloj, el salvapantallas puede mostrar:
 
-- un **álbum de [Immich](https://immich.app/)**: dirección de Immich, clave de API y enlace del álbum, luego **Probar Immich**;
+- un **álbum de [Immich](https://immich.app/)**: dirección de Immich, clave de API y enlace del álbum, luego **Probar Immich**. En Immich la clave de API necesita los permisos `album.read`, `asset.read` y `asset.view` (o todos); la prueba lo comprueba.
 - una **carpeta de fotos** de la tableta;
 - una **página de Gladys**, por ejemplo un panel sencillo `/dashboard/salvapantallas` (tiene prioridad sobre las fotos).
 

@@ -434,4 +434,7 @@
     <string name="photos_schedule_from">Fotos de </string>
     <string name="photos_schedule_to">  a </string>
     <string name="music_login_missing">Inicio de sesión automático: falta el usuario o la contraseña (Ajustes → Servicios HA)</string>
+    <string name="photos_key_rights">Immich rechaza la clave de API (HTTP %1$d): en Immich, dé a la clave los permisos «asset.read» y «asset.view» (o todos)</string>
+    <string name="photos_load_failed">Fotos: %1$s</string>
+    <string name="test_immich_no_images">Ninguna foto (solo vídeos) en este álbum</string>
 </resources>

@@ -142,7 +142,7 @@ If the tablet drops off the network (crash, Wi-Fi down), the broker sets "Charge
 
 Instead of the clock, the screensaver can show:
 
-- an **[Immich](https://immich.app/) album**: Immich address, API key and album link, then **Test Immich**;
+- an **[Immich](https://immich.app/) album**: Immich address, API key and album link, then **Test Immich**. In Immich the API key needs the `album.read`, `asset.read` and `asset.view` permissions (or all permissions); the test checks it.
 - a **photo folder** of the tablet;
 - a **Gladys page**, for instance a minimal dashboard `/dashboard/screensaver` (it takes priority over the photos).
 

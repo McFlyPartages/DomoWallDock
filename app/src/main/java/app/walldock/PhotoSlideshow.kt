@@ -34,6 +34,9 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
     private var sources: List<Source> = emptyList()
     private var index = 0
     @Volatile private var running = false
+    /** Dernier refus d'Immich (code HTTP), affiché quand aucune photo ne peut être chargée. */
+    @Volatile private var problem = ""
+    private var failures = 0
     private var current: Bitmap? = null
 
     private sealed class Source {
@@ -63,7 +66,7 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
                 sources = list.shuffled()
                 index = 0
                 if (sources.isEmpty()) {
-                    context.toast(tr(R.string.photos_none))
+                    context.toast(tr(R.string.photos_none) + if (problem.isEmpty()) "" else " — $problem")
                 } else {
                     next()
                 }
@@ -117,7 +120,12 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
                     bitmap?.recycle()
                     return@post
                 }
-                if (bitmap != null) show(bitmap)
+                if (bitmap != null) {
+                    failures = 0
+                    show(bitmap)
+                } else if (++failures == 3 && problem.isNotEmpty()) {
+                    context.toast(tr(R.string.photos_load_failed, problem))
+                }
                 main.postDelayed({ next() }, if (bitmap != null) prefs.photoSeconds * 1000L else 1_000L)
             }
         }, "photos-load").start()
@@ -146,6 +154,9 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
         if (prefs.photoFolder.isNotBlank()) list.addAll(localImages(Uri.parse(prefs.photoFolder)))
         return list
     }
+
+    private fun immichProblem(code: Int) =
+        if (code == 401 || code == 403) tr(R.string.photos_key_rights, code) else "Immich : HTTP $code"
 
     private fun immichBase() = prefs.immichUrl.trim().trimEnd('/')
 
@@ -193,7 +204,10 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
             connection.setRequestProperty("Content-Type", "application/json")
             connection.outputStream.use { it.write(postBody.toByteArray()) }
         }
-        if (connection.responseCode !in 200..299) return null
+        if (connection.responseCode !in 200..299) {
+            problem = immichProblem(connection.responseCode)
+            return null
+        }
         return connection.inputStream.bufferedReader().use { it.readText() }
     }
 
@@ -227,7 +241,10 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
                 connection.connectTimeout = 10_000
                 connection.readTimeout = 20_000
                 connection.setRequestProperty("x-api-key", prefs.immichKey.trim())
-                if (connection.responseCode !in 200..299) return null
+                if (connection.responseCode !in 200..299) {
+                    problem = immichProblem(connection.responseCode)
+                    return null
+                }
                 connection.inputStream.use { it.readBytes() }
             }
             is Source.Local -> context.contentResolver.openInputStream(source.uri)?.use { it.readBytes() } ?: return null

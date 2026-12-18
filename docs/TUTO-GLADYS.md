@@ -142,7 +142,7 @@ Si la tablette disparaît du réseau (plantage, Wi-Fi coupé), le broker remet t
 
 Au lieu de l'horloge, l'écran de veille peut afficher :
 
-- un **album [Immich](https://immich.app/)** : adresse d'Immich, clé d'API et lien de l'album, puis **Tester Immich** ;
+- un **album [Immich](https://immich.app/)** : adresse d'Immich, clé d'API et lien de l'album, puis **Tester Immich**. Dans Immich, la clé d'API doit avoir les droits `album.read`, `asset.read` et `asset.view` (ou tous les droits) ; le test le vérifie.
 - un **dossier de photos** de la tablette ;
 - une **page de Gladys**, par exemple un tableau de bord épuré `/dashboard/veille` (elle passe avant les photos).
 
