@@ -146,8 +146,18 @@ Au lieu de l'horloge, l'écran de veille peut afficher :
 - un **dossier de photos** de la tablette ;
 - une **page de Gladys**, par exemple un tableau de bord épuré `/dashboard/veille` (elle passe avant les photos).
 
+**Clé d'API Immich (droits minimum)** :
 
-Les photos peuvent être limitées à certains **jours** et **horaires** (case « Limiter l'écran de veille photos… ») : en dehors, l'écran de veille affiche l'horloge sur fond noir, donc l'écran reste sombre. Un créneau peut passer minuit (ex. 20:00 à 07:00).
+1. Dans Immich, ouvrez le menu de votre profil (en haut à droite) → **Paramètres du compte** → **Clés d'API** → **Nouvelle clé d'API**.
+2. Donnez-lui un nom (par exemple `DomoWallDock`), puis cochez seulement ces trois droits :
+   - `album.read` : lire l'album ;
+   - `asset.read` : lister les photos de l'album ;
+   - `asset.view` : afficher les miniatures.
+3. Validez, puis **copiez la clé tout de suite** : Immich ne l'affiche qu'une fois.
+
+Avec `album.read` seul, l'album est lisible mais aucune photo ne s'affiche : **Tester Immich** vérifie les trois droits et indique celui qui manque. **Lien de l'album** : ouvrez l'album dans Immich et copiez l'adresse de la page (`…/albums/` suivi d'un identifiant) ; l'identifiant seul fonctionne aussi.
+
+Les photos peuvent être limitées à certains **jours** et **horaires** (case « Limiter l'écran de veille photos… ») : en dehors, l'écran de veille affiche l'horloge sur fond noir, donc l'écran reste sombre. Un créneau peut passer minuit (ex. 20:00 à 07:00). Vous pouvez ajouter **plusieurs créneaux**, chacun avec ses jours et ses heures (par exemple 7h–9h et 18h–22h en semaine, 10h–23h le week-end). Avec l'option **« Écran éteint hors des créneaux, allumé pendant »**, l'écran s'éteint à la fin d'un créneau, se rallume au début du suivant et ne s'éteint pas faute de mouvement pendant un créneau (un toucher ou un mouvement le rallume hors créneau).
 
 ---
 
@@ -170,7 +180,7 @@ Quand vous choisissez Gladys, l'appli décoche d'elle-même le **proxy Bluetooth
 
 ### L'écran de veille d'Android s'affiche à la place de la veille
 
-Depuis la version 0.29.1, gardez cochées « Garder l'écran allumé » et « Veille sans laisser Android s'endormir » (onglet « Généraux ») : aucun réglage Android ni ADB n'est nécessaire. En veille, l'écran reste noir à luminosité minimale, ce qui laisse un léger rétroéclairage sur un écran LCD. Si vous appuyez sur le bouton d'alimentation, Android s'endort quand même.
+Depuis la version 0.29.1, gardez cochées « Garder l'écran allumé » et « Veille sans laisser Android s'endormir » (onglet « Généraux ») : aucun réglage Android ni ADB n'est nécessaire. En veille, l'écran reste noir à luminosité minimale, ce qui laisse un léger rétroéclairage sur un écran LCD. Si vous appuyez sur le bouton d'alimentation, Android s'endort quand même. Pour un noir plus complet, cochez aussi **« Veille en noir complet : luminosité 0 »** : sur beaucoup de tablettes le rétroéclairage se coupe, sans perdre le réveil au toucher, au mouvement ou par commande.
 
 ### Superposition (Afficher par-dessus d'autres applis) refusée
 

@@ -146,8 +146,18 @@ Instead of the clock, the screensaver can show:
 - a **photo folder** of the tablet;
 - a **Gladys page**, for instance a minimal dashboard `/dashboard/screensaver` (it takes priority over the photos).
 
+**Immich API key (minimum permissions)**:
 
-Photos can be limited to some **days** and **hours** (“Limit the photo screensaver…” box): outside them the screensaver shows the clock on black, so the screen stays dark. A slot may cross midnight (e.g. 20:00 to 07:00).
+1. In Immich, open your profile menu (top right) → **Account Settings** → **API Keys** → **New API Key**.
+2. Give it a name (for example `DomoWallDock`), then tick only these three permissions:
+   - `album.read`: read the album;
+   - `asset.read`: list the photos of the album;
+   - `asset.view`: show the thumbnails.
+3. Confirm, then **copy the key right away**: Immich shows it only once.
+
+With `album.read` alone the album is readable but no photo shows up: **Test Immich** checks all three permissions and tells you which one is missing. **Album link**: open the album in Immich and copy the page address (`…/albums/` followed by an identifier); the identifier alone works too.
+
+Photos can be limited to some **days** and **hours** (“Limit the photo screensaver…” box): outside them the screensaver shows the clock on black, so the screen stays dark. A slot may cross midnight (e.g. 20:00 to 07:00). You can add **several slots**, each with its own days and hours (for example 7–9 and 18–22 on weekdays, 10–23 at weekends). With the **“Screen off outside the slots, on during them”** option, the screen goes off when a slot ends, comes back on when the next one starts and is not switched off for lack of movement during a slot (a touch or a movement wakes it outside the slots).
 
 ---
 
@@ -170,7 +180,7 @@ When you choose Gladys, the app unticks the **Bluetooth proxy** and the **Jarvis
 
 ### The Android screensaver shows up instead of stand-by
 
-Since version 0.29.1, keep “Keep the screen on” and “Stand-by without letting Android sleep” checked (“General” tab): no Android setting or ADB is needed. In stand-by the screen stays black at minimum brightness, which leaves a faint backlight on an LCD. If you press the power button, Android still goes to sleep.
+Since version 0.29.1, keep “Keep the screen on” and “Stand-by without letting Android sleep” checked (“General” tab): no Android setting or ADB is needed. In stand-by the screen stays black at minimum brightness, which leaves a faint backlight on an LCD. If you press the power button, Android still goes to sleep. For a darker black, also tick **“Black stand-by: zero brightness”**: on many tablets the backlight goes off, without losing the wake-up by touch, movement or command.
 
 ### Overlay ("Display over other apps") refused
 

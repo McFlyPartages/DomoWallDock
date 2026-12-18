@@ -24,7 +24,9 @@ import java.util.concurrent.Executors
  * Interface de Music Assistant en plein écran, dans sa propre page : le tableau de bord reste
  * en place derrière, et la page est gardée en mémoire pour rouvrir aussitôt.
  */
-class MusicAssistantScreen(private val activity: Activity, container: FrameLayout, private val prefs: Prefs) {
+class MusicAssistantScreen(
+    private val activity: Activity, container: FrameLayout, private val prefs: Prefs, private val homeAssistantLogin: AutoLogin,
+) {
 
     private val root = LinearLayout(activity)
     private var web: WebView? = null
@@ -139,19 +141,30 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
     private fun autoLogin(view: WebView) {
         val user = prefs.musicLoginUser
         val password = prefs.musicLoginPassword
-        if (user.isBlank() || password.isEmpty()) return
         // Une tentative par minute au plus : identifiants refusés = pas de boucle (le serveur limite les essais)
         val now = SystemClock.elapsedRealtime()
         if (lastLogin != 0L && now - lastLogin < 60_000) return
         view.evaluateJavascript(MusicAssistantLogin.NEEDS_LOGIN_JS) { needed ->
             if (needed != "true") return@evaluateJavascript
+            if (user.isBlank() || password.isEmpty()) {
+                // Rien à saisir : on le dit, plutôt que de laisser la page de connexion sans explication
+                status.text = tr(R.string.music_login_missing)
+                status.visibility = View.VISIBLE
+                return@evaluateJavascript
+            }
             lastLogin = SystemClock.elapsedRealtime()
             val page = Uri.parse(loaded)
             val origin = "${page.scheme}://${page.encodedAuthority}"
             executor.execute {
                 try {
-                    val token = MusicAssistantLogin.login(origin, user, password)
-                    main.post { web?.evaluateJavascript(MusicAssistantLogin.storeTokenJs(token), null) }
+                    if (prefs.musicUseHaLogin) {
+                        // « Connexion avec Home Assistant » : login HA fait par l'appli, puis retour à Music Assistant avec le code
+                        val target = MusicAssistantLogin.homeAssistantCallback(origin, loaded, prefs.haBase, user, password, homeAssistantLogin)
+                        main.post { web?.loadUrl(target) }
+                    } else {
+                        val token = MusicAssistantLogin.login(origin, user, password)
+                        main.post { web?.evaluateJavascript(MusicAssistantLogin.storeTokenJs(token), null) }
+                    }
                 } catch (e: Exception) {
                     main.post {
                         status.text = tr(R.string.music_login_failed, e.message ?: e.javaClass.simpleName)

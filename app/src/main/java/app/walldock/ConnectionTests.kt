@@ -53,7 +53,19 @@ object ConnectionTests {
                 when {
                     code in 200..299 -> {
                         val json = JSONObject(body)
-                        true to tr(R.string.test_immich_ok, json.optString("albumName"), json.optInt("assetCount"))
+                        // Le diaporama lit aussi la liste des photos et leurs miniatures : droits « asset.read » et « asset.view »
+                        val list = post("$base/api/search/metadata", key.trim(),
+                            JSONObject().put("albumIds", org.json.JSONArray().put(id)).put("type", "IMAGE").put("size", 1).toString())
+                        val first = if (list.first in 200..299) JSONObject(list.second).optJSONObject("assets")?.optJSONArray("items")?.optJSONObject(0)?.optString("id") else null
+                        val thumbnail = first?.let { get("$base/api/assets/$it/thumbnail?size=preview", key.trim()).first }
+                        when {
+                            list.first == 401 || list.first == 403 || thumbnail == 401 || thumbnail == 403 ->
+                                false to tr(R.string.test_failed, tr(R.string.photos_key_rights, if (list.first >= 400) list.first else thumbnail ?: 403))
+                            list.first !in 200..299 -> false to tr(R.string.test_failed, "recherche des photos : HTTP ${list.first}")
+                            first == null -> false to tr(R.string.test_failed, tr(R.string.test_immich_no_images))
+                            thumbnail != null && thumbnail !in 200..299 -> false to tr(R.string.test_failed, "miniature : HTTP $thumbnail")
+                            else -> true to tr(R.string.test_immich_ok, json.optString("albumName"), json.optInt("assetCount"))
+                        }
                     }
                     code == 401 || code == 403 -> false to tr(R.string.test_failed, tr(R.string.test_immich_key))
                     code == 400 || code == 404 -> false to tr(R.string.test_failed, tr(R.string.test_immich_album))
@@ -64,6 +76,25 @@ object ConnectionTests {
             }
             main.post { done(ok, message) }
         }.start()
+    }
+
+    private fun post(url: String, key: String, json: String): Pair<Int, String> {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 8_000
+            connection.readTimeout = 15_000
+            connection.requestMethod = "POST"
+            connection.doOutput = true
+            connection.setRequestProperty("x-api-key", key)
+            connection.setRequestProperty("Content-Type", "application/json")
+            connection.setRequestProperty("Accept", "application/json")
+            connection.outputStream.use { it.write(json.toByteArray()) }
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            return code to (stream?.bufferedReader()?.use { it.readText() } ?: "")
+        } finally {
+            connection.disconnect()
+        }
     }
 
     private fun get(url: String, key: String): Pair<Int, String> {

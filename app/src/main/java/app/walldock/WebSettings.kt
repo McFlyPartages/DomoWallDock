@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
  */
 object WebSettings {
 
-    enum class Kind { BOOL, INT, TEXT, SECRET, CHOICE, TIME, LINES, MULTI }
+    enum class Kind { BOOL, INT, TEXT, SECRET, CHOICE, TIME, LINES, MULTI, TEST }
 
     class Field(
         val id: String,
@@ -41,6 +41,8 @@ object WebSettings {
 
     /** Identifiants des champs pris en charge par la page web (hors réveils, traités à part). */
     const val ALARMS = "alarms"
+    /** Créneaux de l'écran de veille photos : liste complète sous cette clé, comme les réveils. */
+    const val PHOTO_SLOTS = "photo_slots"
 
     // ------------------------------------------------------------------ schéma
 
@@ -66,6 +68,11 @@ object WebSettings {
 
     private fun time(id: String, label: String, show: Pair<String, List<Any>>? = null, read: (Prefs) -> String, write: (Prefs, String) -> Unit) =
         Field(id, Kind.TIME, label, read, { p, v -> write(p, v as String) }, showIfId = show?.first, showIfValue = show?.second ?: emptyList())
+
+    /** Bouton « Tester » : rien à lire ni à écrire, [kind] dit quel test lancer (voir [WebTests]). */
+    private fun test(kind: String, label: Int, show: Pair<String, List<Any>>? = null) =
+        Field("test_$kind", Kind.TEST, tr(label), { null }, { _, _ -> }, hint = kind,
+            showIfId = show?.first, showIfValue = show?.second ?: emptyList())
 
     private fun serverFields(key: String, name: String, server: (Prefs) -> Prefs.Server): List<Field> = listOf(
         choice("${key}_access", tr(R.string.server_access),
@@ -119,12 +126,14 @@ object WebSettings {
             Section(tr(R.string.platform_ha), null, serverFields("ha", tr(R.string.platform_ha)) { it.ha } + listOf(
                 text("ha_user", tr(R.string.settings_ha_user), hint = "tablette", read = { it.haUser }, write = { p, v -> p.haUser = v }),
                 text("ha_password", tr(R.string.settings_password), secret = true, read = { it.haPassword }, write = { p, v -> p.haPassword = v }),
+                test("ha", R.string.settings_test_login),
                 text("ha_dashboard", tr(R.string.settings_dashboard_default), hint = tr(R.string.settings_ha_dashboard_hint),
                     read = { it.haDashboard }, write = { p, v -> p.haDashboard = v }),
             )),
             Section(tr(R.string.platform_gladys), tr(R.string.settings_autologin_help), serverFields("gladys", tr(R.string.platform_gladys)) { it.gladys } + listOf(
                 text("gladys_user", tr(R.string.settings_gladys_user), hint = "tablette@maison.fr", read = { it.gladysUser }, write = { p, v -> p.gladysUser = v }),
                 text("gladys_password", tr(R.string.settings_password), secret = true, read = { it.gladysPassword }, write = { p, v -> p.gladysPassword = v }),
+                test("gladys", R.string.settings_test_login),
                 text("gladys_dashboard", tr(R.string.settings_dashboard_default), hint = tr(R.string.settings_gladys_dashboard_hint),
                     read = { withoutFullscreen(it.gladysDashboard) },
                     write = { p, v ->
@@ -166,6 +175,9 @@ object WebSettings {
                 bool("standby_stay_awake", R.string.settings_standby_awake, R.string.settings_standby_awake_help,
                     show = "keep_screen_on" to listOf(true),
                     read = { it.standbyStayAwake }, write = { p, v -> p.standbyStayAwake = v }),
+                bool("standby_zero_brightness", R.string.settings_standby_zero, R.string.settings_standby_zero_help,
+                    show = "standby_stay_awake" to listOf(true),
+                    read = { it.standbyZeroBrightness }, write = { p, v -> p.standbyZeroBrightness = v }),
             )),
             Section(tr(R.string.settings_screensaver), null, listOf(
                 bool("screensaver_enabled", R.string.settings_screensaver_check, read = { it.screensaverEnabled }, write = { p, v -> p.screensaverEnabled = v }),
@@ -211,24 +223,22 @@ object WebSettings {
                 text("mqtt_user", tr(R.string.settings_mqtt_user), show = "mqtt_enabled" to listOf(true), read = { it.mqttUser }, write = { p, v -> p.mqttUser = v }),
                 text("mqtt_password", tr(R.string.settings_mqtt_password), secret = true, show = "mqtt_enabled" to listOf(true),
                     read = { it.mqttPassword }, write = { p, v -> p.mqttPassword = v }),
+                test("mqtt", R.string.test_mqtt, show = "mqtt_enabled" to listOf(true)),
             )),
             Section(tr(R.string.settings_photos_title), tr(R.string.photos_help), listOf(
                 text("immich_url", tr(R.string.photos_immich_url), read = { it.immichUrl }, write = { p, v -> p.immichUrl = v }),
                 text("immich_key", tr(R.string.photos_immich_key), secret = true, read = { it.immichKey }, write = { p, v -> p.immichKey = v }),
                 text("immich_album", tr(R.string.photos_immich_album), read = { it.immichAlbum }, write = { p, v -> p.immichAlbum = v }),
+                test("immich", R.string.test_immich),
                 int("photo_seconds", R.string.photos_seconds, 3, 600, read = { it.photoSeconds }, write = { p, v -> p.photoSeconds = v }),
-                bool("photo_schedule", R.string.photos_schedule, R.string.photos_schedule_help,
-                    read = { it.photoScheduleEnabled }, write = { p, v -> p.photoScheduleEnabled = v }),
-                Field("photo_days", Kind.MULTI, tr(R.string.photos_schedule_days), { it.photoDays }, { p, v -> p.photoDays = strings(v) },
-                    showIfId = "photo_schedule", showIfValue = listOf(true),
-                    choices = { PhotoSchedule.dayNames(WallDockApp.context.resources.configuration.locales[0]) }),
-                time("photo_from", tr(R.string.photos_schedule_from).trim(), show = "photo_schedule" to listOf(true),
-                    read = { it.photoFrom }, write = { p, v -> p.photoFrom = v }),
-                time("photo_to", tr(R.string.photos_schedule_to).trim(), show = "photo_schedule" to listOf(true),
-                    read = { it.photoTo }, write = { p, v -> p.photoTo = v }),
                 text("screensaver_url", tr(R.string.settings_saver_url), hint = tr(R.string.settings_saver_url_hint),
                     read = { it.screensaverUrl }, write = { p, v -> p.screensaverUrl = v }),
             )),
+            Section(tr(R.string.photos_schedule_title), tr(R.string.photos_schedule_help), listOf(
+                bool("photo_schedule", R.string.photos_schedule, read = { it.photoScheduleEnabled }, write = { p, v -> p.photoScheduleEnabled = v }),
+                bool("photo_screen_off", R.string.photos_screen_off, R.string.photos_screen_off_help, show = "photo_schedule" to listOf(true),
+                    read = { it.photoScreenOffOutside }, write = { p, v -> p.photoScreenOffOutside = v }),
+            ), custom = PHOTO_SLOTS),
         ))
 
         val servicesHa = Tab("services_ha", tr(R.string.settings_tab_services_ha), listOf(
@@ -243,6 +253,7 @@ object WebSettings {
                     read = { it.musicUser }, write = { p, v -> p.musicUser = v }),
                 text("music_password", tr(R.string.settings_music_password), secret = true, show = "music_use_ha_login" to listOf(false),
                     read = { it.musicPassword }, write = { p, v -> p.musicPassword = v }),
+                test("music", R.string.test_music_assistant),
             )),
             Section(tr(R.string.settings_ble_title), tr(R.string.settings_ble_help), listOf(
                 bool("ble_proxy_enabled", R.string.settings_ble_enable, read = { it.bleProxyEnabled }, write = { p, v -> p.bleProxyEnabled = v }),
@@ -327,8 +338,12 @@ object WebSettings {
         root.put("dayNames", JSONArray(tr(R.string.alarm_day_names).split(",")))
         root.put("sunriseMinutes", Alarms.SUNRISE_MINUTES)
         root.put(ALARMS, JSONArray(Alarms.list(context).map { alarmJson(it) }))
+        root.put("photoSlots", JSONArray(PhotoSchedule.slotsToJson(prefs.photoSlots)))
         root.put("labels", JSONObject()
             .put("alarmAdd", tr(R.string.alarm_add)).put("alarmEmpty", tr(R.string.alarm_empty))
+            .put("slotAdd", tr(R.string.photos_slot_add)).put("slotMax", tr(R.string.photos_slot_max))
+            .put("slotFrom", tr(R.string.photos_schedule_from).trim()).put("slotTo", tr(R.string.photos_schedule_to).trim())
+            .put("slotRemove", tr(R.string.photos_slot_remove))
             .put("alarmName", tr(R.string.alarm_name_hint)).put("alarmSunrise", tr(R.string.alarm_sunrise, Alarms.SUNRISE_MINUTES)))
         return root
     }
@@ -398,6 +413,7 @@ object WebSettings {
                 val array = raw as? JSONArray ?: bad()
                 (0 until array.length()).map { array.optString(it).trim() }.filter { it.isNotEmpty() }.also { if (it.size > 50) bad() }
             }
+            Kind.TEST -> bad()
             Kind.MULTI -> {
                 val array = raw as? JSONArray ?: bad()
                 val known = field.choices().map { it.first }.toSet()
@@ -453,7 +469,7 @@ object WebSettings {
         val coerced = LinkedHashMap<String, Any>()
         val keys = changes.keys().asSequence().toList()
         for (id in keys) {
-            if (id == ALARMS) continue
+            if (id == ALARMS || id == PHOTO_SLOTS) continue
             val field = fields[id]
             if (field == null) {
                 errors[id] = tr(R.string.web_err_value)
@@ -463,6 +479,16 @@ object WebSettings {
                 coerced[id] = coerce(field, changes.get(id).let { if (it === JSONObject.NULL) "" else it })
             } catch (e: IllegalArgumentException) {
                 errors[id] = e.message ?: tr(R.string.web_err_value)
+            }
+        }
+        var slots: List<PhotoSchedule.Slot>? = null
+        if (changes.has(PHOTO_SLOTS)) {
+            try {
+                slots = parseSlots(changes.getJSONArray(PHOTO_SLOTS))
+            } catch (e: IllegalArgumentException) {
+                errors[PHOTO_SLOTS] = e.message ?: tr(R.string.web_err_value)
+            } catch (e: Exception) {
+                errors[PHOTO_SLOTS] = tr(R.string.web_err_value)
             }
         }
         var alarms: List<Alarms.Alarm>? = null
@@ -497,6 +523,10 @@ object WebSettings {
                 changed.add(id)
             }
             if ("platform" in coerced) AppState.platformOverride = null
+            if (slots != null && slots != prefs.photoSlots) {
+                prefs.photoSlots = slots
+                changed.add(PHOTO_SLOTS)
+            }
             if (alarms != null) {
                 Alarms.save(context, alarms.sortedBy { it.hour * 60 + it.minute })
                 ApiService.instance?.reportNextAlarm()
@@ -505,6 +535,19 @@ object WebSettings {
             afterApply(context, prefs, changed.toSet(), before, warnings)
         }
         return Result(true, emptyMap(), warnings, changed)
+    }
+
+    private fun parseSlots(array: JSONArray): List<PhotoSchedule.Slot> {
+        if (array.length() > PhotoSchedule.MAX_SLOTS) throw IllegalArgumentException(tr(R.string.photos_slot_max))
+        return (0 until array.length()).map { i ->
+            val o = array.getJSONObject(i)
+            val daysArray = o.getJSONArray("days")
+            val days = (0 until daysArray.length()).map { daysArray.get(it).toString() }.distinct().sorted()
+            if (days.isEmpty() || days.any { it !in PhotoSchedule.ALL_DAYS }) throw IllegalArgumentException(tr(R.string.photos_slot_days))
+            val from = normalizeTime(o.getString("from")) ?: throw IllegalArgumentException(tr(R.string.web_err_time))
+            val to = normalizeTime(o.getString("to")) ?: throw IllegalArgumentException(tr(R.string.web_err_time))
+            PhotoSchedule.Slot(days, from, to)
+        }
     }
 
     private fun parseAlarms(array: JSONArray): List<Alarms.Alarm> {

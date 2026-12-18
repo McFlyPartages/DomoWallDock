@@ -105,15 +105,18 @@ class AutoLogin(private val prefs: Prefs, private val onError: (String) -> Unit)
     }
 
     /** Parcours de connexion de HA jusqu'au code d'autorisation (sans créer de jeton). */
-    private fun homeAssistantCode(origin: String, user: String, password: String): String {
-        val clientId = "$origin/"
-        val flow = postJson(
-            "$origin/auth/login_flow",
-            JSONObject()
-                .put("client_id", clientId)
-                .put("handler", org.json.JSONArray().put("homeassistant").put(JSONObject.NULL))
-                .put("redirect_uri", "$origin/?auth_callback=1")
-        )
+    private fun homeAssistantCode(
+        origin: String, user: String, password: String,
+        clientId: String = "$origin/", redirectUri: String = "$origin/?auth_callback=1",
+        codeChallenge: String? = null,
+    ): String {
+        val init = JSONObject()
+            .put("client_id", clientId)
+            .put("handler", org.json.JSONArray().put("homeassistant").put(JSONObject.NULL))
+            .put("redirect_uri", redirectUri)
+        // PKCE : Home Assistant lie le code au défi, et exige alors la preuve (code_verifier) à l'échange
+        if (!codeChallenge.isNullOrEmpty()) init.put("code_challenge", codeChallenge).put("code_challenge_method", "S256")
+        val flow = postJson("$origin/auth/login_flow", init)
         val flowId = flow.optString("flow_id")
         if (flowId.isEmpty()) throw IllegalStateException(tr(R.string.autologin_failed))
         val step = postJson(
@@ -126,6 +129,14 @@ class AutoLogin(private val prefs: Prefs, private val onError: (String) -> Unit)
         }
         return step.optString("result")
     }
+
+    /**
+     * Code d'autorisation de Home Assistant pour une autre appli (Music Assistant : « Connexion avec
+     * Home Assistant »). À appeler hors du fil principal. Même parcours que la page de connexion de HA.
+     */
+    fun authorizationCode(
+        origin: String, user: String, password: String, clientId: String, redirectUri: String, codeChallenge: String? = null,
+    ): String = homeAssistantCode(origin, user, password, clientId, redirectUri, codeChallenge)
 
     private fun homeAssistantScript(origin: String, user: String, password: String, target: String): String {
         val clientId = "$origin/"

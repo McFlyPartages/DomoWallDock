@@ -149,6 +149,8 @@ class ApiService : Service(), EsphomeServer.Handler {
             val seconds = prefs.motionOffSeconds
             if (seconds <= 0 || !prefs.motionEnabled || !prefs.motionWakesScreen) return
             if (!AppState.screenOn || !AppState.dashboardVisible) return
+            // Pendant un créneau photos, l'écran reste allumé même sans mouvement (option « écran selon les créneaux »)
+            if (PhotoSchedule.controlsScreen(prefs) && PhotoSchedule.allowedNow(prefs)) return
             val talking = jarvis?.state.let { it == Jarvis.State.LISTENING || it == Jarvis.State.THINKING || it == Jarvis.State.SPEAKING }
             if (alertOverlay.isShowing || cameraOverlay.isShowing || talking) return
             val now = android.os.SystemClock.elapsedRealtime()
@@ -364,16 +366,26 @@ class ApiService : Service(), EsphomeServer.Handler {
      * pendant la nuit reste possible.
      */
     private var lastNight: Boolean? = null
+    private var lastInSlot: Boolean? = null
     private val scheduleCheck = object : Runnable {
         override fun run() {
             checkAlarms()
             val prefs = Prefs(this@ApiService)
+            val bySlots = PhotoSchedule.controlsScreen(prefs)
             if (prefs.scheduleEnabled) {
                 val night = isNight(prefs.sleepTime, prefs.wakeTime)
-                if (night != null && lastNight != null && night != lastNight) setScreen(!night)
+                // Avec l'écran suivant les créneaux, la fin de la nuit n'allume pas l'écran hors d'un créneau
+                if (night != null && lastNight != null && night != lastNight && !(bySlots && !night && !PhotoSchedule.allowedNow(prefs))) setScreen(!night)
                 lastNight = night
             } else {
                 lastNight = null
+            }
+            if (bySlots) {
+                val inSlot = PhotoSchedule.allowedNow(prefs)
+                PhotoSchedule.screenChange(lastInSlot, inSlot)?.let { setScreen(it) }
+                lastInSlot = inSlot
+            } else {
+                lastInSlot = null
             }
             main.postDelayed(this, 20_000)
         }

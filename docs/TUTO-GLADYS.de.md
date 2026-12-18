@@ -146,8 +146,18 @@ Statt der Uhr kann der Bildschirmschoner Folgendes zeigen:
 - einen **Fotoordner** des Tablets;
 - eine **Gladys-Seite**, z. B. ein schlichtes Dashboard `/dashboard/bildschirmschoner` (sie hat Vorrang vor den Fotos).
 
+**Immich-API-Schlüssel (Mindestberechtigungen)**:
 
-Die Fotos lassen sich auf bestimmte **Tage** und **Zeiten** beschränken (Kästchen „Foto-Bildschirmschoner auf bestimmte Tage…“): außerhalb zeigt der Bildschirmschoner die Uhr auf Schwarz, der Bildschirm bleibt dunkel. Ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00).
+1. Öffnen Sie in Immich das Profilmenü (oben rechts) → **Kontoeinstellungen** → **API-Schlüssel** → **Neuer API-Schlüssel**.
+2. Geben Sie ihm einen Namen (z. B. `DomoWallDock`) und aktivieren Sie nur diese drei Berechtigungen:
+   - `album.read`: das Album lesen;
+   - `asset.read`: die Fotos des Albums auflisten;
+   - `asset.view`: die Vorschaubilder anzeigen.
+3. Bestätigen und **den Schlüssel sofort kopieren**: Immich zeigt ihn nur einmal an.
+
+Mit `album.read` allein ist das Album lesbar, aber es erscheint kein Foto: **Immich testen** prüft alle drei Berechtigungen und nennt die fehlende. **Album-Link**: Album in Immich öffnen und die Adresse der Seite kopieren (`…/albums/` und eine Kennung); die Kennung allein funktioniert auch.
+
+Die Fotos lassen sich auf bestimmte **Tage** und **Zeiten** beschränken (Kästchen „Foto-Bildschirmschoner auf bestimmte Tage…“): außerhalb zeigt der Bildschirmschoner die Uhr auf Schwarz, der Bildschirm bleibt dunkel. Ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00). Sie können **mehrere Zeiträume** hinzufügen, jeweils mit eigenen Tagen und Zeiten (z. B. 7–9 und 18–22 Uhr werktags, 10–23 Uhr am Wochenende). Mit der Option **„Bildschirm außerhalb der Zeiträume aus, währenddessen an“** schaltet sich der Bildschirm am Ende eines Zeitraums aus, zu Beginn des nächsten wieder ein und wird während eines Zeitraums nicht mangels Bewegung ausgeschaltet (außerhalb weckt ihn eine Berührung oder Bewegung).
 
 ---
 
@@ -170,7 +180,7 @@ Wählst du Gladys, wählt die App den **Bluetooth-Proxy** und den Sprachassisten
 
 ### Statt des Standbys erscheint der Android-Bildschirmschoner
 
-Ab Version 0.29.1 „Bildschirm eingeschaltet lassen“ und „Standby, ohne Android einschlafen zu lassen“ aktiviert lassen (Reiter „Allgemein“): Es ist weder eine Android-Einstellung noch ADB nötig. Im Standby bleibt der Bildschirm schwarz bei minimaler Helligkeit; bei einem LCD bleibt eine schwache Hintergrundbeleuchtung. Wenn Sie die Ein-/Aus-Taste drücken, schläft Android trotzdem ein.
+Ab Version 0.29.1 „Bildschirm eingeschaltet lassen“ und „Standby, ohne Android einschlafen zu lassen“ aktiviert lassen (Reiter „Allgemein“): Es ist weder eine Android-Einstellung noch ADB nötig. Im Standby bleibt der Bildschirm schwarz bei minimaler Helligkeit; bei einem LCD bleibt eine schwache Hintergrundbeleuchtung. Wenn Sie die Ein-/Aus-Taste drücken, schläft Android trotzdem ein. Für ein dunkleres Schwarz zusätzlich **„Standby in Schwarz: Helligkeit 0“** aktivieren: Bei vielen Tablets geht die Hintergrundbeleuchtung aus, ohne das Aufwecken per Berührung, Bewegung oder Befehl zu verlieren.
 
 ### Einblenden über anderen Apps („Über anderen Apps einblenden“) verweigert
 

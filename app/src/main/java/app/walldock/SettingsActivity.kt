@@ -69,6 +69,7 @@ class SettingsActivity : Activity() {
     private lateinit var bootCheck: CheckBox
     private lateinit var keepOnCheck: CheckBox
     private lateinit var standbyAwakeCheck: CheckBox
+    private lateinit var standbyZeroCheck: CheckBox
     private lateinit var listenOffCheck: CheckBox
     private lateinit var sendspinCheck: CheckBox
     private lateinit var musicUrlField: EditText
@@ -78,9 +79,10 @@ class SettingsActivity : Activity() {
     private lateinit var musicPasswordField: EditText
     private lateinit var photoScheduleCheck: CheckBox
     private lateinit var photoSchedulePanel: LinearLayout
-    private val photoDayChecks = LinkedHashMap<String, CheckBox>()
-    private lateinit var photoFromField: TextView
-    private lateinit var photoToField: TextView
+    private lateinit var photoSlotsBox: LinearLayout
+    private lateinit var photoOffCheck: CheckBox
+    private class SlotRow(val view: View, val days: Map<String, CheckBox>, val from: TextView, val to: TextView)
+    private val photoSlotRows = ArrayList<SlotRow>()
     private lateinit var calendarCheck: CheckBox
     private lateinit var scheduleCheck: CheckBox
     private lateinit var sleepField: TextView
@@ -307,6 +309,12 @@ class SettingsActivity : Activity() {
         standbyAwakeCheck.isChecked = prefs.standbyStayAwake
         column.addView(standbyAwakeCheck)
         column.addView(label(tr(R.string.settings_standby_awake_help)))
+        standbyZeroCheck = CheckBox(this)
+        standbyZeroCheck.text = tr(R.string.settings_standby_zero)
+        standbyZeroCheck.setTextColor(Color.WHITE)
+        standbyZeroCheck.isChecked = prefs.standbyZeroBrightness
+        column.addView(standbyZeroCheck)
+        column.addView(label(tr(R.string.settings_standby_zero_help)))
 
         // Écran de veille : activation et délai (son contenu est dans les services)
         column.addView(heading(tr(R.string.settings_screensaver), 18f))
@@ -526,35 +534,25 @@ class SettingsActivity : Activity() {
         column.addView(label(tr(R.string.photos_schedule_help)))
         photoSchedulePanel = LinearLayout(this)
         photoSchedulePanel.orientation = LinearLayout.VERTICAL
-        val days = LinearLayout(this)
-        days.orientation = LinearLayout.HORIZONTAL
-        val locale = resources.configuration.locales[0]
-        for ((iso, name) in PhotoSchedule.dayNames(locale)) {
-            val box = CheckBox(this)
-            box.text = name
-            box.setTextColor(Color.WHITE)
-            box.isChecked = iso in prefs.photoDays
-            photoDayChecks[iso] = box
-            days.addView(box, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        }
-        photoSchedulePanel.addView(days)
-        val hours = LinearLayout(this)
-        hours.orientation = LinearLayout.HORIZONTAL
-        hours.gravity = Gravity.CENTER_VERTICAL
-        photoFromField = timeButton(prefs.photoFrom)
-        photoToField = timeButton(prefs.photoTo)
-        val fromLabel = label(tr(R.string.photos_schedule_from))
-        fromLabel.setPadding(0, fromLabel.paddingTop, dp(4), fromLabel.paddingBottom)
-        hours.addView(fromLabel)
-        hours.addView(photoFromField, LinearLayout.LayoutParams(dp(96), WRAP_CONTENT))
-        val toLabel = label(tr(R.string.photos_schedule_to))
-        toLabel.setPadding(dp(24), toLabel.paddingTop, dp(4), toLabel.paddingBottom)
-        hours.addView(toLabel)
-        hours.addView(photoToField, LinearLayout.LayoutParams(dp(96), WRAP_CONTENT))
-        photoSchedulePanel.addView(hours)
+        photoSlotsBox = LinearLayout(this)
+        photoSlotsBox.orientation = LinearLayout.VERTICAL
+        photoSchedulePanel.addView(photoSlotsBox)
+        prefs.photoSlots.ifEmpty { listOf(PhotoSchedule.DEFAULT_SLOT) }.forEach { addPhotoSlot(it) }
+        photoSchedulePanel.addView(button("+ " + tr(R.string.photos_slot_add)) {
+            if (photoSlotRows.size >= PhotoSchedule.MAX_SLOTS) toast(tr(R.string.photos_slot_max)) else addPhotoSlot(PhotoSchedule.DEFAULT_SLOT)
+        })
+        photoOffCheck = CheckBox(this)
+        photoOffCheck.text = tr(R.string.photos_screen_off)
+        photoOffCheck.setTextColor(Color.WHITE)
+        photoOffCheck.isChecked = prefs.photoScreenOffOutside
+        photoSchedulePanel.addView(photoOffCheck)
+        photoSchedulePanel.addView(label(tr(R.string.photos_screen_off_help)))
         column.addView(photoSchedulePanel)
         photoSchedulePanel.visibility = if (photoScheduleCheck.isChecked) View.VISIBLE else View.GONE
-        photoScheduleCheck.setOnCheckedChangeListener { _, checked -> photoSchedulePanel.visibility = if (checked) View.VISIBLE else View.GONE }
+        photoScheduleCheck.setOnCheckedChangeListener { _, checked ->
+            photoSchedulePanel.visibility = if (checked) View.VISIBLE else View.GONE
+            if (checked && photoSlotRows.isEmpty()) addPhotoSlot(PhotoSchedule.DEFAULT_SLOT)
+        }
         column.addView(label(tr(R.string.settings_saver_url)))
         saverUrlField = field(prefs.screensaverUrl, tr(R.string.settings_saver_url_hint), InputType.TYPE_TEXT_VARIATION_URI)
         column.addView(saverUrlField)
@@ -998,6 +996,7 @@ class SettingsActivity : Activity() {
                 prefs.startOnBoot = bootCheck.isChecked
                 prefs.keepScreenOn = keepOnCheck.isChecked
                 prefs.standbyStayAwake = standbyAwakeCheck.isChecked
+                prefs.standbyZeroBrightness = standbyZeroCheck.isChecked
                 prefs.listenScreenOff = listenOffCheck.isChecked
                 prefs.sendspinEnabled = sendspinCheck.isChecked
                 prefs.musicAssistantUrl = musicUrlField.text.toString()
@@ -1005,9 +1004,14 @@ class SettingsActivity : Activity() {
                 prefs.musicUser = musicUserField.text.toString()
                 prefs.musicPassword = musicPasswordField.text.toString()
                 prefs.photoScheduleEnabled = photoScheduleCheck.isChecked
-                prefs.photoDays = photoDayChecks.filterValues { it.isChecked }.keys.toList()
-                photoFromField.text.toString().trim().let { if (PhotoSchedule.minutes(it) != null) prefs.photoFrom = it }
-                photoToField.text.toString().trim().let { if (PhotoSchedule.minutes(it) != null) prefs.photoTo = it }
+                prefs.photoScreenOffOutside = photoOffCheck.isChecked
+                prefs.photoSlots = photoSlotRows.mapNotNull { row ->
+                    val days = row.days.filterValues { it.isChecked }.keys.toList()
+                    val from = row.from.text.toString().trim()
+                    val to = row.to.text.toString().trim()
+                    if (days.isEmpty() || PhotoSchedule.minutes(from) == null || PhotoSchedule.minutes(to) == null) null
+                    else PhotoSchedule.Slot(days, from, to)
+                }
                 ApiService.instance?.applySendspin()
                 prefs.calendarInDock = calendarCheck.isChecked
                 prefs.scheduleEnabled = scheduleCheck.isChecked
@@ -1210,6 +1214,53 @@ class SettingsActivity : Activity() {
         view.orientation = LinearLayout.VERTICAL
         view.setPadding(dp(16), dp(4), dp(16), dp(16))
         return view
+    }
+
+    /** Une ligne de créneau : jours de la semaine, heures de début et de fin, bouton pour la retirer. */
+    private fun addPhotoSlot(slot: PhotoSchedule.Slot) {
+        val card = LinearLayout(this)
+        card.orientation = LinearLayout.VERTICAL
+        card.setPadding(0, dp(8), 0, dp(8))
+        val days = LinkedHashMap<String, CheckBox>()
+        val daysRow = LinearLayout(this)
+        daysRow.orientation = LinearLayout.HORIZONTAL
+        for ((iso, name) in PhotoSchedule.dayNames(resources.configuration.locales[0])) {
+            val box = CheckBox(this)
+            box.text = name
+            box.setTextColor(Color.WHITE)
+            box.isChecked = iso in slot.days
+            days[iso] = box
+            daysRow.addView(box, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        }
+        card.addView(daysRow)
+        val hours = LinearLayout(this)
+        hours.orientation = LinearLayout.HORIZONTAL
+        hours.gravity = Gravity.CENTER_VERTICAL
+        val from = timeButton(slot.from)
+        val to = timeButton(slot.to)
+        val fromLabel = label(tr(R.string.photos_schedule_from))
+        fromLabel.setPadding(0, fromLabel.paddingTop, dp(4), fromLabel.paddingBottom)
+        hours.addView(fromLabel)
+        hours.addView(from, LinearLayout.LayoutParams(dp(96), WRAP_CONTENT))
+        val toLabel = label(tr(R.string.photos_schedule_to))
+        toLabel.setPadding(dp(24), toLabel.paddingTop, dp(4), toLabel.paddingBottom)
+        hours.addView(toLabel)
+        hours.addView(to, LinearLayout.LayoutParams(dp(96), WRAP_CONTENT))
+        val row = SlotRow(card, days, from, to)
+        val remove = TextView(this)
+        remove.text = "✕"
+        remove.textSize = 20f
+        remove.setTextColor(0xFF3FD4FF.toInt())
+        remove.setPadding(dp(24), dp(8), dp(8), dp(8))
+        remove.contentDescription = tr(R.string.photos_slot_remove)
+        remove.setOnClickListener {
+            photoSlotsBox.removeView(card)
+            photoSlotRows.remove(row)
+        }
+        hours.addView(remove)
+        card.addView(hours)
+        photoSlotsBox.addView(card)
+        photoSlotRows.add(row)
     }
 
     private val loginTester by lazy { AutoLogin(prefs) {} }
