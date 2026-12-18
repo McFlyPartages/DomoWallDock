@@ -452,4 +452,6 @@
     <string name="photos_slot_days">Choisissez au moins un jour dans chaque créneau</string>
     <string name="photos_screen_off">Écran éteint hors des créneaux, allumé pendant</string>
     <string name="photos_screen_off_help">Hors des créneaux l’écran est éteint (un toucher ou un mouvement le rallume, puis il s’éteint de nouveau après le délai sans mouvement). Pendant un créneau il reste allumé sur les photos, même sans mouvement. Demande que l’écran de veille soit activé. Avec « Écran éteint chaque nuit », le réveil du matin n’allume pas l’écran hors d’un créneau.</string>
+    <string name="settings_standby_zero">Veille en noir complet : luminosité 0</string>
+    <string name="settings_standby_zero_help">Demande à Android une luminosité de 0 quand l’écran est « éteint » : sur beaucoup de tablettes le rétroéclairage se coupe entièrement, et l’écran se rallume toujours au toucher, au mouvement ou sur commande. Sur d’autres, 0 revient au minimum et rien ne change. Utilisé seulement avec l’option ci-dessus.</string>
 </resources>

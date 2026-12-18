@@ -638,7 +638,7 @@ class MainActivity : Activity(), DashboardController {
         } else {
             // Écran noir au minimum de luminosité
             blackCover.visibility = View.VISIBLE
-            params.screenBrightness = 0.01f
+            params.screenBrightness = prefs.standbyBrightness
         }
         window.attributes = params
         // Si Android s'endort pendant la veille, il peut afficher son propre écran de veille à la place
