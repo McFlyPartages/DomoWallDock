@@ -8,7 +8,7 @@
     <string name="settings_pin">Admin code (at least 4 digits)</string>
     <string name="settings_return_delay">Back to the dashboard after (seconds of inactivity)</string>
     <string name="settings_screensaver">Screensaver</string>
-    <string name="settings_screensaver_check">Show a clock on a black background after a while without touching the screen</string>
+    <string name="settings_screensaver_check">Turn on the screensaver (clock, photos or a page) after a while without touching the screen</string>
     <string name="settings_screensaver_delay">Delay before the screensaver (seconds)</string>
     <string name="settings_handle">Dock handle</string>
     <string name="handle_bottom_right">Bottom right</string>
