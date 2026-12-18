@@ -351,5 +351,8 @@ class WebSettingsTest {
             assertTrue(url, page.contains("href=\"$url\""))
         }
         assertTrue(page.contains("noopener"))
+        // Boutons de la barre : des icônes, avec leur nom en infobulle
+        assertTrue(page.contains("Récupérer les réglages de la tablette"))
+        assertTrue(page.contains("""<button class="icon" id="reload" """.trim()))
     }
 }
