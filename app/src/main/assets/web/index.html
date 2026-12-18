@@ -37,6 +37,9 @@
   textarea { min-height: 80px; resize: vertical; }
   .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
   .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .testresult { margin-top: 6px; white-space: pre-line; font-size: 14px; color: var(--muted); }
+  .testresult.ok { color: #3fb950; }
+  .testresult.bad { color: var(--bad); }
   .secret { display: flex; gap: 6px; }
   .secret button { flex: none; }
   button { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
@@ -91,25 +94,25 @@
 
   // ---- Textes de la page (les libellés des réglages viennent de la tablette, dans sa langue) ----
   var I18N = {
-    fr: { code: "Code d'accès", enter: "Entrer", loginHelp: "Saisissez le code d'accès affiché dans les réglages de la tablette (Services → Réglages à distance).",
+    fr: { testing: "Test en cours…", code: "Code d'accès", enter: "Entrer", loginHelp: "Saisissez le code d'accès affiché dans les réglages de la tablette (Services → Réglages à distance).",
       save: "Enregistrer", reload: "Recharger", logout: "Quitter", saved: "Réglages enregistrés", nothing: "Aucune modification",
       unsaved: "Modifications non enregistrées", badCode: "Code d'accès refusé", locked: "Trop d'essais : réessayez dans une minute",
       unreachable: "Tablette injoignable", fix: "Corrigez les champs en rouge", setSecret: "défini — saisir pour changer", emptySecret: "non défini",
       clear: "Effacer", show: "Afficher", filter: "Filtrer…", on: "Activé", linesHelp: "Une entrée par ligne", day: "Jours (aucun = une seule fois)",
       discard: "Abandonner les modifications non enregistrées ?" },
-    en: { code: "Access code", enter: "Sign in", loginHelp: "Enter the access code shown in the tablet settings (Services → Remote settings).",
+    en: { testing: "Testing…", code: "Access code", enter: "Sign in", loginHelp: "Enter the access code shown in the tablet settings (Services → Remote settings).",
       save: "Save", reload: "Reload", logout: "Sign out", saved: "Settings saved", nothing: "No changes",
       unsaved: "Unsaved changes", badCode: "Access code refused", locked: "Too many attempts: try again in a minute",
       unreachable: "Tablet unreachable", fix: "Fix the fields in red", setSecret: "set — type to change", emptySecret: "not set",
       clear: "Clear", show: "Show", filter: "Filter…", on: "On", linesHelp: "One entry per line", day: "Days (none = one time only)",
       discard: "Discard unsaved changes?" },
-    de: { code: "Zugangscode", enter: "Anmelden", loginHelp: "Geben Sie den Zugangscode ein, der in den Tablet-Einstellungen steht (Dienste → Fernzugriff).",
+    de: { testing: "Test läuft…", code: "Zugangscode", enter: "Anmelden", loginHelp: "Geben Sie den Zugangscode ein, der in den Tablet-Einstellungen steht (Dienste → Fernzugriff).",
       save: "Speichern", reload: "Neu laden", logout: "Abmelden", saved: "Einstellungen gespeichert", nothing: "Keine Änderungen",
       unsaved: "Nicht gespeicherte Änderungen", badCode: "Zugangscode abgelehnt", locked: "Zu viele Versuche: in einer Minute erneut versuchen",
       unreachable: "Tablet nicht erreichbar", fix: "Rot markierte Felder korrigieren", setSecret: "gesetzt — zum Ändern eingeben", emptySecret: "nicht gesetzt",
       clear: "Löschen", show: "Anzeigen", filter: "Filtern…", on: "An", linesHelp: "Ein Eintrag pro Zeile", day: "Tage (keiner = einmalig)",
       discard: "Nicht gespeicherte Änderungen verwerfen?" },
-    es: { code: "Código de acceso", enter: "Entrar", loginHelp: "Introduzca el código de acceso que aparece en los ajustes de la tableta (Servicios → Ajustes remotos).",
+    es: { testing: "Prueba en curso…", code: "Código de acceso", enter: "Entrar", loginHelp: "Introduzca el código de acceso que aparece en los ajustes de la tableta (Servicios → Ajustes remotos).",
       save: "Guardar", reload: "Recargar", logout: "Salir", saved: "Ajustes guardados", nothing: "Sin cambios",
       unsaved: "Cambios sin guardar", badCode: "Código de acceso rechazado", locked: "Demasiados intentos: inténtelo de nuevo en un minuto",
       unreachable: "Tableta inaccesible", fix: "Corrija los campos en rojo", setSecret: "definido — escriba para cambiar", emptySecret: "sin definir",
@@ -258,8 +261,47 @@
     updateVisibility();
   }
 
+  var testResults = {};     // type de test → {ok, message} (gardé quand la page est redessinée)
+
+  function paintTest(kind) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-test="' + kind + '"]'), function (box) {
+      var r = testResults[kind];
+      box.textContent = r ? r.message : "";
+      box.className = "testresult " + (r ? (r.ok ? "ok" : "bad") : "");
+    });
+  }
+
+  function runTest(f, button) {
+    var kind = f.hint;
+    testResults[kind] = { ok: true, message: T.testing };
+    paintTest(kind);
+    button.disabled = true;
+    // Le test porte sur les réglages enregistrés : les modifications en cours sont enregistrées d'abord
+    var before = isDirty() ? save() : Promise.resolve(true);
+    before.then(function (saved) {
+      if (!saved) { delete testResults[kind]; paintTest(kind); return; }
+      return fetch("/api/test", { method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: kind }) }).then(function (r) {
+        if (r.status === 401) { showLogin(T.badCode); return; }
+        if (r.status === 429) { testResults[kind] = { ok: false, message: T.locked }; paintTest(kind); return; }
+        return r.json().then(function (j) { testResults[kind] = { ok: !!j.ok, message: j.message || j.error || "?" }; paintTest(kind); });
+      });
+    }).catch(function () { testResults[kind] = { ok: false, message: T.unreachable }; paintTest(kind); })
+      .then(function () { button.disabled = false; });
+  }
+
   function renderField(f) {
     var row = el("div", { "class": "field", "data-id": f.id });
+    if (f.kind === "test") {
+      var run = el("button", { type: "button", text: f.label });
+      var box = el("div", { "class": "testresult", "data-test": f.hint });
+      run.addEventListener("click", function () { runTest(f, run); });
+      row.appendChild(run);
+      row.appendChild(box);
+      fieldRows[f.id] = { row: row, def: f };
+      setTimeout(function () { paintTest(f.hint); }, 0);
+      return row;
+    }
     var input;
     var labelFor = "f_" + f.id;
     if (f.kind === "bool") {
@@ -356,6 +398,7 @@
     if (!item) return false;
     item.row.classList.toggle("invalid", !!message);
     var box = item.row.querySelector(".err");
+    if (!box) return true;   // bouton de test : pas de message d'erreur
     box.textContent = message || "";
     box.classList.toggle("hidden", !message);
     return true;
@@ -419,17 +462,17 @@
       changes[id] = v;
     });
     if (alarmsTouched) changes.alarms = alarms;
-    if (!Object.keys(changes).length) { toast(T.nothing); return; }
+    if (!Object.keys(changes).length) { toast(T.nothing); return Promise.resolve(true); }
     Object.keys(fieldRows).forEach(function (id) { setError(id, ""); });
     $("save").disabled = true;
-    request("POST", changes).then(function (res) {
+    return request("POST", changes).then(function (res) {
       $("save").disabled = false;
-      if (res.status === 401) { showLogin(T.badCode); return; }
+      if (res.status === 401) { showLogin(T.badCode); return false; }
       if (res.status === 200 && res.json.ok) {
         var warnings = (res.json.warnings || []);
         load(false);
         toast(T.saved + (warnings.length ? " — " + warnings.join(" · ") : ""), false);
-        return;
+        return true;
       }
       var errors = res.json.errors || {};
       var first = null, orphan = [];
@@ -445,7 +488,8 @@
       }
       toast(T.fix + (orphan.length ? " — " + orphan.join(" · ") : ""), true);
       if (first && fieldRows[first]) fieldRows[first].row.scrollIntoView({ block: "center", behavior: "smooth" });
-    }).catch(function () { $("save").disabled = false; toast(T.unreachable, true); });
+      return false;
+    }).catch(function () { $("save").disabled = false; toast(T.unreachable, true); return false; });
   }
 
   window.addEventListener("beforeunload", function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ""; } });

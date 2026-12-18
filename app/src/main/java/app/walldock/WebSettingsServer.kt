@@ -118,24 +118,45 @@ class WebSettingsServer(
                 reply(out, 200, "text/html; charset=utf-8", page, head = request.method == "HEAD")
             }
             path == "/api/settings" -> api(out, client, request)
+            path == "/api/test" -> test(out, client, request)
             else -> reply(out, 404, "text/plain", "404 Not Found\n".toByteArray())
         }
     }
 
-    private fun api(out: OutputStream, client: Socket, request: Request) {
+    /** Vérifie le code d'accès (et le blocage après échecs) ; répond et renvoie faux sinon. */
+    private fun authorized(out: OutputStream, client: Socket, request: Request): Boolean {
         val ip = client.inetAddress?.hostAddress ?: "?"
         if (blocked(ip)) {
             reply(out, 429, "application/json", error("too many attempts"), extra = "Retry-After: $LOCK_SECONDS\r\n")
-            return
+            return false
         }
         val given = (request.headers["authorization"] ?: "").removePrefix("Bearer ").trim()
         val expected = token()
         if (expected.isEmpty() || !sameToken(given, expected)) {
             registerFailure(ip)
             reply(out, 401, "application/json", error("unauthorized"))
-            return
+            return false
         }
         failures.remove(ip)
+        return true
+    }
+
+    /** POST /api/test {"kind": "ha|gladys|mqtt|immich|music"} : teste les réglages enregistrés. */
+    private fun test(out: OutputStream, client: Socket, request: Request) {
+        if (!authorized(out, client, request)) return
+        if (request.method != "POST") return reply(out, 405, "application/json", error("method not allowed"))
+        val kind = try {
+            JSONObject(String(request.body, Charsets.UTF_8)).optString("kind")
+        } catch (e: Exception) {
+            return reply(out, 400, "application/json", error("invalid json"))
+        }
+        if (kind !in WebTests.KINDS) return reply(out, 400, "application/json", error("unknown test"))
+        val result = WebTests.run(context, kind)
+        reply(out, 200, "application/json", JSONObject().put("ok", result.ok).put("message", result.message).toString().toByteArray())
+    }
+
+    private fun api(out: OutputStream, client: Socket, request: Request) {
+        if (!authorized(out, client, request)) return
         when (request.method) {
             "GET" -> reply(out, 200, "application/json", WebSettings.snapshot(context).toString().toByteArray())
             "POST" -> {
