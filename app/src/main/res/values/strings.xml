@@ -433,7 +433,7 @@
     <string name="settings_music_password">Music Assistant password</string>
     <string name="music_login_failed">Automatic sign-in refused: %1$s</string>
     <string name="photos_schedule">Limit the photo screensaver to some days and hours</string>
-    <string name="photos_schedule_help">Outside these slots the screensaver shows the clock on black instead of the photos, so the screen stays dark. A slot may cross midnight (e.g. 20:00 to 07:00).</string>
+    <string name="photos_schedule_help">Outside the slots the screensaver shows the clock on black instead of the photos, so the screen stays dark. Add as many slots as you like, each with its days and hours; a slot may cross midnight (e.g. 20:00 to 07:00).</string>
     <string name="photos_schedule_days">Days</string>
     <string name="photos_schedule_from">Photos from </string>
     <string name="photos_schedule_to">  to </string>
@@ -446,4 +446,9 @@
     <string name="music_test_ok_builtin">✅ Music Assistant accepted the account: it will sign in by itself.</string>
     <string name="web_testing">Testing…</string>
     <string name="web_test_help">Test uses the saved settings (unsaved changes are saved first).</string>
+    <string name="photos_schedule_title">Photo screensaver: days and hours</string>
+    <string name="photos_slot_add">Add a slot</string>
+    <string name="photos_slot_remove">Remove this slot</string>
+    <string name="photos_slot_max">20 slots at most</string>
+    <string name="photos_slot_days">Pick at least one day in each slot</string>
 </resources>

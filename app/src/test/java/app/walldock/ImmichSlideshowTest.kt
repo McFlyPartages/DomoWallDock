@@ -121,4 +121,21 @@ class ImmichSlideshowTest {
         assertNotNull("aucune image affichée ; requêtes : $requests", shownImage(container))
         slideshow.stop()
     }
+
+    @Test fun theSlideshowKeepsGoingPastFifteenPhotos() {
+        albumWithAssets = true
+        val (container, slideshow) = runSlideshow()
+        assertNotNull(shownImage(container))
+        // 60 photos de suite (3 s chacune) : le diaporama ne doit ni s'arrêter ni vider l'écran
+        repeat(60) {
+            ShadowLooper.idleMainLooper(4, java.util.concurrent.TimeUnit.SECONDS)
+            Thread.sleep(40)
+            ShadowLooper.idleMainLooper()
+        }
+        val thumbnails = requests.count { it.contains("/thumbnail") }
+        assertEquals(true, slideshow.isRunning)
+        assertNotNull("écran vide après $thumbnails photos", shownImage(container))
+        assertEquals("photos chargées : $thumbnails", true, thumbnails >= 40)
+        slideshow.stop()
+    }
 }

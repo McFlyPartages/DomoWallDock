@@ -59,9 +59,7 @@ class PhotoScheduleTest {
 
     @Test fun enabledScheduleUsesCalendar() {
         prefs.photoScheduleEnabled = true
-        prefs.photoDays = listOf("1") // lundi
-        prefs.photoFrom = "08:00"
-        prefs.photoTo = "22:00"
+        prefs.photoSlots = listOf(PhotoSchedule.Slot(listOf("1"), "08:00", "22:00")) // lundi
         fun at(year: Int, month: Int, day: Int, h: Int) = java.util.Calendar.getInstance().apply { set(year, month, day, h, 0, 0) }
         assertTrue(PhotoSchedule.allowedNow(prefs, at(2026, java.util.Calendar.DECEMBER, 14, 10))) // lundi
         assertFalse(PhotoSchedule.allowedNow(prefs, at(2026, java.util.Calendar.DECEMBER, 15, 10))) // mardi
@@ -75,9 +73,48 @@ class PhotoScheduleTest {
         assertTrue(names[6].second.startsWith("dim"))
     }
 
-    @Test fun daysAreStoredSortedAndFiltered() {
-        prefs.photoDays = listOf("7", "x", "1", "1")
-        assertEquals(listOf("1", "7"), prefs.photoDays)
+    @Test fun severalSlotsAreAnyOf() {
+        val slots = listOf(
+            PhotoSchedule.Slot(listOf("1", "2", "3", "4", "5"), "07:00", "09:00"),   // semaine, matin
+            PhotoSchedule.Slot(listOf("1", "2", "3", "4", "5"), "18:00", "22:00"),   // semaine, soir
+            PhotoSchedule.Slot(listOf("6", "7"), "10:00", "23:00"),                  // week-end
+        )
+        assertTrue(PhotoSchedule.isActive(slots, 2, min(8)))
+        assertFalse(PhotoSchedule.isActive(slots, 2, min(12)))
+        assertTrue(PhotoSchedule.isActive(slots, 2, min(19)))
+        assertFalse(PhotoSchedule.isActive(slots, 6, min(9)))
+        assertTrue(PhotoSchedule.isActive(slots, 6, min(12)))
+        assertTrue("liste vide : pas de limite", PhotoSchedule.isActive(emptyList(), 3, min(3)))
+    }
+
+    @Test fun slotsAreStoredAndReadBack() {
+        prefs.photoSlots = listOf(PhotoSchedule.Slot(listOf("7", "1", "1"), "08:00", "12:00"), PhotoSchedule.Slot(listOf("3"), "20:00", "02:00"))
+        // les jours sont triés, dédoublonnés : lus tels quels après un aller-retour
+        assertEquals(listOf("1", "7"), PhotoSchedule.slotsFromJson(PhotoSchedule.slotsToJson(prefs.photoSlots)).first().days.sorted())
+        assertEquals(2, prefs.photoSlots.size)
+        assertEquals("20:00", prefs.photoSlots[1].from)
+    }
+
+    @Test fun unreadableSlotsAreDropped() {
+        val json = """[{"days":[],"from":"08:00","to":"09:00"},{"days":["1"],"from":"25:00","to":"09:00"},{"days":["2","x"],"from":"8h30","to":"9:00"}]"""
+        val slots = PhotoSchedule.slotsFromJson(json)
+        assertEquals(1, slots.size)
+        assertEquals(listOf("2"), slots[0].days)
+        assertEquals(emptyList<PhotoSchedule.Slot>(), PhotoSchedule.slotsFromJson("pas du json"))
+    }
+
+    @Test fun theOldSingleSlotIsTakenOver() {
+        val app = RuntimeEnvironment.getApplication()
+        app.getSharedPreferences("walldock", Context.MODE_PRIVATE).edit()
+            .putString("photo_days", "1,2,3").putString("photo_from", "09:00").putString("photo_to", "17:30").commit()
+        assertEquals(listOf(PhotoSchedule.Slot(listOf("1", "2", "3"), "09:00", "17:30")), Prefs(app).photoSlots)
+        // une fois la nouvelle liste écrite, l'ancienne n'est plus lue
+        Prefs(app).photoSlots = emptyList()
+        assertEquals(emptyList<PhotoSchedule.Slot>(), Prefs(app).photoSlots)
+    }
+
+    @Test fun defaultWithoutAnySetting() {
+        assertEquals(listOf(PhotoSchedule.DEFAULT_SLOT), prefs.photoSlots)
     }
 
     @Test fun musicLoginUsesHomeAssistantOrOwnCredentials() {

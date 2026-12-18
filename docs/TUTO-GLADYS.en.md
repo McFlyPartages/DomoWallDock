@@ -157,7 +157,7 @@ Instead of the clock, the screensaver can show:
 
 With `album.read` alone the album is readable but no photo shows up: **Test Immich** checks all three permissions and tells you which one is missing. **Album link**: open the album in Immich and copy the page address (`…/albums/` followed by an identifier); the identifier alone works too.
 
-Photos can be limited to some **days** and **hours** (“Limit the photo screensaver…” box): outside them the screensaver shows the clock on black, so the screen stays dark. A slot may cross midnight (e.g. 20:00 to 07:00).
+Photos can be limited to some **days** and **hours** (“Limit the photo screensaver…” box): outside them the screensaver shows the clock on black, so the screen stays dark. A slot may cross midnight (e.g. 20:00 to 07:00). You can add **several slots**, each with its own days and hours (for example 7–9 and 18–22 on weekdays, 10–23 at weekends).
 
 ---
 
