@@ -104,4 +104,18 @@ class PhotoScheduleTest {
             assertEquals("Invalid username or password", e.message)
         }
     }
+
+    @Test fun homeAssistantAuthorizationRedirect() {
+        val url = "https://ha.exemple.fr/auth/authorize?client_id=http%3A//192.168.80.2%3A8095" +
+            "&redirect_uri=http%3A//192.168.80.2%3A8095/auth/callback%3Fprovider_id%3Dhomeassistant&state=w.abc-_&code_challenge=x"
+        val params = MusicAssistantLogin.authorizationParams(url)
+        assertEquals("http://192.168.80.2:8095", params["client_id"])
+        assertEquals("http://192.168.80.2:8095/auth/callback?provider_id=homeassistant", params["redirect_uri"])
+        assertEquals("w.abc-_", params["state"])
+        assertEquals(
+            "http://192.168.80.2:8095/auth/callback?provider_id=homeassistant&code=c%2Bd&state=w.abc-_",
+            MusicAssistantLogin.callbackUrl(params["redirect_uri"]!!, "c+d", params["state"]!!)
+        )
+        assertEquals("http://x/cb?code=1&state=2", MusicAssistantLogin.callbackUrl("http://x/cb", "1", "2"))
+    }
 }

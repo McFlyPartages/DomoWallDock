@@ -427,8 +427,8 @@
     <string name="web_warn_write">System brightness: the permission must still be granted on the tablet</string>
     <string name="web_warn_language">Language: it applies the next time the app restarts</string>
     <string name="error_web_code">Access code: 6 to 64 characters, no spaces</string>
-    <string name="settings_music_same_login">Same login as Home Assistant</string>
-    <string name="settings_music_login_help">Signs in to Music Assistant by itself. Uses a Music Assistant account (not “Sign in with Home Assistant”): with the box checked, your Home Assistant user and password are tried, so the same account must exist in Music Assistant.</string>
+    <string name="settings_music_same_login">Sign in with Home Assistant (same login)</string>
+    <string name="settings_music_login_help">Signs in to Music Assistant by itself. Checked: uses “Sign in with Home Assistant” with your Home Assistant user and password (no two-factor authentication). Unchecked: uses the Music Assistant account entered below.</string>
     <string name="settings_music_user">Music Assistant user</string>
     <string name="settings_music_password">Music Assistant password</string>
     <string name="music_login_failed">Automatic sign-in refused: %1$s</string>
@@ -437,4 +437,5 @@
     <string name="photos_schedule_days">Days</string>
     <string name="photos_schedule_from">Photos from </string>
     <string name="photos_schedule_to">  to </string>
+    <string name="music_login_missing">Automatic sign-in: no user or password set (Settings → Services HA)</string>
 </resources>

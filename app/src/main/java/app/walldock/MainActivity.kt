@@ -198,7 +198,7 @@ class MainActivity : Activity(), DashboardController {
         root.addView(offlineScreen, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         // Interface de Music Assistant, par-dessus le tableau de bord et sous le dock
-        musicScreen = MusicAssistantScreen(this, root, prefs)
+        musicScreen = MusicAssistantScreen(this, root, prefs, autoLogin)
 
         // Dock
         dockRow = LinearLayout(this)

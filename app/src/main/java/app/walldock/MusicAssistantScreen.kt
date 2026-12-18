@@ -24,7 +24,9 @@ import java.util.concurrent.Executors
  * Interface de Music Assistant en plein écran, dans sa propre page : le tableau de bord reste
  * en place derrière, et la page est gardée en mémoire pour rouvrir aussitôt.
  */
-class MusicAssistantScreen(private val activity: Activity, container: FrameLayout, private val prefs: Prefs) {
+class MusicAssistantScreen(
+    private val activity: Activity, container: FrameLayout, private val prefs: Prefs, private val homeAssistantLogin: AutoLogin,
+) {
 
     private val root = LinearLayout(activity)
     private var web: WebView? = null
@@ -139,19 +141,30 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
     private fun autoLogin(view: WebView) {
         val user = prefs.musicLoginUser
         val password = prefs.musicLoginPassword
-        if (user.isBlank() || password.isEmpty()) return
         // Une tentative par minute au plus : identifiants refusés = pas de boucle (le serveur limite les essais)
         val now = SystemClock.elapsedRealtime()
         if (lastLogin != 0L && now - lastLogin < 60_000) return
         view.evaluateJavascript(MusicAssistantLogin.NEEDS_LOGIN_JS) { needed ->
             if (needed != "true") return@evaluateJavascript
+            if (user.isBlank() || password.isEmpty()) {
+                // Rien à saisir : on le dit, plutôt que de laisser la page de connexion sans explication
+                status.text = tr(R.string.music_login_missing)
+                status.visibility = View.VISIBLE
+                return@evaluateJavascript
+            }
             lastLogin = SystemClock.elapsedRealtime()
             val page = Uri.parse(loaded)
             val origin = "${page.scheme}://${page.encodedAuthority}"
             executor.execute {
                 try {
-                    val token = MusicAssistantLogin.login(origin, user, password)
-                    main.post { web?.evaluateJavascript(MusicAssistantLogin.storeTokenJs(token), null) }
+                    if (prefs.musicUseHaLogin) {
+                        // « Connexion avec Home Assistant » : login HA fait par l'appli, puis retour à Music Assistant avec le code
+                        val target = homeAssistantTarget(origin, user, password)
+                        main.post { web?.loadUrl(target) }
+                    } else {
+                        val token = MusicAssistantLogin.login(origin, user, password)
+                        main.post { web?.evaluateJavascript(MusicAssistantLogin.storeTokenJs(token), null) }
+                    }
                 } catch (e: Exception) {
                     main.post {
                         status.text = tr(R.string.music_login_failed, e.message ?: e.javaClass.simpleName)
@@ -160,6 +173,29 @@ class MusicAssistantScreen(private val activity: Activity, container: FrameLayou
                 }
             }
         }
+    }
+
+    /** Adresse de retour de Music Assistant avec le code d'autorisation de Home Assistant (hors fil principal). */
+    private fun homeAssistantTarget(origin: String, user: String, password: String): String {
+        val authorization = MusicAssistantLogin.authorizationUrl(origin, loaded)
+        val params = MusicAssistantLogin.authorizationParams(authorization)
+        val clientId = params["client_id"].orEmpty()
+        val redirect = params["redirect_uri"].orEmpty()
+        if (clientId.isEmpty() || redirect.isEmpty()) throw IllegalStateException(tr(R.string.autologin_failed))
+        // Home Assistant du réglage de la tablette d'abord, puis l'adresse que Music Assistant connaît
+        val given = Uri.parse(authorization)
+        val bases = listOf(prefs.haBase.trim().trimEnd('/'), "${given.scheme}://${given.encodedAuthority}")
+            .filter { it.startsWith("http") }.distinct()
+        var failure: Exception = IllegalStateException(tr(R.string.autologin_failed))
+        for (base in bases) {
+            try {
+                val code = homeAssistantLogin.authorizationCode(base, user, password, clientId, redirect)
+                return MusicAssistantLogin.callbackUrl(redirect, code, params["state"].orEmpty())
+            } catch (e: java.io.IOException) {
+                failure = e // injoignable : on essaie l'autre adresse (un refus d'identifiants, lui, s'arrête là)
+            }
+        }
+        throw failure
     }
 
     private fun text(value: String, color: Int): TextView {
