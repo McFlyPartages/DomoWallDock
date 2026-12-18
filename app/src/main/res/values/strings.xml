@@ -248,7 +248,7 @@
     <string name="updates_play_status">Google Play version %1$s (updates by the Play Store)</string>
     <string name="entity_set_listen_screen_off">Listen with screen off</string>
     <string name="settings_listen_screen_off">Keep listening when the tablet screen is off or another app is open (the screen turns back on when Jarvis hears its wake word; uses a little more battery)</string>
-    <string name="photos_help">Photo screensaver (optional): an Immich album and/or a folder of the tablet, used instead of the clock (a screensaver page, below, takes priority).</string>
+    <string name="photos_help">Photo screensaver (optional): an Immich album and/or a folder of the tablet, used instead of the clock (a screensaver page, below, takes priority). Immich API key permissions: album.read, asset.read, asset.view.</string>
     <string name="photos_immich_url">Immich address (e.g. http://192.168.1.20:2283)</string>
     <string name="photos_immich_key">Immich API key (Account settings → API keys)</string>
     <string name="photos_immich_album">Immich album link (or its ID)</string>

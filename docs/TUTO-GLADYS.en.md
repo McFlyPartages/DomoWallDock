@@ -142,10 +142,20 @@ If the tablet drops off the network (crash, Wi-Fi down), the broker sets "Charge
 
 Instead of the clock, the screensaver can show:
 
-- an **[Immich](https://immich.app/) album**: Immich address, API key and album link, then **Test Immich**. In Immich the API key needs the `album.read`, `asset.read` and `asset.view` permissions (or all permissions); the test checks it.
+- an **[Immich](https://immich.app/) album**: Immich address, API key and album link, then **Test Immich**;
 - a **photo folder** of the tablet;
 - a **Gladys page**, for instance a minimal dashboard `/dashboard/screensaver` (it takes priority over the photos).
 
+**Immich API key (minimum permissions)**:
+
+1. In Immich, open your profile menu (top right) → **Account Settings** → **API Keys** → **New API Key**.
+2. Give it a name (for example `DomoWallDock`), then tick only these three permissions:
+   - `album.read`: read the album;
+   - `asset.read`: list the photos of the album;
+   - `asset.view`: show the thumbnails.
+3. Confirm, then **copy the key right away**: Immich shows it only once.
+
+With `album.read` alone the album is readable but no photo shows up: **Test Immich** checks all three permissions and tells you which one is missing. **Album link**: open the album in Immich and copy the page address (`…/albums/` followed by an identifier); the identifier alone works too.
 
 Photos can be limited to some **days** and **hours** (“Limit the photo screensaver…” box): outside them the screensaver shows the clock on black, so the screen stays dark. A slot may cross midnight (e.g. 20:00 to 07:00).
 

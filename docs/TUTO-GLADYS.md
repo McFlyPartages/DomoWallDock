@@ -142,10 +142,20 @@ Si la tablette disparaît du réseau (plantage, Wi-Fi coupé), le broker remet t
 
 Au lieu de l'horloge, l'écran de veille peut afficher :
 
-- un **album [Immich](https://immich.app/)** : adresse d'Immich, clé d'API et lien de l'album, puis **Tester Immich**. Dans Immich, la clé d'API doit avoir les droits `album.read`, `asset.read` et `asset.view` (ou tous les droits) ; le test le vérifie.
+- un **album [Immich](https://immich.app/)** : adresse d'Immich, clé d'API et lien de l'album, puis **Tester Immich** ;
 - un **dossier de photos** de la tablette ;
 - une **page de Gladys**, par exemple un tableau de bord épuré `/dashboard/veille` (elle passe avant les photos).
 
+**Clé d'API Immich (droits minimum)** :
+
+1. Dans Immich, ouvrez le menu de votre profil (en haut à droite) → **Paramètres du compte** → **Clés d'API** → **Nouvelle clé d'API**.
+2. Donnez-lui un nom (par exemple `DomoWallDock`), puis cochez seulement ces trois droits :
+   - `album.read` : lire l'album ;
+   - `asset.read` : lister les photos de l'album ;
+   - `asset.view` : afficher les miniatures.
+3. Validez, puis **copiez la clé tout de suite** : Immich ne l'affiche qu'une fois.
+
+Avec `album.read` seul, l'album est lisible mais aucune photo ne s'affiche : **Tester Immich** vérifie les trois droits et indique celui qui manque. **Lien de l'album** : ouvrez l'album dans Immich et copiez l'adresse de la page (`…/albums/` suivi d'un identifiant) ; l'identifiant seul fonctionne aussi.
 
 Les photos peuvent être limitées à certains **jours** et **horaires** (case « Limiter l'écran de veille photos… ») : en dehors, l'écran de veille affiche l'horloge sur fond noir, donc l'écran reste sombre. Un créneau peut passer minuit (ex. 20:00 à 07:00).
 

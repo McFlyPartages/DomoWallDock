@@ -247,7 +247,7 @@
     <string name="updates_play_status">Versión de Google Play %1$s (actualizaciones por Play Store)</string>
     <string name="entity_set_listen_screen_off">Escuchar con la pantalla apagada</string>
     <string name="settings_listen_screen_off">Seguir escuchando con la pantalla apagada o con otra app abierta (la pantalla se enciende cuando Jarvis oye su palabra de activación; gasta algo más de batería)</string>
-    <string name="photos_help">Salvapantallas de fotos (opcional): un álbum de Immich y/o una carpeta de la tableta en lugar del reloj (una página de salvapantallas, más abajo, tiene prioridad).</string>
+    <string name="photos_help">Salvapantallas de fotos (opcional): un álbum de Immich y/o una carpeta de la tableta en lugar del reloj (una página de salvapantallas, más abajo, tiene prioridad). Permisos de la clave de API de Immich: album.read, asset.read, asset.view.</string>
     <string name="photos_immich_url">Dirección de Immich (p. ej. http://192.168.1.20:2283)</string>
     <string name="photos_immich_key">Clave de API de Immich (Ajustes de la cuenta → Claves de API)</string>
     <string name="photos_immich_album">Enlace del álbum de Immich (o su ID)</string>

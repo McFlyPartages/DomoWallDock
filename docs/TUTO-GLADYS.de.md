@@ -142,10 +142,20 @@ Verschwindet das Tablet aus dem Netzwerk (Absturz, WLAN weg), setzt der Broker �
 
 Statt der Uhr kann der Bildschirmschoner Folgendes zeigen:
 
-- ein **[Immich](https://immich.app/)-Album**: Immich-Adresse, API-Schlüssel und Album-Link, dann **Immich testen**. In Immich braucht der API-Schlüssel die Berechtigungen `album.read`, `asset.read` und `asset.view` (oder alle Berechtigungen); der Test prüft das.
+- ein **[Immich](https://immich.app/)-Album**: Immich-Adresse, API-Schlüssel und Album-Link, dann **Immich testen**;
 - einen **Fotoordner** des Tablets;
 - eine **Gladys-Seite**, z. B. ein schlichtes Dashboard `/dashboard/bildschirmschoner` (sie hat Vorrang vor den Fotos).
 
+**Immich-API-Schlüssel (Mindestberechtigungen)**:
+
+1. Öffnen Sie in Immich das Profilmenü (oben rechts) → **Kontoeinstellungen** → **API-Schlüssel** → **Neuer API-Schlüssel**.
+2. Geben Sie ihm einen Namen (z. B. `DomoWallDock`) und aktivieren Sie nur diese drei Berechtigungen:
+   - `album.read`: das Album lesen;
+   - `asset.read`: die Fotos des Albums auflisten;
+   - `asset.view`: die Vorschaubilder anzeigen.
+3. Bestätigen und **den Schlüssel sofort kopieren**: Immich zeigt ihn nur einmal an.
+
+Mit `album.read` allein ist das Album lesbar, aber es erscheint kein Foto: **Immich testen** prüft alle drei Berechtigungen und nennt die fehlende. **Album-Link**: Album in Immich öffnen und die Adresse der Seite kopieren (`…/albums/` und eine Kennung); die Kennung allein funktioniert auch.
 
 Die Fotos lassen sich auf bestimmte **Tage** und **Zeiten** beschränken (Kästchen „Foto-Bildschirmschoner auf bestimmte Tage…“): außerhalb zeigt der Bildschirmschoner die Uhr auf Schwarz, der Bildschirm bleibt dunkel. Ein Zeitraum kann über Mitternacht gehen (z. B. 20:00 bis 07:00).
 

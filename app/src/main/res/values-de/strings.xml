@@ -247,7 +247,7 @@
     <string name="updates_play_status">Google-Play-Version %1$s (Updates über den Play Store)</string>
     <string name="entity_set_listen_screen_off">Bei ausgeschaltetem Bildschirm zuhören</string>
     <string name="settings_listen_screen_off">Weiter zuhören, wenn der Bildschirm aus ist oder eine andere App geöffnet ist (der Bildschirm geht wieder an, wenn Jarvis sein Aktivierungswort hört; verbraucht etwas mehr Akku)</string>
-    <string name="photos_help">Foto-Bildschirmschoner (optional): ein Immich-Album und/oder ein Ordner des Tablets statt der Uhr (eine Bildschirmschoner-Seite, weiter unten, hat Vorrang).</string>
+    <string name="photos_help">Foto-Bildschirmschoner (optional): ein Immich-Album und/oder ein Ordner des Tablets statt der Uhr (eine Bildschirmschoner-Seite, weiter unten, hat Vorrang). Berechtigungen des Immich-API-Schlüssels: album.read, asset.read, asset.view.</string>
     <string name="photos_immich_url">Immich-Adresse (z. B. http://192.168.1.20:2283)</string>
     <string name="photos_immich_key">Immich-API-Schlüssel (Kontoeinstellungen → API-Schlüssel)</string>
     <string name="photos_immich_album">Link zum Immich-Album (oder seine ID)</string>
