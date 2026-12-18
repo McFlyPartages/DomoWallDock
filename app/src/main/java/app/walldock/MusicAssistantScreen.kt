@@ -189,7 +189,7 @@ class MusicAssistantScreen(
         var failure: Exception = IllegalStateException(tr(R.string.autologin_failed))
         for (base in bases) {
             try {
-                val code = homeAssistantLogin.authorizationCode(base, user, password, clientId, redirect)
+                val code = homeAssistantLogin.authorizationCode(base, user, password, clientId, redirect, params["code_challenge"])
                 return MusicAssistantLogin.callbackUrl(redirect, code, params["state"].orEmpty())
             } catch (e: java.io.IOException) {
                 failure = e // injoignable : on essaie l'autre adresse (un refus d'identifiants, lui, s'arrête là)
