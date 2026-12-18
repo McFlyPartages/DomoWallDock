@@ -7,7 +7,7 @@
     <string name="settings_pin">Code administrateur (4 chiffres minimum)</string>
     <string name="settings_return_delay">Retour au tableau de bord après (secondes d’inactivité)</string>
     <string name="settings_screensaver">Écran de veille</string>
-    <string name="settings_screensaver_check">Afficher une horloge sur fond noir après une période sans toucher l’écran</string>
+    <string name="settings_screensaver_check">Activer l’écran de veille (horloge, photos ou page) après une période sans toucher l’écran</string>
     <string name="settings_screensaver_delay">Délai avant l’écran de veille (secondes)</string>
     <string name="settings_handle">Poignée du dock</string>
     <string name="handle_bottom_right">En bas à droite</string>
