@@ -180,7 +180,7 @@ Quand vous choisissez Gladys, l'appli décoche d'elle-même le **proxy Bluetooth
 
 ### L'écran de veille d'Android s'affiche à la place de la veille
 
-Depuis la version 0.29.1, gardez cochées « Garder l'écran allumé » et « Veille sans laisser Android s'endormir » (onglet « Généraux ») : aucun réglage Android ni ADB n'est nécessaire. En veille, l'écran reste noir à luminosité minimale, ce qui laisse un léger rétroéclairage sur un écran LCD. Si vous appuyez sur le bouton d'alimentation, Android s'endort quand même.
+Depuis la version 0.29.1, gardez cochées « Garder l'écran allumé » et « Veille sans laisser Android s'endormir » (onglet « Généraux ») : aucun réglage Android ni ADB n'est nécessaire. En veille, l'écran reste noir à luminosité minimale, ce qui laisse un léger rétroéclairage sur un écran LCD. Si vous appuyez sur le bouton d'alimentation, Android s'endort quand même. Pour un noir plus complet, cochez aussi **« Veille en noir complet : luminosité 0 »** : sur beaucoup de tablettes le rétroéclairage se coupe, sans perdre le réveil au toucher, au mouvement ou par commande.
 
 ### Superposition (Afficher par-dessus d'autres applis) refusée
 

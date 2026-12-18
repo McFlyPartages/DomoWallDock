@@ -180,7 +180,7 @@ Wählst du Gladys, wählt die App den **Bluetooth-Proxy** und den Sprachassisten
 
 ### Statt des Standbys erscheint der Android-Bildschirmschoner
 
-Ab Version 0.29.1 „Bildschirm eingeschaltet lassen“ und „Standby, ohne Android einschlafen zu lassen“ aktiviert lassen (Reiter „Allgemein“): Es ist weder eine Android-Einstellung noch ADB nötig. Im Standby bleibt der Bildschirm schwarz bei minimaler Helligkeit; bei einem LCD bleibt eine schwache Hintergrundbeleuchtung. Wenn Sie die Ein-/Aus-Taste drücken, schläft Android trotzdem ein.
+Ab Version 0.29.1 „Bildschirm eingeschaltet lassen“ und „Standby, ohne Android einschlafen zu lassen“ aktiviert lassen (Reiter „Allgemein“): Es ist weder eine Android-Einstellung noch ADB nötig. Im Standby bleibt der Bildschirm schwarz bei minimaler Helligkeit; bei einem LCD bleibt eine schwache Hintergrundbeleuchtung. Wenn Sie die Ein-/Aus-Taste drücken, schläft Android trotzdem ein. Für ein dunkleres Schwarz zusätzlich **„Standby in Schwarz: Helligkeit 0“** aktivieren: Bei vielen Tablets geht die Hintergrundbeleuchtung aus, ohne das Aufwecken per Berührung, Bewegung oder Befehl zu verlieren.
 
 ### Einblenden über anderen Apps („Über anderen Apps einblenden“) verweigert
 

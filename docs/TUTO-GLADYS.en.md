@@ -180,7 +180,7 @@ When you choose Gladys, the app unticks the **Bluetooth proxy** and the **Jarvis
 
 ### The Android screensaver shows up instead of stand-by
 
-Since version 0.29.1, keep “Keep the screen on” and “Stand-by without letting Android sleep” checked (“General” tab): no Android setting or ADB is needed. In stand-by the screen stays black at minimum brightness, which leaves a faint backlight on an LCD. If you press the power button, Android still goes to sleep.
+Since version 0.29.1, keep “Keep the screen on” and “Stand-by without letting Android sleep” checked (“General” tab): no Android setting or ADB is needed. In stand-by the screen stays black at minimum brightness, which leaves a faint backlight on an LCD. If you press the power button, Android still goes to sleep. For a darker black, also tick **“Black stand-by: zero brightness”**: on many tablets the backlight goes off, without losing the wake-up by touch, movement or command.
 
 ### Overlay ("Display over other apps") refused
 

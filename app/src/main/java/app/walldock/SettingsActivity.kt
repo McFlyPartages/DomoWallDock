@@ -69,6 +69,7 @@ class SettingsActivity : Activity() {
     private lateinit var bootCheck: CheckBox
     private lateinit var keepOnCheck: CheckBox
     private lateinit var standbyAwakeCheck: CheckBox
+    private lateinit var standbyZeroCheck: CheckBox
     private lateinit var listenOffCheck: CheckBox
     private lateinit var sendspinCheck: CheckBox
     private lateinit var musicUrlField: EditText
@@ -308,6 +309,12 @@ class SettingsActivity : Activity() {
         standbyAwakeCheck.isChecked = prefs.standbyStayAwake
         column.addView(standbyAwakeCheck)
         column.addView(label(tr(R.string.settings_standby_awake_help)))
+        standbyZeroCheck = CheckBox(this)
+        standbyZeroCheck.text = tr(R.string.settings_standby_zero)
+        standbyZeroCheck.setTextColor(Color.WHITE)
+        standbyZeroCheck.isChecked = prefs.standbyZeroBrightness
+        column.addView(standbyZeroCheck)
+        column.addView(label(tr(R.string.settings_standby_zero_help)))
 
         // Écran de veille : activation et délai (son contenu est dans les services)
         column.addView(heading(tr(R.string.settings_screensaver), 18f))
@@ -989,6 +996,7 @@ class SettingsActivity : Activity() {
                 prefs.startOnBoot = bootCheck.isChecked
                 prefs.keepScreenOn = keepOnCheck.isChecked
                 prefs.standbyStayAwake = standbyAwakeCheck.isChecked
+                prefs.standbyZeroBrightness = standbyZeroCheck.isChecked
                 prefs.listenScreenOff = listenOffCheck.isChecked
                 prefs.sendspinEnabled = sendspinCheck.isChecked
                 prefs.musicAssistantUrl = musicUrlField.text.toString()

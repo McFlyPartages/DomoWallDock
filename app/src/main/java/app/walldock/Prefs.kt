@@ -172,6 +172,15 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("standby_stay_awake", true)
         set(value) = sp.edit().putBoolean("standby_stay_awake", value).apply()
 
+    /** Pendant la veille, luminosité 0 (rétroéclairage coupé sur beaucoup de tablettes) au lieu du minimum. */
+    var standbyZeroBrightness: Boolean
+        get() = sp.getBoolean("standby_zero_brightness", false)
+        set(value) = sp.edit().putBoolean("standby_zero_brightness", value).apply()
+
+    /** Luminosité demandée à la fenêtre pendant la veille (0 = éteint, sinon le minimum). */
+    val standbyBrightness: Float
+        get() = if (standbyZeroBrightness) 0f else 0.01f
+
     /** Faut-il demander à Android de laisser l'écran allumé, selon que la tablette est en veille ou non ? */
     fun holdsScreen(screenOn: Boolean): Boolean = keepScreenOn && (screenOn || standbyStayAwake)
 

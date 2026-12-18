@@ -180,7 +180,7 @@ Cuando eliges Gladys, la app desmarca sola el **proxy Bluetooth** y el asistente
 
 ### Aparece el salvapantallas de Android en lugar del reposo
 
-Desde la versión 0.29.1, deje marcadas «Mantener la pantalla encendida» y «Reposo sin dejar que Android se duerma» (pestaña «Generales»): no hace falta ningún ajuste de Android ni ADB. En reposo la pantalla queda negra con el brillo mínimo, lo que deja una leve retroiluminación en un LCD. Si pulsa el botón de encendido, Android se duerme igualmente.
+Desde la versión 0.29.1, deje marcadas «Mantener la pantalla encendida» y «Reposo sin dejar que Android se duerma» (pestaña «Generales»): no hace falta ningún ajuste de Android ni ADB. En reposo la pantalla queda negra con el brillo mínimo, lo que deja una leve retroiluminación en un LCD. Si pulsa el botón de encendido, Android se duerme igualmente. Para un negro más completo, marque también **«Reposo en negro total: brillo 0»**: en muchas tabletas se corta la retroiluminación, sin perder el despertar por toque, movimiento u orden.
 
 ### Superposición («Mostrar sobre otras apps») denegada
 

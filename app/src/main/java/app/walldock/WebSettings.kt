@@ -175,6 +175,9 @@ object WebSettings {
                 bool("standby_stay_awake", R.string.settings_standby_awake, R.string.settings_standby_awake_help,
                     show = "keep_screen_on" to listOf(true),
                     read = { it.standbyStayAwake }, write = { p, v -> p.standbyStayAwake = v }),
+                bool("standby_zero_brightness", R.string.settings_standby_zero, R.string.settings_standby_zero_help,
+                    show = "standby_stay_awake" to listOf(true),
+                    read = { it.standbyZeroBrightness }, write = { p, v -> p.standbyZeroBrightness = v }),
             )),
             Section(tr(R.string.settings_screensaver), null, listOf(
                 bool("screensaver_enabled", R.string.settings_screensaver_check, read = { it.screensaverEnabled }, write = { p, v -> p.screensaverEnabled = v }),

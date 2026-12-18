@@ -1,6 +1,7 @@
 package app.walldock
 
 import org.junit.Before
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,5 +40,12 @@ class StandbyScreenTest {
         prefs.keepScreenOn = false
         assertFalse(prefs.holdsScreen(screenOn = true))
         assertFalse(prefs.holdsScreen(screenOn = false))
+    }
+
+    @Test
+    fun standbyBrightnessIsZeroOnlyOnRequest() {
+        assertEquals(0.01f, prefs.standbyBrightness, 0f)
+        prefs.standbyZeroBrightness = true
+        assertEquals(0f, prefs.standbyBrightness, 0f)
     }
 }
