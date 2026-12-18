@@ -341,4 +341,15 @@ class WebSettingsTest {
         assertEquals(before, prefs.photoSlots)
         assertFalse(prefs.photoScheduleEnabled)
     }
+
+    @Test
+    fun pageLinksToSocialNetworksAndDonations() {
+        val port = start()
+        val page = call(port, "GET", "/").second
+        for (url in listOf("https://mcflypartages.fr", "https://mastodon.social/@McFlyPartages", "https://www.facebook.com/McFlyPartages",
+            "https://x.com/McFlyPartages", "https://fr.tipeee.com/mcflypartages", "https://ko-fi.com/mcflypartages")) {
+            assertTrue(url, page.contains("href=\"$url\""))
+        }
+        assertTrue(page.contains("noopener"))
+    }
 }
