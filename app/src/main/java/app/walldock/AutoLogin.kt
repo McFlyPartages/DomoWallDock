@@ -105,14 +105,16 @@ class AutoLogin(private val prefs: Prefs, private val onError: (String) -> Unit)
     }
 
     /** Parcours de connexion de HA jusqu'au code d'autorisation (sans créer de jeton). */
-    private fun homeAssistantCode(origin: String, user: String, password: String): String {
-        val clientId = "$origin/"
+    private fun homeAssistantCode(
+        origin: String, user: String, password: String,
+        clientId: String = "$origin/", redirectUri: String = "$origin/?auth_callback=1",
+    ): String {
         val flow = postJson(
             "$origin/auth/login_flow",
             JSONObject()
                 .put("client_id", clientId)
                 .put("handler", org.json.JSONArray().put("homeassistant").put(JSONObject.NULL))
-                .put("redirect_uri", "$origin/?auth_callback=1")
+                .put("redirect_uri", redirectUri)
         )
         val flowId = flow.optString("flow_id")
         if (flowId.isEmpty()) throw IllegalStateException(tr(R.string.autologin_failed))
@@ -126,6 +128,13 @@ class AutoLogin(private val prefs: Prefs, private val onError: (String) -> Unit)
         }
         return step.optString("result")
     }
+
+    /**
+     * Code d'autorisation de Home Assistant pour une autre appli (Music Assistant : « Connexion avec
+     * Home Assistant »). À appeler hors du fil principal. Même parcours que la page de connexion de HA.
+     */
+    fun authorizationCode(origin: String, user: String, password: String, clientId: String, redirectUri: String): String =
+        homeAssistantCode(origin, user, password, clientId, redirectUri)
 
     private fun homeAssistantScript(origin: String, user: String, password: String, target: String): String {
         val clientId = "$origin/"

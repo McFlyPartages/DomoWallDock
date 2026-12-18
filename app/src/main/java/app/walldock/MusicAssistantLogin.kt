@@ -50,6 +50,35 @@ object MusicAssistantLogin {
         }
     }
 
+    /** Adresse de connexion Home Assistant (OAuth) que Music Assistant fait suivre au navigateur. */
+    fun authorizationUrl(origin: String, returnUrl: String): String {
+        val query = "provider_id=homeassistant&return_url=" + java.net.URLEncoder.encode(returnUrl, "UTF-8")
+        val connection = URL("$origin/auth/authorize?$query").openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 8_000
+            connection.readTimeout = 8_000
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val url = try { JSONObject(text).optString("authorization_url") } catch (e: Exception) { "" }
+            if (url.isEmpty()) throw IllegalStateException("HTTP $code")
+            return url
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /** Paramètres de la demande d'autorisation (client_id, redirect_uri, state…). */
+    fun authorizationParams(authorizationUrl: String): Map<String, String> {
+        val uri = android.net.Uri.parse(authorizationUrl)
+        return uri.queryParameterNames.associateWith { uri.getQueryParameter(it).orEmpty() }
+    }
+
+    /** Adresse où renvoyer la page une fois connecté à Home Assistant : le code et l'état, comme le fait HA. */
+    fun callbackUrl(redirectUri: String, code: String, state: String): String =
+        redirectUri + (if (redirectUri.contains('?')) "&" else "?") +
+            "code=" + java.net.URLEncoder.encode(code, "UTF-8") + "&state=" + java.net.URLEncoder.encode(state, "UTF-8")
+
     /** Script qui indique si la page doit se connecter : pas de jeton, ou jeton expiré. */
     const val NEEDS_LOGIN_JS = "(function(){try{var t=localStorage.getItem('$TOKEN_KEY');if(!t)return true;" +
         "var p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));" +
