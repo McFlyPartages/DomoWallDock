@@ -172,4 +172,18 @@ class PhotoScheduleTest {
         prefs.photoScheduleEnabled = true
         assertTrue(PhotoSchedule.controlsScreen(prefs))
     }
+
+    @Test fun immichCanBeSwitchedOffWithoutLosingItsSettings() {
+        prefs.immichUrl = "http://192.168.40.6:2283"; prefs.immichKey = "cle"; prefs.immichAlbum = "bf54afef-04bf-4645-ae8a-89611949fef7"
+        assertTrue("activé par défaut", prefs.immichEnabled)
+        assertTrue(prefs.immichReady)
+        prefs.immichEnabled = false
+        assertFalse(prefs.immichReady)
+        assertEquals("cle", prefs.immichKey)
+        assertEquals("http://192.168.40.6:2283", prefs.immichUrl)
+        prefs.immichEnabled = true
+        assertTrue(prefs.immichReady)
+        prefs.immichKey = ""
+        assertFalse("clé manquante", prefs.immichReady)
+    }
 }

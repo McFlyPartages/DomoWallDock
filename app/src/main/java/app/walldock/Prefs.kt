@@ -430,6 +430,15 @@ class Prefs(context: Context) {
         }
 
     // ---- Écran de veille photos : album Immich ou dossier de la tablette ----
+    /** Immich utilisé pour l'écran de veille : décoché, l'adresse, la clé et l'album restent enregistrés mais ne servent pas. */
+    var immichEnabled: Boolean
+        get() = sp.getBoolean("immich_enabled", true)
+        set(value) = sp.edit().putBoolean("immich_enabled", value).apply()
+
+    /** Immich est utilisable : activé et adresse, clé d'API et album renseignés. */
+    val immichReady: Boolean
+        get() = immichEnabled && immichUrl.isNotBlank() && immichKey.isNotBlank() && immichAlbum.isNotBlank()
+
     var immichUrl: String
         get() = sp.getString("immich_url", "") ?: ""
         set(value) = sp.edit().putString("immich_url", value).apply()

@@ -142,7 +142,7 @@ Verschwindet das Tablet aus dem Netzwerk (Absturz, WLAN weg), setzt der Broker �
 
 Statt der Uhr kann der Bildschirmschoner Folgendes zeigen:
 
-- ein **[Immich](https://immich.app/)-Album**: Immich-Adresse, API-Schlüssel und Album-Link, dann **Immich testen**;
+- ein **[Immich](https://immich.app/)-Album**: Immich-Adresse, API-Schlüssel und Album-Link, dann **Immich testen**. Mit dem Kästchen **„Immich … verwenden“** lässt es sich ausschalten, ohne Adresse, Schlüssel oder Album zu löschen.
 - einen **Fotoordner** des Tablets;
 - eine **Gladys-Seite**, z. B. ein schlichtes Dashboard `/dashboard/bildschirmschoner` (sie hat Vorrang vor den Fotos).
 

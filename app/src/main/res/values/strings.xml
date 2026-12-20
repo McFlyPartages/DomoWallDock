@@ -455,4 +455,6 @@
     <string name="photos_screen_off_help">Outside the slots the screen is switched off (a touch or a movement wakes it, then it goes off again after the no-motion delay). During a slot it stays on, showing the photos, even without movement. Needs the screensaver turned on. Used with “Screen off every night”, the night wake-up does not light the screen outside a slot.</string>
     <string name="settings_standby_zero">Black stand-by: zero brightness</string>
     <string name="settings_standby_zero_help">Asks Android for zero brightness while the screen is “off”: on many tablets the backlight goes completely off, and the screen still wakes on a touch, a movement or a command. On others zero is the same as the minimum and nothing changes. Only used with the option above.</string>
+    <string name="photos_immich_enable">Use Immich for the screensaver photos</string>
+    <string name="photos_immich_off">Immich is switched off: the address, key and album are kept but not used.</string>
 </resources>
