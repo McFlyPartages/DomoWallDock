@@ -144,7 +144,7 @@ En lugar del reloj, el salvapantallas puede mostrar:
 
 - un **álbum de [Immich](https://immich.app/)**: dirección de Immich, clave de API y enlace del álbum, luego **Probar Immich**;
 - una **carpeta de fotos** de la tableta;
-- una **página de Gladys**, por ejemplo un panel sencillo `/dashboard/salvapantallas` (tiene prioridad sobre las fotos).
+- una **página de Gladys**, por ejemplo un panel sencillo `/dashboard/salvapantallas` (tiene prioridad sobre las fotos). La casilla **«Usar Immich…»** permite desactivarlo sin borrar la dirección, la clave ni el álbum.
 
 **Clave de API de Immich (permisos mínimos)**:
 

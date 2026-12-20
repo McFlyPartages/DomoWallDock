@@ -144,7 +144,7 @@ Statt der Uhr kann der Bildschirmschoner Folgendes zeigen:
 
 - ein **[Immich](https://immich.app/)-Album**: Immich-Adresse, API-Schlüssel und Album-Link, dann **Immich testen**;
 - einen **Fotoordner** des Tablets;
-- eine **Gladys-Seite**, z. B. ein schlichtes Dashboard `/dashboard/bildschirmschoner` (sie hat Vorrang vor den Fotos).
+- eine **Gladys-Seite**, z. B. ein schlichtes Dashboard `/dashboard/bildschirmschoner` (sie hat Vorrang vor den Fotos). Mit dem Kästchen **„Immich … verwenden“** lässt es sich ausschalten, ohne Adresse, Schlüssel oder Album zu löschen.
 
 **Immich-API-Schlüssel (Mindestberechtigungen)**:
 

@@ -144,7 +144,7 @@ Instead of the clock, the screensaver can show:
 
 - an **[Immich](https://immich.app/) album**: Immich address, API key and album link, then **Test Immich**;
 - a **photo folder** of the tablet;
-- a **Gladys page**, for instance a minimal dashboard `/dashboard/screensaver` (it takes priority over the photos).
+- a **Gladys page**, for instance a minimal dashboard `/dashboard/screensaver` (it takes priority over the photos). The **“Use Immich…”** box switches it off without erasing the address, key or album.
 
 **Immich API key (minimum permissions)**:
 

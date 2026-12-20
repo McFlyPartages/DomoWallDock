@@ -451,4 +451,6 @@
     <string name="photos_screen_off_help">Außerhalb der Zeiträume ist der Bildschirm aus (Berührung oder Bewegung weckt ihn, danach geht er nach der Zeit ohne Bewegung wieder aus). Während eines Zeitraums bleibt er mit den Fotos an, auch ohne Bewegung. Der Bildschirmschoner muss aktiviert sein. Zusammen mit „Bildschirm jede Nacht aus“ schaltet das Aufwachen am Morgen den Bildschirm außerhalb eines Zeitraums nicht ein.</string>
     <string name="settings_standby_zero">Standby in Schwarz: Helligkeit 0</string>
     <string name="settings_standby_zero_help">Fordert von Android Helligkeit 0 an, solange der Bildschirm „aus“ ist: Bei vielen Tablets geht die Hintergrundbeleuchtung ganz aus, und der Bildschirm wacht weiterhin bei Berührung, Bewegung oder Befehl auf. Bei anderen entspricht 0 dem Minimum und es ändert sich nichts. Nur zusammen mit der Option darüber.</string>
+    <string name="photos_immich_enable">Immich für die Fotos des Bildschirmschoners verwenden</string>
+    <string name="photos_immich_off">Immich ist ausgeschaltet: Adresse, Schlüssel und Album bleiben gespeichert, werden aber nicht verwendet.</string>
 </resources>

@@ -144,7 +144,7 @@ Au lieu de l'horloge, l'écran de veille peut afficher :
 
 - un **album [Immich](https://immich.app/)** : adresse d'Immich, clé d'API et lien de l'album, puis **Tester Immich** ;
 - un **dossier de photos** de la tablette ;
-- une **page de Gladys**, par exemple un tableau de bord épuré `/dashboard/veille` (elle passe avant les photos).
+- une **page de Gladys**, par exemple un tableau de bord épuré `/dashboard/veille` (elle passe avant les photos). La case **« Utiliser Immich… »** permet de le désactiver sans effacer l'adresse, la clé ni l'album.
 
 **Clé d'API Immich (droits minimum)** :
 

@@ -46,8 +46,7 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
 
     /** Vrai si un album Immich ou un dossier de photos est réglé. */
     fun isConfigured(): Boolean =
-        (prefs.immichUrl.isNotBlank() && prefs.immichKey.isNotBlank() && prefs.immichAlbum.isNotBlank()) ||
-            prefs.photoFolder.isNotBlank()
+        prefs.immichReady || prefs.photoFolder.isNotBlank()
 
     val isRunning: Boolean get() = running
 
@@ -148,7 +147,7 @@ class PhotoSlideshow(private val context: Context, private val container: FrameL
 
     private fun loadSources(): List<Source> {
         val list = ArrayList<Source>()
-        if (prefs.immichUrl.isNotBlank() && prefs.immichKey.isNotBlank() && prefs.immichAlbum.isNotBlank()) {
+        if (prefs.immichReady) {
             list.addAll(immichAssets())
         }
         if (prefs.photoFolder.isNotBlank()) list.addAll(localImages(Uri.parse(prefs.photoFolder)))
