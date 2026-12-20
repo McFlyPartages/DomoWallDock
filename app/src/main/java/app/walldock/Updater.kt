@@ -36,10 +36,22 @@ object Updater {
     @Volatile
     private var busy = false
 
+    /** Une vérification ou une installation est en cours. */
+    val isBusy: Boolean get() = busy
+
     fun addListener(listener: (String) -> Unit) = main.post { listeners.add(listener) }
     fun removeListener(listener: (String) -> Unit) = main.post { listeners.remove(listener) }
 
-    fun setStatus(text: String) {
+    /**
+     * Étape lisible par la machine (page web de réglages) : idle, manual, checking, uptodate, available,
+     * needs_permission, downloading, installing, waiting (confirmation à l'écran), installed, failed.
+     */
+    @Volatile
+    var phase = "idle"
+        private set
+
+    fun setStatus(text: String, phase: String = this.phase) {
+        this.phase = phase
         status = text
         main.post { listeners.toList().forEach { it(text) } }
     }
@@ -48,11 +60,11 @@ object Updater {
     fun check(context: Context, install: Boolean, beta: Boolean = Prefs(context).allowBeta) {
         // Version Google Play : c'est le Play Store qui met l'appli à jour
         if (BuildConfig.PLAY_STORE) {
-            setStatus(tr(R.string.updates_play_status, BuildConfig.VERSION_NAME))
+            setStatus(tr(R.string.updates_play_status, BuildConfig.VERSION_NAME), "manual")
             return
         }
         if (!BuildConfig.SELF_UPDATE) {
-            setStatus(tr(R.string.updates_manual_status, BuildConfig.VERSION_NAME))
+            setStatus(tr(R.string.updates_manual_status, BuildConfig.VERSION_NAME), "manual")
             return
         }
         val app = context.applicationContext
@@ -62,7 +74,7 @@ object Updater {
             try {
                 run(app, install, beta)
             } catch (e: Exception) {
-                setStatus(tr(R.string.upd_failed, e.message ?: e.javaClass.simpleName))
+                setStatus(tr(R.string.upd_failed, e.message ?: e.javaClass.simpleName), "failed")
             } finally {
                 busy = false
             }
@@ -70,31 +82,36 @@ object Updater {
     }
 
     private fun run(context: Context, install: Boolean, beta: Boolean) {
-        setStatus(tr(R.string.upd_checking))
+        setStatus(tr(R.string.upd_checking), "checking")
         val release = pickRelease(JSONArray(httpGet(RELEASES)), BuildConfig.UPDATE_CHANNEL, beta)
         val latest = release?.version.orEmpty()
         val apkUrl = release?.apkUrl
         val current = BuildConfig.VERSION_NAME
         if (latest.isBlank() || apkUrl == null || compareVersions(latest, current) <= 0) {
-            setStatus(tr(R.string.upd_up_to_date, current))
+            setStatus(tr(R.string.upd_up_to_date, current), "uptodate")
             return
         }
         if (!install) {
-            setStatus(tr(R.string.upd_available, latest))
+            setStatus(tr(R.string.upd_available, latest), "available")
             return
         }
+<<<<<<< ours
         if (!context.canInstallPackages()) {
             setStatus(tr(R.string.upd_available_allow, latest))
+=======
+        if (!context.packageManager.canRequestPackageInstalls()) {
+            setStatus(tr(R.string.upd_available_allow, latest), "needs_permission")
+>>>>>>> theirs
             return
         }
-        setStatus(tr(R.string.upd_downloading, latest))
+        setStatus(tr(R.string.upd_downloading, latest), "downloading")
         val file = File(context.cacheDir, "walldock-update.apk")
         download(apkUrl, file)
         val installing = tr(R.string.upd_installing, latest)
-        setStatus(installing)
+        setStatus(installing, "installing")
         installApk(context, file)
         // Sans réponse d'Android au bout d'une minute : il attend sûrement une confirmation à l'écran
-        main.postDelayed({ if (status == installing) setStatus(tr(R.string.upd_waiting_screen, latest)) }, 60_000)
+        main.postDelayed({ if (status == installing) setStatus(tr(R.string.upd_waiting_screen, latest), "waiting") }, 60_000)
     }
 
     class Release(val version: String, val apkUrl: String)
@@ -218,16 +235,16 @@ class UpdateReceiver : BroadcastReceiver() {
                             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             try {
                                 context.startActivity(confirm)
-                                Updater.setStatus(tr(R.string.upd_confirm))
+                                Updater.setStatus(tr(R.string.upd_confirm), "waiting")
                             } catch (e: Exception) {
-                                Updater.setStatus(tr(R.string.upd_confirm_failed))
+                                Updater.setStatus(tr(R.string.upd_confirm_failed), "failed")
                             }
                         }
                     }
-                    PackageInstaller.STATUS_SUCCESS -> Updater.setStatus(tr(R.string.upd_installed))
+                    PackageInstaller.STATUS_SUCCESS -> Updater.setStatus(tr(R.string.upd_installed), "installed")
                     else -> {
                         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: tr(R.string.unknown_error)
-                        Updater.setStatus(tr(R.string.upd_install_failed, message))
+                        Updater.setStatus(tr(R.string.upd_install_failed, message), "failed")
                     }
                 }
             }

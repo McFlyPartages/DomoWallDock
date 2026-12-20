@@ -37,6 +37,7 @@
   textarea { min-height: 80px; resize: vertical; }
   .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
   .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .updatebuttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .testresult { margin-top: 6px; white-space: pre-line; font-size: 14px; color: var(--muted); }
   .testresult.ok { color: #3fb950; }
   .testresult.bad { color: var(--bad); }
@@ -109,25 +110,25 @@
 
   // ---- Textes de la page (les libellés des réglages viennent de la tablette, dans sa langue) ----
   var I18N = {
-    fr: { reloadHint: "Récupérer les réglages de la tablette", support: "Suivre McFlyPartages et soutenir DomoWallDock", testing: "Test en cours…", code: "Code d'accès", enter: "Entrer", loginHelp: "Saisissez le code d'accès affiché dans les réglages de la tablette (Services → Réglages à distance).",
+    fr: { updRestarting: "La tablette redémarre…", updDone: "Version %s installée", reloadHint: "Récupérer les réglages de la tablette", support: "Suivre McFlyPartages et soutenir DomoWallDock", testing: "Test en cours…", code: "Code d'accès", enter: "Entrer", loginHelp: "Saisissez le code d'accès affiché dans les réglages de la tablette (Services → Réglages à distance).",
       save: "Enregistrer", reload: "Recharger", logout: "Quitter", saved: "Réglages enregistrés", nothing: "Aucune modification",
       unsaved: "Modifications non enregistrées", badCode: "Code d'accès refusé", locked: "Trop d'essais : réessayez dans une minute",
       unreachable: "Tablette injoignable", fix: "Corrigez les champs en rouge", setSecret: "défini — saisir pour changer", emptySecret: "non défini",
       clear: "Effacer", show: "Afficher", filter: "Filtrer…", on: "Activé", linesHelp: "Une entrée par ligne", day: "Jours (aucun = une seule fois)",
       discard: "Abandonner les modifications non enregistrées ?" },
-    en: { reloadHint: "Get the tablet's settings", support: "Follow McFlyPartages and support DomoWallDock", testing: "Testing…", code: "Access code", enter: "Sign in", loginHelp: "Enter the access code shown in the tablet settings (Services → Remote settings).",
+    en: { updRestarting: "The tablet is restarting…", updDone: "Version %s installed", reloadHint: "Get the tablet's settings", support: "Follow McFlyPartages and support DomoWallDock", testing: "Testing…", code: "Access code", enter: "Sign in", loginHelp: "Enter the access code shown in the tablet settings (Services → Remote settings).",
       save: "Save", reload: "Reload", logout: "Sign out", saved: "Settings saved", nothing: "No changes",
       unsaved: "Unsaved changes", badCode: "Access code refused", locked: "Too many attempts: try again in a minute",
       unreachable: "Tablet unreachable", fix: "Fix the fields in red", setSecret: "set — type to change", emptySecret: "not set",
       clear: "Clear", show: "Show", filter: "Filter…", on: "On", linesHelp: "One entry per line", day: "Days (none = one time only)",
       discard: "Discard unsaved changes?" },
-    de: { reloadHint: "Einstellungen vom Tablet abrufen", support: "McFlyPartages folgen und DomoWallDock unterstützen", testing: "Test läuft…", code: "Zugangscode", enter: "Anmelden", loginHelp: "Geben Sie den Zugangscode ein, der in den Tablet-Einstellungen steht (Dienste → Fernzugriff).",
+    de: { updRestarting: "Das Tablet startet neu…", updDone: "Version %s installiert", reloadHint: "Einstellungen vom Tablet abrufen", support: "McFlyPartages folgen und DomoWallDock unterstützen", testing: "Test läuft…", code: "Zugangscode", enter: "Anmelden", loginHelp: "Geben Sie den Zugangscode ein, der in den Tablet-Einstellungen steht (Dienste → Fernzugriff).",
       save: "Speichern", reload: "Neu laden", logout: "Abmelden", saved: "Einstellungen gespeichert", nothing: "Keine Änderungen",
       unsaved: "Nicht gespeicherte Änderungen", badCode: "Zugangscode abgelehnt", locked: "Zu viele Versuche: in einer Minute erneut versuchen",
       unreachable: "Tablet nicht erreichbar", fix: "Rot markierte Felder korrigieren", setSecret: "gesetzt — zum Ändern eingeben", emptySecret: "nicht gesetzt",
       clear: "Löschen", show: "Anzeigen", filter: "Filtern…", on: "An", linesHelp: "Ein Eintrag pro Zeile", day: "Tage (keiner = einmalig)",
       discard: "Nicht gespeicherte Änderungen verwerfen?" },
-    es: { reloadHint: "Recuperar los ajustes de la tableta", support: "Seguir a McFlyPartages y apoyar DomoWallDock", testing: "Prueba en curso…", code: "Código de acceso", enter: "Entrar", loginHelp: "Introduzca el código de acceso que aparece en los ajustes de la tableta (Servicios → Ajustes remotos).",
+    es: { updRestarting: "La tableta se reinicia…", updDone: "Versión %s instalada", reloadHint: "Recuperar los ajustes de la tableta", support: "Seguir a McFlyPartages y apoyar DomoWallDock", testing: "Prueba en curso…", code: "Código de acceso", enter: "Entrar", loginHelp: "Introduzca el código de acceso que aparece en los ajustes de la tableta (Servicios → Ajustes remotos).",
       save: "Guardar", reload: "Recargar", logout: "Salir", saved: "Ajustes guardados", nothing: "Sin cambios",
       unsaved: "Cambios sin guardar", badCode: "Código de acceso rechazado", locked: "Demasiados intentos: inténtelo de nuevo en un minuto",
       unreachable: "Tableta inaccesible", fix: "Corrija los campos en rojo", setSecret: "definido — escriba para cambiar", emptySecret: "sin definir",
@@ -274,6 +275,7 @@
       section.fields.forEach(function (f) { box.appendChild(renderField(f)); });
       if (section.custom === "alarms") box.appendChild(renderAlarms());
       if (section.custom === "photo_slots") box.appendChild(renderSlots());
+      if (section.custom === "update") box.appendChild(renderUpdate());
       content.appendChild(box);
     });
     updateVisibility();
@@ -440,6 +442,69 @@
     box.textContent = message || "";
     box.classList.toggle("hidden", !message);
     return true;
+  }
+
+  // ---- Mise à jour de l'appli ----
+  function updateRequest(method, action) {
+    var options = { method: method, headers: { "Authorization": "Bearer " + token } };
+    if (action) { options.body = JSON.stringify({ action: action }); options.headers["Content-Type"] = "application/json"; }
+    return fetch("/api/update", options).then(function (r) {
+      if (r.status === 401) { showLogin(T.badCode); throw new Error("401"); }
+      if (r.status === 429) throw new Error("429");
+      return r.json();
+    });
+  }
+
+  var updateNote = null;    // dernier message de mise à jour, gardé quand la page est redessinée
+
+  function renderUpdate() {
+    var box = el("div", { "class": "updatebox" });
+    var check = el("button", { type: "button", text: data.labels.updateCheck });
+    var install = el("button", { type: "button", text: data.labels.updateInstall });
+    var line = el("div", { "class": "testresult" });
+    box.appendChild(el("div", { "class": "updatebuttons" }, [check, install]));
+    box.appendChild(el("p", { "class": "help", text: data.labels.updateHelp }));
+    box.appendChild(line);
+    var show = function (text, kind) { updateNote = { text: text, kind: kind || "" }; line.textContent = text; line.className = "testresult " + (kind || ""); };
+    if (updateNote) { line.textContent = updateNote.text; line.className = "testresult " + updateNote.kind; }
+    var setBusy = function (b) { check.disabled = b; install.disabled = b; };
+    // Après l'installation, la tablette redémarre l'appli : on attend qu'elle réponde avec une autre version
+    var waitRestart = function (before, tries) {
+      updateRequest("GET").then(function (j) {
+        if (j.version !== before) { show(T.updDone.replace("%s", j.version), "ok"); setBusy(false); load(false); }
+        else if (tries > 0) setTimeout(function () { waitRestart(before, tries - 1); }, 2000);
+        else { show(j.status, ""); setBusy(false); }
+      }).catch(function () {
+        if (tries > 0) setTimeout(function () { waitRestart(before, tries - 1); }, 2000);
+        else { show(T.unreachable, "bad"); setBusy(false); }
+      });
+    };
+    var poll = function (before, installing, tries) {
+      updateRequest("GET").then(function (j) {
+        show(j.status, "");
+        if (j.busy && tries > 0) { setTimeout(function () { poll(before, installing, tries - 1); }, 1500); return; }
+        if (installing && (j.phase === "installing" || j.phase === "waiting")) {
+          setTimeout(function () { waitRestart(before, 90); }, 2000);   // confirmation à donner sur la tablette
+          return;
+        }
+        setBusy(false);
+      }).catch(function () {
+        if (installing && tries > 0) { show(T.updRestarting, ""); setTimeout(function () { waitRestart(before, 90); }, 3000); }
+        else setBusy(false);
+      });
+    };
+    var start = function (action) {
+      setBusy(true);
+      show(T.testing, "");
+      var before = data.version;
+      updateRequest("POST", action).then(function (j) {
+        show(j.status, "");
+        setTimeout(function () { poll(before, action === "install", 120); }, 1200);
+      }).catch(function () { show(T.unreachable, "bad"); setBusy(false); });
+    };
+    check.addEventListener("click", function () { start("check"); });
+    install.addEventListener("click", function () { start("install"); });
+    return box;
   }
 
   // ---- Créneaux de l'écran de veille photos ----

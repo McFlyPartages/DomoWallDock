@@ -456,4 +456,7 @@
     <string name="settings_standby_zero_help">Demande à Android une luminosité de 0 quand l’écran est « éteint » : sur beaucoup de tablettes le rétroéclairage se coupe entièrement, et l’écran se rallume toujours au toucher, au mouvement ou sur commande. Sur d’autres, 0 revient au minimum et rien ne change. Utilisé seulement avec l’option ci-dessus.</string>
     <string name="photos_immich_enable">Utiliser Immich pour les photos de l’écran de veille</string>
     <string name="photos_immich_off">Immich est désactivé : l’adresse, la clé et l’album sont conservés mais pas utilisés.</string>
+    <string name="update_web_check">Vérifier les mises à jour</string>
+    <string name="update_web_install">Installer maintenant</string>
+    <string name="update_web_help">Interroge GitHub pour une nouvelle version et, avec « Installer maintenant », la télécharge. Android demande ensuite de confirmer l’installation sur l’écran de la tablette (pas d’installation silencieuse) ; l’appli redémarre ensuite toute seule.</string>
 </resources>
