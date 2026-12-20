@@ -171,7 +171,7 @@ Wählst du Gladys, wählt die App den **Bluetooth-Proxy** und den Sprachassisten
 
 - Der Griff **▲** öffnet das Dock: deine Apps, der Kalender, die Seite **Neu laden**, **Einstellungen**.
 - Antwortet Gladys nicht mehr, zeigt ein Notfallbildschirm die Uhrzeit; das Dashboard kommt von selbst zurück.
-- **Update**: Einstellungen → Allgemein → Updates. Die App prüft die GitHub-Releases; **Neue Versionen automatisch installieren** aktivieren oder **Jetzt prüfen und installieren** antippen (Android fragt auf dem Bildschirm nach einer Bestätigung). **Auch Beta-Versionen erhalten** für Betas. Das APK von Hand über das alte zu installieren funktioniert weiterhin, die Einstellungen bleiben erhalten.
+- **Update**: Einstellungen → Allgemein → Updates. Die App prüft die GitHub-Releases; **Neue Versionen automatisch installieren** aktivieren oder **Jetzt prüfen und installieren** antippen (Android fragt auf dem Bildschirm nach einer Bestätigung). **Auch Beta-Versionen erhalten** für Betas. Das APK von Hand über das alte zu installieren funktioniert weiterhin, die Einstellungen bleiben erhalten. Dieselben Schaltflächen **Nach Updates suchen** und **Jetzt installieren** gibt es auf der Einstellungs-Webseite; Android verlangt weiterhin die Bestätigung der Installation auf dem Tablet-Bildschirm.
 - Vor einer großen Änderung: **Einstellungen sichern…** im Tab Allgemein.
 
 ---

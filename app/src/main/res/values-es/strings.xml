@@ -453,4 +453,7 @@
     <string name="settings_standby_zero_help">Pide a Android brillo 0 mientras la pantalla está «apagada»: en muchas tabletas la retroiluminación se corta por completo, y la pantalla sigue encendiéndose con un toque, un movimiento o una orden. En otras, 0 equivale al mínimo y no cambia nada. Solo se usa con la opción de arriba.</string>
     <string name="photos_immich_enable">Usar Immich para las fotos del salvapantallas</string>
     <string name="photos_immich_off">Immich está desactivado: la dirección, la clave y el álbum se conservan pero no se usan.</string>
+    <string name="update_web_check">Buscar actualizaciones</string>
+    <string name="update_web_install">Instalar ahora</string>
+    <string name="update_web_help">Consulta GitHub para ver si hay una versión nueva y, con «Instalar ahora», la descarga. Android pide entonces confirmar la instalación en la pantalla de la tableta (sin instalación silenciosa); después la app se reinicia sola.</string>
 </resources>

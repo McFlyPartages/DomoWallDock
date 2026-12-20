@@ -171,7 +171,7 @@ Cuando eliges Gladys, la app desmarca sola el **proxy Bluetooth** y el asistente
 
 - El asa **▲** abre el dock: tus apps, el calendario, **Recargar** la página, **Ajustes**.
 - Si Gladys deja de responder, una pantalla de emergencia muestra la hora; el panel vuelve solo.
-- **Actualización**: Ajustes → Generales → Actualizaciones. La app consulta las releases de GitHub; marca **Instalar automáticamente las nuevas versiones** o pulsa **Comprobar e instalar ahora** (Android pide una confirmación en pantalla). Marca **Recibir también las versiones beta** para las betas. Instalar el APK a mano encima del anterior sigue funcionando, se conservan los ajustes.
+- **Actualización**: Ajustes → Generales → Actualizaciones. La app consulta las releases de GitHub; marca **Instalar automáticamente las nuevas versiones** o pulsa **Comprobar e instalar ahora** (Android pide una confirmación en pantalla). Marca **Recibir también las versiones beta** para las betas. Instalar el APK a mano encima del anterior sigue funcionando, se conservan los ajustes. Los mismos botones **Buscar actualizaciones** e **Instalar ahora** existen en la página web de ajustes; Android sigue pidiendo confirmar la instalación en la pantalla de la tableta.
 - Antes de un cambio importante: **Guardar los ajustes…** en la pestaña Generales.
 
 ---

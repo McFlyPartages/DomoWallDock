@@ -119,6 +119,7 @@ class WebSettingsServer(
             }
             path == "/api/settings" -> api(out, client, request)
             path == "/api/test" -> test(out, client, request)
+            path == "/api/update" -> update(out, client, request)
             else -> reply(out, 404, "text/plain", "404 Not Found\n".toByteArray())
         }
     }
@@ -139,6 +140,30 @@ class WebSettingsServer(
         }
         failures.remove(ip)
         return true
+    }
+
+    /**
+     * GET /api/update : état de la mise à jour (texte, occupé, version installée).
+     * POST /api/update {"action": "check" | "install"} : vérifie, ou vérifie puis installe s'il y a une nouvelle version.
+     * Android demande toujours de confirmer l'installation sur l'écran de la tablette.
+     */
+    private fun update(out: OutputStream, client: Socket, request: Request) {
+        if (!authorized(out, client, request)) return
+        when (request.method) {
+            "GET" -> {}
+            "POST" -> {
+                val action = try {
+                    JSONObject(String(request.body, Charsets.UTF_8)).optString("action")
+                } catch (e: Exception) {
+                    return reply(out, 400, "application/json", error("invalid json"))
+                }
+                if (action != "check" && action != "install") return reply(out, 400, "application/json", error("unknown action"))
+                Updater.check(context, install = action == "install")
+            }
+            else -> return reply(out, 405, "application/json", error("method not allowed"))
+        }
+        val body = JSONObject().put("ok", true).put("status", Updater.status).put("busy", Updater.isBusy).put("phase", Updater.phase).put("version", BuildConfig.VERSION_NAME)
+        reply(out, 200, "application/json", body.toString().toByteArray())
     }
 
     /** POST /api/test {"kind": "ha|gladys|mqtt|immich|music"} : teste les réglages enregistrés. */
