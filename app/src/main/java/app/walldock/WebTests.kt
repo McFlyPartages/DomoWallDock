@@ -77,6 +77,7 @@ object WebTests {
     }
 
     private fun immich(prefs: Prefs): Result {
+        if (!prefs.immichEnabled) return Result(false, tr(R.string.photos_immich_off))
         if (prefs.immichUrl.isBlank() || prefs.immichKey.isBlank() || prefs.immichAlbum.isBlank()) return Result(false, tr(R.string.test_immich_missing))
         return await { done -> ConnectionTests.immich(prefs.immichUrl, prefs.immichKey, prefs.immichAlbum, done) }
     }

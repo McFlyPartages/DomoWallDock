@@ -59,6 +59,8 @@ class SettingsActivity : Activity() {
     private lateinit var saverCheck: CheckBox
     private lateinit var saverField: EditText
     private lateinit var saverUrlField: EditText
+    private lateinit var immichCheck: CheckBox
+    private lateinit var immichPanel: LinearLayout
     private lateinit var immichUrlField: EditText
     private lateinit var immichKeyField: EditText
     private lateinit var immichAlbumField: EditText
@@ -498,13 +500,20 @@ class SettingsActivity : Activity() {
         // Écran de veille photos
         column.addView(heading(tr(R.string.settings_photos_title), 18f))
         column.addView(label(tr(R.string.photos_help)))
+        immichCheck = CheckBox(this)
+        immichCheck.text = tr(R.string.photos_immich_enable)
+        immichCheck.setTextColor(Color.WHITE)
+        immichCheck.isChecked = prefs.immichEnabled
+        column.addView(immichCheck)
+        immichPanel = LinearLayout(this)
+        immichPanel.orientation = LinearLayout.VERTICAL
         immichUrlField = field(prefs.immichUrl, tr(R.string.photos_immich_url), InputType.TYPE_TEXT_VARIATION_URI)
-        column.addView(immichUrlField)
+        immichPanel.addView(immichUrlField)
         immichKeyField = field(prefs.immichKey, tr(R.string.photos_immich_key), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        column.addView(secret(immichKeyField))
+        immichPanel.addView(secret(immichKeyField))
         immichAlbumField = field(prefs.immichAlbum, tr(R.string.photos_immich_album), InputType.TYPE_TEXT_VARIATION_URI)
-        column.addView(immichAlbumField)
-        column.addView(button(tr(R.string.test_immich)) {
+        immichPanel.addView(immichAlbumField)
+        immichPanel.addView(button(tr(R.string.test_immich)) {
             val url = immichUrlField.text.toString().trim()
             val key = immichKeyField.text.toString().trim()
             val album = immichAlbumField.text.toString().trim()
@@ -515,6 +524,9 @@ class SettingsActivity : Activity() {
             toast(tr(R.string.autologin_test_running))
             ConnectionTests.immich(url, key, album) { _, message -> showResult("Immich", message) }
         })
+        column.addView(immichPanel)
+        immichPanel.visibility = if (immichCheck.isChecked) View.VISIBLE else View.GONE
+        immichCheck.setOnCheckedChangeListener { _, checked -> immichPanel.visibility = if (checked) View.VISIBLE else View.GONE }
         photoFolderText = label(if (prefs.photoFolder.isBlank()) tr(R.string.photos_folder_none) else tr(R.string.photos_folder_set, Uri.parse(prefs.photoFolder).lastPathSegment ?: ""))
         column.addView(photoFolderText)
         column.addView(button(tr(R.string.photos_folder_choose)) {
@@ -993,6 +1005,7 @@ class SettingsActivity : Activity() {
                 prefs.autoUpdate = updateCheck.isChecked
                 prefs.allowBeta = betaCheck.isChecked
                 prefs.screensaverUrl = saverUrlField.text.toString().trim()
+                prefs.immichEnabled = immichCheck.isChecked
                 prefs.immichUrl = immichUrlField.text.toString().trim()
                 prefs.immichKey = immichKeyField.text.toString().trim()
                 prefs.immichAlbum = immichAlbumField.text.toString().trim()
