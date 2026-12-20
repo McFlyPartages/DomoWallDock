@@ -95,13 +95,8 @@ object Updater {
             setStatus(tr(R.string.upd_available, latest), "available")
             return
         }
-<<<<<<< ours
         if (!context.canInstallPackages()) {
-            setStatus(tr(R.string.upd_available_allow, latest))
-=======
-        if (!context.packageManager.canRequestPackageInstalls()) {
             setStatus(tr(R.string.upd_available_allow, latest), "needs_permission")
->>>>>>> theirs
             return
         }
         setStatus(tr(R.string.upd_downloading, latest), "downloading")
