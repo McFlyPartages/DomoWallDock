@@ -171,7 +171,7 @@ When you choose Gladys, the app unticks the **Bluetooth proxy** and the **Jarvis
 
 - The **▲** handle opens the dock: your apps, the calendar, **Reload** the page, **Settings**.
 - If Gladys stops answering, a fallback screen shows the time; the dashboard comes back by itself.
-- **Update**: Settings → General → Updates. The app checks the GitHub releases; tick **Automatically install new versions** or touch **Check and install now** (Android asks for a confirmation on screen). Tick **Also receive beta versions** for betas. Installing the APK by hand over the old one still works, the settings are kept.
+- **Update**: Settings → General → Updates. The app checks the GitHub releases; tick **Automatically install new versions** or touch **Check and install now** (Android asks for a confirmation on screen). Tick **Also receive beta versions** for betas. Installing the APK by hand over the old one still works, the settings are kept. The same **Check for updates** and **Install now** buttons exist on the settings web page; Android still asks you to confirm the installation on the tablet screen.
 - Before a big change: **Save settings…** in the General tab.
 
 ---

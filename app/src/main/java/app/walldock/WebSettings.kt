@@ -43,6 +43,8 @@ object WebSettings {
     const val ALARMS = "alarms"
     /** Créneaux de l'écran de veille photos : liste complète sous cette clé, comme les réveils. */
     const val PHOTO_SLOTS = "photo_slots"
+    /** Boutons « Vérifier » et « Installer » de la section Mises à jour (voir /api/update). */
+    const val UPDATE = "update"
 
     // ------------------------------------------------------------------ schéma
 
@@ -200,7 +202,7 @@ object WebSettings {
                 bool("auto_update", R.string.settings_auto_update, read = { it.autoUpdate }, write = { p, v -> p.autoUpdate = v }),
                 bool("allow_beta", R.string.settings_allow_beta, R.string.settings_allow_beta_help,
                     read = { it.allowBeta }, write = { p, v -> p.allowBeta = v }),
-            )),
+            ), custom = UPDATE),
         ))
 
         val services = Tab("services", tr(R.string.settings_tab_services), listOf(
@@ -345,6 +347,8 @@ object WebSettings {
             .put("slotAdd", tr(R.string.photos_slot_add)).put("slotMax", tr(R.string.photos_slot_max))
             .put("slotFrom", tr(R.string.photos_schedule_from).trim()).put("slotTo", tr(R.string.photos_schedule_to).trim())
             .put("slotRemove", tr(R.string.photos_slot_remove))
+            .put("updateCheck", tr(R.string.update_web_check)).put("updateInstall", tr(R.string.update_web_install))
+            .put("updateHelp", tr(R.string.update_web_help))
             .put("alarmName", tr(R.string.alarm_name_hint)).put("alarmSunrise", tr(R.string.alarm_sunrise, Alarms.SUNRISE_MINUTES)))
         return root
     }

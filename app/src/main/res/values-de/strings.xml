@@ -453,4 +453,7 @@
     <string name="settings_standby_zero_help">Fordert von Android Helligkeit 0 an, solange der Bildschirm „aus“ ist: Bei vielen Tablets geht die Hintergrundbeleuchtung ganz aus, und der Bildschirm wacht weiterhin bei Berührung, Bewegung oder Befehl auf. Bei anderen entspricht 0 dem Minimum und es ändert sich nichts. Nur zusammen mit der Option darüber.</string>
     <string name="photos_immich_enable">Immich für die Fotos des Bildschirmschoners verwenden</string>
     <string name="photos_immich_off">Immich ist ausgeschaltet: Adresse, Schlüssel und Album bleiben gespeichert, werden aber nicht verwendet.</string>
+    <string name="update_web_check">Nach Updates suchen</string>
+    <string name="update_web_install">Jetzt installieren</string>
+    <string name="update_web_help">Fragt GitHub nach einer neuen Version und lädt sie mit „Jetzt installieren“ herunter. Android bittet dann auf dem Tablet-Bildschirm um Bestätigung der Installation (keine stille Installation); danach startet die App selbst neu.</string>
 </resources>

@@ -355,4 +355,33 @@ class WebSettingsTest {
         assertTrue(page.contains("Récupérer les réglages de la tablette"))
         assertTrue(page.contains("""<button class="icon" id="reload" """.trim()))
     }
+
+    @Test
+    fun updateEndpointNeedsTheCodeAndKnowsOnlyTwoActions() {
+        val port = start()
+        assertEquals(401, call(port, "GET", "/api/update").first)
+        assertEquals(401, call(port, "POST", "/api/update", null, """{"action":"check"}""").first)
+        assertEquals(400, call(port, "POST", "/api/update", "codeSecret99", """{"action":"format"}""").first)
+        assertEquals(405, call(port, "PUT", "/api/update", "codeSecret99").first)
+        val (code, body) = call(port, "GET", "/api/update", "codeSecret99")
+        assertEquals(200, code)
+        val json = JSONObject(body)
+        assertTrue(json.getBoolean("ok"))
+        assertEquals(BuildConfig.VERSION_NAME, json.getString("version"))
+        assertTrue(json.getString("status").isNotBlank())
+        assertTrue(json.getString("phase").isNotBlank())
+    }
+
+    @Test
+    fun updateSectionIsInTheSchema() {
+        val snapshot = JSONObject(call(start(), "GET", "/api/settings", "codeSecret99").second)
+        val tabs = snapshot.getJSONArray("tabs")
+        var found = false
+        for (t in 0 until tabs.length()) {
+            val sections = tabs.getJSONObject(t).getJSONArray("sections")
+            for (s in 0 until sections.length()) if (sections.getJSONObject(s).optString("custom") == "update") found = true
+        }
+        assertTrue(found)
+        assertTrue(snapshot.getJSONObject("labels").getString("updateInstall").isNotBlank())
+    }
 }
